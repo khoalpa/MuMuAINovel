@@ -1,5 +1,7 @@
 # MuMuAINovel 📚✨
 
+**简体中文** | [Tiếng Việt](README.vi.md)
+
 <div align="center">
 
 <img src="frontend/public/logo.svg" alt="MuMuAINovel logo" width="120" />
