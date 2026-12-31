@@ -317,6 +317,7 @@ export default function SettingsPage() {
       defaultModel: 'gemini-4-hydrogen',
       registerUrl: 'https://teamorouter.com/?i=5ec8b85172',
     },
+    { value: 'ollama', label: 'Ollama (Local)', defaultUrl: 'http://ollama:11434/v1', defaultModel: 'qwen3:8b' },
     { value: 'openai', label: 'OpenAI Compatible', defaultUrl: 'https://api.openai.com/v1' },
     // { value: 'anthropic', label: 'Anthropic (Claude)', defaultUrl: 'https://api.anthropic.com' },
     { value: 'gemini', label: 'Google Gemini', defaultUrl: 'https://generativelanguage.googleapis.com/v1beta' },
@@ -362,7 +363,7 @@ export default function SettingsPage() {
         nextValues.api_base_url = provider.defaultUrl;
       }
       if (provider.defaultModel) {
-        nextValues.api_key = '';
+        nextValues.api_key = value === 'ollama' ? 'ollama' : '';
         nextValues.llm_model = provider.defaultModel;
       }
       form.setFieldsValue(nextValues);
@@ -652,7 +653,7 @@ export default function SettingsPage() {
         nextValues.api_base_url = provider.defaultUrl;
       }
       if (provider.defaultModel) {
-        nextValues.api_key = '';
+        nextValues.api_key = value === 'ollama' ? 'ollama' : '';
         nextValues.llm_model = provider.defaultModel;
       }
       presetForm.setFieldsValue(nextValues);

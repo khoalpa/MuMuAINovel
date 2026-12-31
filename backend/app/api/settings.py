@@ -73,6 +73,8 @@ def _resolve_provider_defaults(provider: Optional[str]) -> Dict[str, str]:
             "api_key": app_settings.gemini_api_key or "",
             "api_base_url": app_settings.gemini_base_url or "",
         }
+    if raw_provider == "ollama":
+        return {"api_key": "ollama", "api_base_url": "http://ollama:11434/v1"}
     if raw_provider == "teamorouter":
         return {"api_key": "", "api_base_url": "https://api.teamorouter.com/v1"}
     if raw_provider in {"openai", "mumu", "azure", "custom"}:

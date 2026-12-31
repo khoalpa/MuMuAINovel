@@ -33,7 +33,7 @@ def normalize_provider(provider: Optional[str]) -> Optional[str]:
         return None
 
     normalized = provider.lower().strip()
-    if normalized in {"mumu", "teamorouter"}:
+    if normalized in {"mumu", "teamorouter", "ollama"}:
         return "openai"
     return normalized
 
@@ -116,8 +116,8 @@ class AIService:
         openai_key = None
         openai_base_url = None
         if self.api_provider == "openai":
-            openai_key = api_key or app_settings.openai_api_key
-            openai_base_url = api_base_url or app_settings.openai_base_url
+            openai_key = api_key or ("ollama" if self.raw_api_provider == "ollama" else app_settings.openai_api_key)
+            openai_base_url = api_base_url or ("http://ollama:11434/v1" if self.raw_api_provider == "ollama" else app_settings.openai_base_url)
         else:
             openai_key = app_settings.openai_api_key
             openai_base_url = app_settings.openai_base_url

@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { uiLocalization } from './scripts/ui-localization.mjs'
 import { readFileSync } from 'fs'
 import { resolve } from 'path'
 
@@ -10,7 +11,7 @@ const packageJson = JSON.parse(
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [uiLocalization(), react()],
   // 定义全局常量，在构建时注入
   define: {
     'import.meta.env.VITE_APP_VERSION': JSON.stringify(packageJson.version),

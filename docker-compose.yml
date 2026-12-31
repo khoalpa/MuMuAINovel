@@ -1,4 +1,27 @@
 services:
+  ollama:
+    image: ollama/ollama:latest
+    environment:
+      - OLLAMA_NO_CLOUD=1
+    restart: unless-stopped
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - ai-story-network
+  ui-translator:
+    image: node:22-alpine
+    profiles: ["tools"]
+    working_dir: /work
+    volumes:
+      - ./frontend/scripts/translate-ui.mjs:/work/translate-ui.mjs:ro
+      - ./frontend/src/i18n:/catalog
+    environment:
+      - CATALOG_DIR=/catalog
+      - OLLAMA_URL=http://ollama:11434
+      - TRANSLATION_MODEL=${DEFAULT_MODEL:-qwen3:8b}
+    networks:
+      - ai-story-network
+    command: ["node", "translate-ui.mjs"]
   postgres:
     image: postgres:18-alpine
     container_name: mumuainovel-postgres
@@ -11,8 +34,6 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql
       - ./backend/scripts/init_postgres.sql:/docker-entrypoint-initdb.d/init.sql:ro
-    ports:
-      - "${POSTGRES_PORT:-5432}:5432"
     restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-mumuai} -d ${POSTGRES_DB:-mumuai_novel}"]
@@ -53,15 +74,16 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: mumujie/mumuainovel:latest
+    image: mumuainovel-local:1.5.9
     container_name: mumuainovel
     depends_on:
       postgres:
         condition: service_healthy
     ports:
-      - "${APP_PORT:-8000}:8000"
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
     volumes:
       - ./logs:/app/logs
+      - story_data:/app/data
       - ./storage/generated_covers:/app/storage/generated_covers
       - ./.env:/app/.env:ro
     environment:
@@ -126,7 +148,10 @@ services:
       # 会话配置
       - SESSION_EXPIRE_MINUTES=${SESSION_EXPIRE_MINUTES:-120}
       - SESSION_REFRESH_THRESHOLD_MINUTES=${SESSION_REFRESH_THRESHOLD_MINUTES:-30}
-      - SESSION_COOKIE_SECURE=${SESSION_COOKIE_SECURE:-true}
+      - SESSION_COOKIE_SECURE=${SESSION_COOKIE_SECURE:-false}
+      - SESSION_SECRET_KEY=${SESSION_SECRET_KEY:-}
+      - EMAIL_AUTH_ENABLED=${EMAIL_AUTH_ENABLED:-false}
+      - EMAIL_REGISTER_ENABLED=${EMAIL_REGISTER_ENABLED:-false}
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
@@ -139,6 +164,10 @@ services:
 
 volumes:
   postgres_data:
+    driver: local
+  ollama_data:
+    driver: local
+  story_data:
     driver: local
 
 networks:

@@ -1,5 +1,12 @@
 import { ConfigProvider } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
+import viVN from 'antd/locale/vi_VN';
+import enUS from 'antd/locale/en_US';
+import { getLanguage } from '../i18n/runtime';
+import LanguagePicker from '../i18n/LanguagePicker';
+import dayjs from 'dayjs';
+import 'dayjs/locale/vi';
+import 'dayjs/locale/zh-cn';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { PropsWithChildren } from 'react';
 import { getThemeConfig, type ResolvedThemeMode } from './themeConfig';
@@ -33,6 +40,9 @@ const hexToRgba = (hexColor: string, alpha: number): string => {
 };
 
 export const ThemeProvider = ({ children }: PropsWithChildren) => {
+  const language = getLanguage();
+  dayjs.locale(language === 'vi-VN' ? 'vi' : language === 'zh-CN' ? 'zh-cn' : 'en');
+  useEffect(() => { document.documentElement.lang = language; document.title = language === 'zh-CN' ? 'MuMuのAI小说' : 'MuMu AI Novel'; }, [language]);
   const [mode, setModeState] = useState<ThemeMode>(() => getStoredThemeMode());
   const [systemMode, setSystemMode] = useState<ResolvedThemeMode>(() => getSystemResolvedMode());
   const transitionCleanupRef = useRef<number | null>(null);
@@ -142,13 +152,14 @@ export const ThemeProvider = ({ children }: PropsWithChildren) => {
   return (
     <ThemeModeContext.Provider value={contextValue}>
       <ConfigProvider
-        locale={zhCN}
+        locale={language === 'vi-VN' ? viVN : language === 'en-US' ? enUS : zhCN}
         theme={{
           ...themeConfig,
           cssVar: true,
         }}
       >
         {children}
+        <LanguagePicker />
       </ConfigProvider>
     </ThemeModeContext.Provider>
   );

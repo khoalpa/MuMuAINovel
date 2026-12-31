@@ -130,3 +130,7 @@ backend/tests/
 **/test_*.py
 **/*_test.py
 tool/
+
+# Local localization deployment
+.env
+/frontend/src/i18n/*.tmp
