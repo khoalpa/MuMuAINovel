@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { progressText } from '../i18n/progress';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Card, Spin, Alert, Button, Space, Switch, Drawer, message, Progress, theme } from 'antd';
 import {
@@ -238,7 +239,7 @@ const ChapterReader: React.FC = () => {
           } else if (status === 'failed') {
             setAnalyzing(false);
             message.error({
-              content: `分析失败：${error_message || '未知错误'}`,
+              content: `分析失败：${progressText(error_message || '未知错误')}`,
               key: 'analyze'
             });
             return;

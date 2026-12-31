@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { progressText } from '../i18n/progress';
 import { useNavigate } from 'react-router-dom';
 import {
   Alert,
@@ -824,13 +825,13 @@ export default function BookImport() {
               </Text>
               {taskStatus?.message && (
                 <div style={{ marginTop: 8 }}>
-                  <Text type="secondary">{taskStatus.message}</Text>
+                  <Text type="secondary">{progressText(taskStatus.message)}</Text>
                 </div>
               )}
             </div>
 
             {taskStatus?.error && (
-              <Alert type="error" message={taskStatus.error} showIcon style={{ marginTop: 16, textAlign: 'left' }} />
+              <Alert type="error" message={progressText(taskStatus.error)} showIcon style={{ marginTop: 16, textAlign: 'left' }} />
             )}
 
             <Space style={{ marginTop: 24 }}>
@@ -1082,7 +1083,7 @@ export default function BookImport() {
                           <List.Item.Meta
                             title={
                               <Space>
-                                <Tag color="error">{item.step_label}</Tag>
+                                <Tag color="error">{progressText(item.step_label)}</Tag>
                                 {(item.retry_count ?? 0) > 0 && (
                                   <Tag color="orange">已重试 {item.retry_count} 次</Tag>
                                 )}
@@ -1090,7 +1091,7 @@ export default function BookImport() {
                             }
                             description={
                               <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                                {item.error.length > 120 ? item.error.slice(0, 120) + '...' : item.error}
+                                {progressText(item.error).length > 120 ? progressText(item.error).slice(0, 120) + '...' : progressText(item.error)}
                               </Typography.Text>
                             }
                           />

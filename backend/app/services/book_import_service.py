@@ -20,7 +20,7 @@ from app.config import settings as app_settings
 from app.database import get_engine
 from app.logger import get_logger
 from app.services.json_helper import as_text
-from app.services.prompt_language import clip, localized, premise, tr
+from app.services.prompt_language import clip, count_words, localized, premise, tr
 from app.models.chapter import Chapter
 from app.models.character import Character
 from app.models.career import Career, CharacterCareer
@@ -808,7 +808,7 @@ class BookImportService:
         total_words = 0
         for item in sorted(chapters, key=lambda x: x.chapter_number):
             chapter_number = chapter_number_offset + item.chapter_number
-            word_count = len(item.content or "")
+            word_count = count_words(item.content)
 
             chapter = Chapter(
                 project_id=project_id,

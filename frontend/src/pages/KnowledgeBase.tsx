@@ -1,4 +1,5 @@
 import { displayText } from '../i18n/runtime';
+import { progressText } from '../i18n/progress';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Button,
@@ -263,7 +264,7 @@ export default function KnowledgeBasePage() {
                             <Text type="secondary">
                               {document.chunk_count} 个文本块 · {document.extracted_char_count.toLocaleString()} 字
                             </Text>
-                            {document.error_message && <Text type="danger">{document.error_message}</Text>}
+                            {document.error_message && <Text type="danger">{progressText(document.error_message)}</Text>}
                           </Space>
                         )}
                       />

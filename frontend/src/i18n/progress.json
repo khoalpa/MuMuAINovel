@@ -1,0 +1,1366 @@
+{
+  "{0} (重试 {1}/{2})": {
+    "vi-VN": "{0} (thử lại {1}/{2})",
+    "en-US": "{0} (retry {1}/{2})"
+  },
+  "⚠️ {0}... ({1}/{2})": {
+    "vi-VN": "⚠️ {0}... ({1}/{2})",
+    "en-US": "⚠️ {0}... ({1}/{2})"
+  },
+  "⚠️ {0}": {
+    "vi-VN": "⚠️ {0}",
+    "en-US": "⚠️ {0}"
+  },
+  "未知错误": {
+    "vi-VN": "Lỗi không xác định",
+    "en-US": "Unknown error"
+  },
+  "任务": {
+    "vi-VN": "tác vụ",
+    "en-US": "the task"
+  },
+  "大纲": {
+    "vi-VN": "dàn ý",
+    "en-US": "the outline"
+  },
+  "角色": {
+    "vi-VN": "nhân vật",
+    "en-US": "the characters"
+  },
+  "组织": {
+    "vi-VN": "tổ chức",
+    "en-US": "the organization"
+  },
+  "章节": {
+    "vi-VN": "chương",
+    "en-US": "the chapter"
+  },
+  "世界观": {
+    "vi-VN": "thế giới truyện",
+    "en-US": "the story world"
+  },
+  "职业体系": {
+    "vi-VN": "hệ thống nghề nghiệp",
+    "en-US": "the career system"
+  },
+  "大纲续写": {
+    "vi-VN": "phần dàn ý viết tiếp",
+    "en-US": "the continued outline"
+  },
+  "大纲展开": {
+    "vi-VN": "phần triển khai dàn ý",
+    "en-US": "the outline expansion"
+  },
+  "批量大纲展开": {
+    "vi-VN": "phần triển khai dàn ý hàng loạt",
+    "en-US": "the batch outline expansion"
+  },
+  "章节重新生成": {
+    "vi-VN": "bản viết lại chương",
+    "en-US": "the rewritten chapter"
+  },
+  "局部重写": {
+    "vi-VN": "bản viết lại đoạn",
+    "en-US": "the rewritten passage"
+  },
+  "知识库文档": {
+    "vi-VN": "tài liệu tri thức",
+    "en-US": "the knowledge document"
+  },
+  "项目智能体": {
+    "vi-VN": "kết quả của trợ lý",
+    "en-US": "the assistant's result"
+  },
+  "世界观生成": {
+    "vi-VN": "Tạo thế giới truyện",
+    "en-US": "Story world"
+  },
+  "职业体系生成": {
+    "vi-VN": "Tạo hệ thống nghề nghiệp",
+    "en-US": "Career system"
+  },
+  "角色与组织生成": {
+    "vi-VN": "Tạo nhân vật và tổ chức",
+    "en-US": "Characters and organizations"
+  },
+  "整本": {
+    "vi-VN": "toàn bộ sách",
+    "en-US": "the whole book"
+  },
+  "末{0}章": {
+    "vi-VN": "{0} chương cuối",
+    "en-US": "the last {0} chapters"
+  },
+  "开始处理...": {
+    "vi-VN": "Bắt đầu xử lý...",
+    "en-US": "Starting..."
+  },
+  "加载数据中...": {
+    "vi-VN": "Đang tải dữ liệu...",
+    "en-US": "Loading data..."
+  },
+  "准备AI提示词...": {
+    "vi-VN": "Đang chuẩn bị prompt cho AI...",
+    "en-US": "Preparing the AI prompt..."
+  },
+  "AI生成中...": {
+    "vi-VN": "AI đang viết...",
+    "en-US": "AI is writing..."
+  },
+  "解析数据...": {
+    "vi-VN": "Đang phân tích dữ liệu...",
+    "en-US": "Reading the data..."
+  },
+  "保存到数据库...": {
+    "vi-VN": "Đang lưu vào cơ sở dữ liệu...",
+    "en-US": "Saving to the database..."
+  },
+  "完成!": {
+    "vi-VN": "Hoàn tất!",
+    "en-US": "Done!"
+  },
+  "开始生成{0}...": {
+    "vi-VN": "Bắt đầu tạo {0}...",
+    "en-US": "Starting to generate {0}..."
+  },
+  "生成{0}中... ({1}字符){2}": {
+    "vi-VN": "Đang tạo {0}... ({1} ký tự){2}",
+    "en-US": "Generating {0}... ({1} characters){2}"
+  },
+  " (重试 {0}/{1})": {
+    "vi-VN": " (thử lại {0}/{1})",
+    "en-US": " (retry {0}/{1})"
+  },
+  "解析{0}数据...": {
+    "vi-VN": "Đang phân tích dữ liệu {0}...",
+    "en-US": "Reading the data for {0}..."
+  },
+  "保存{0}到数据库...": {
+    "vi-VN": "Đang lưu {0} vào cơ sở dữ liệu...",
+    "en-US": "Saving {0} to the database..."
+  },
+  "分析{0}中... ({1}%)": {
+    "vi-VN": "Đang phân tích {0}... ({1}%)",
+    "en-US": "Analyzing {0}... ({1}%)"
+  },
+  "{0}生成完成!": {
+    "vi-VN": "Đã tạo xong {0}!",
+    "en-US": "Finished generating {0}!"
+  },
+  "准备重试": {
+    "vi-VN": "Chuẩn bị thử lại",
+    "en-US": "Preparing to retry"
+  },
+  "任务已创建，等待执行...": {
+    "vi-VN": "Đã tạo tác vụ, đang chờ chạy...",
+    "en-US": "Task created, waiting to run..."
+  },
+  "排队中，前方还有 {0} 个任务等待...": {
+    "vi-VN": "Đang xếp hàng, còn {0} tác vụ phía trước...",
+    "en-US": "In the queue, tasks ahead: {0}"
+  },
+  "即将开始执行...": {
+    "vi-VN": "Sắp bắt đầu...",
+    "en-US": "About to start..."
+  },
+  "任务已取消": {
+    "vi-VN": "Đã hủy tác vụ",
+    "en-US": "Task canceled"
+  },
+  "失败: {0}": {
+    "vi-VN": "Thất bại: {0}",
+    "en-US": "Failed: {0}"
+  },
+  "任务失败: {0}": {
+    "vi-VN": "Tác vụ thất bại: {0}",
+    "en-US": "Task failed: {0}"
+  },
+  "开始导入拆书数据...": {
+    "vi-VN": "Bắt đầu nhập dữ liệu sách đã phân tích...",
+    "en-US": "Starting to import the analyzed book..."
+  },
+  "开始重试失败的生成步骤...": {
+    "vi-VN": "Bắt đầu thử lại các bước bị lỗi...",
+    "en-US": "Retrying the failed steps..."
+  },
+  "导入完成！": {
+    "vi-VN": "Nhập xong!",
+    "en-US": "Import complete!"
+  },
+  "重试完成，仍有 {0} 个步骤失败": {
+    "vi-VN": "Đã thử lại xong, vẫn còn {0} bước bị lỗi",
+    "en-US": "Retry finished, steps still failing: {0}"
+  },
+  "所有步骤重试成功！": {
+    "vi-VN": "Mọi bước đã thử lại thành công!",
+    "en-US": "All steps succeeded after the retry!"
+  },
+  "分析已有职业...": {
+    "vi-VN": "Đang xem các nghề nghiệp hiện có...",
+    "en-US": "Reviewing the existing careers..."
+  },
+  "分析项目世界观...": {
+    "vi-VN": "Đang xem thế giới truyện của dự án...",
+    "en-US": "Reviewing the story world..."
+  },
+  "构建AI提示词...": {
+    "vi-VN": "Đang soạn prompt cho AI...",
+    "en-US": "Building the AI prompt..."
+  },
+  "调用AI生成新职业...": {
+    "vi-VN": "AI đang tạo nghề nghiệp mới...",
+    "en-US": "AI is creating new careers..."
+  },
+  "解析AI响应...": {
+    "vi-VN": "Đang phân tích phản hồi của AI...",
+    "en-US": "Reading the AI response..."
+  },
+  "保存主职业到数据库...": {
+    "vi-VN": "Đang lưu nghề chính...",
+    "en-US": "Saving main careers..."
+  },
+  "保存副职业到数据库...": {
+    "vi-VN": "Đang lưu nghề phụ...",
+    "en-US": "Saving secondary careers..."
+  },
+  "新职业生成完成！（主职业{0}个，副职业{1}个）": {
+    "vi-VN": "Đã tạo xong nghề nghiệp mới! (Nghề chính: {0}, nghề phụ: {1})",
+    "en-US": "New careers created! (Main: {0}, secondary: {1})"
+  },
+  "AI服务返回空响应": {
+    "vi-VN": "Dịch vụ AI trả về phản hồi trống",
+    "en-US": "The AI service returned an empty response"
+  },
+  "生成新职业失败: {0}": {
+    "vi-VN": "Tạo nghề nghiệp mới thất bại: {0}",
+    "en-US": "Could not create new careers: {0}"
+  },
+  "AI服务调用失败：{0}": {
+    "vi-VN": "Gọi dịch vụ AI thất bại: {0}",
+    "en-US": "The AI service call failed: {0}"
+  },
+  "AI返回的内容无法解析为JSON：{0}": {
+    "vi-VN": "Không đọc được nội dung AI trả về dưới dạng JSON: {0}",
+    "en-US": "The AI response is not valid JSON: {0}"
+  },
+  "项目不存在": {
+    "vi-VN": "Dự án không tồn tại",
+    "en-US": "The project does not exist"
+  },
+  "项目 {0} 不存在": {
+    "vi-VN": "Dự án {0} không tồn tại",
+    "en-US": "Project {0} does not exist"
+  },
+  "加载章节信息...": {
+    "vi-VN": "Đang tải thông tin chương...",
+    "en-US": "Loading the chapter..."
+  },
+  "加载项目信息...": {
+    "vi-VN": "Đang tải thông tin dự án...",
+    "en-US": "Loading the project..."
+  },
+  "上下文构建完成": {
+    "vi-VN": "Đã chuẩn bị xong ngữ cảnh",
+    "en-US": "Context ready"
+  },
+  "正在保存章节...": {
+    "vi-VN": "Đang lưu chương...",
+    "en-US": "Saving the chapter..."
+  },
+  "章节创作完成，准备分析...": {
+    "vi-VN": "Đã viết xong chương, chuẩn bị phân tích...",
+    "en-US": "Chapter written, preparing the analysis..."
+  },
+  "创作和分析完成！共 {0} 字": {
+    "vi-VN": "Đã viết và phân tích xong! Tổng cộng {0} từ",
+    "en-US": "Writing and analysis finished! Total: {0} words"
+  },
+  "章节不存在或内容为空": {
+    "vi-VN": "Chương không tồn tại hoặc chưa có nội dung",
+    "en-US": "The chapter does not exist or has no content"
+  },
+  "AI分析失败，请检查日志": {
+    "vi-VN": "AI phân tích thất bại, vui lòng xem nhật ký",
+    "en-US": "The AI analysis failed. Check the logs."
+  },
+  "章节不存在": {
+    "vi-VN": "Chương không tồn tại",
+    "en-US": "The chapter does not exist"
+  },
+  "章节 {0} 不存在": {
+    "vi-VN": "Chương {0} không tồn tại",
+    "en-US": "Chapter {0} does not exist"
+  },
+  "正在创作中... 已生成 {0} 字": {
+    "vi-VN": "Đang viết... đã được {0} từ",
+    "en-US": "Writing... {0} words so far"
+  },
+  "正在重写中... 已生成 {0} 字": {
+    "vi-VN": "Đang viết lại... đã được {0} từ",
+    "en-US": "Rewriting... {0} words so far"
+  },
+  "重新生成中... 已生成 {0} 字": {
+    "vi-VN": "Đang viết lại chương... đã được {0} từ",
+    "en-US": "Rewriting the chapter... {0} words so far"
+  },
+  "保存时章节不存在": {
+    "vi-VN": "Không còn chương này khi lưu",
+    "en-US": "The chapter no longer exists"
+  },
+  "正在重试({0}/{1})：{2}": {
+    "vi-VN": "Đang thử lại ({0}/{1}): {2}",
+    "en-US": "Retrying ({0}/{1}): {2}"
+  },
+  "准备重写上下文...": {
+    "vi-VN": "Đang chuẩn bị ngữ cảnh viết lại...",
+    "en-US": "Preparing the context for the rewrite..."
+  },
+  "构建提示词...": {
+    "vi-VN": "Đang soạn prompt...",
+    "en-US": "Building the prompt..."
+  },
+  "开始生成...": {
+    "vi-VN": "Bắt đầu viết...",
+    "en-US": "Starting to write..."
+  },
+  "重写完成！": {
+    "vi-VN": "Viết lại xong!",
+    "en-US": "Rewrite complete!"
+  },
+  "章节保存完成": {
+    "vi-VN": "Đã lưu chương",
+    "en-US": "Chapter saved"
+  },
+  "创作完成！": {
+    "vi-VN": "Viết xong!",
+    "en-US": "Writing complete!"
+  },
+  "准备重新生成...": {
+    "vi-VN": "Đang chuẩn bị viết lại...",
+    "en-US": "Preparing the rewrite..."
+  },
+  "保存重新生成的内容...": {
+    "vi-VN": "Đang lưu nội dung viết lại...",
+    "en-US": "Saving the rewritten text..."
+  },
+  "保存完成": {
+    "vi-VN": "Đã lưu",
+    "en-US": "Saved"
+  },
+  "重新生成完成！": {
+    "vi-VN": "Viết lại xong!",
+    "en-US": "Rewrite complete!"
+  },
+  "正在构建修改指令...": {
+    "vi-VN": "Đang tổng hợp yêu cầu chỉnh sửa...",
+    "en-US": "Collecting the requested changes..."
+  },
+  "正在构建生成提示词...": {
+    "vi-VN": "Đang soạn prompt...",
+    "en-US": "Building the prompt..."
+  },
+  "开始AI生成内容...": {
+    "vi-VN": "AI bắt đầu viết...",
+    "en-US": "AI is starting to write..."
+  },
+  "生成完成": {
+    "vi-VN": "Đã viết xong",
+    "en-US": "Finished writing"
+  },
+  "需要先完成前置章节：第 {0} 章": {
+    "vi-VN": "Cần hoàn thành trước các chương: {0}",
+    "en-US": "Finish these earlier chapters first: {0}"
+  },
+  "章节内容已生成，但章节分析失败": {
+    "vi-VN": "Đã viết xong chương nhưng phân tích thất bại",
+    "en-US": "The chapter was written, but its analysis failed"
+  },
+  "批量生成任务已取消": {
+    "vi-VN": "Đã hủy tác vụ tạo hàng loạt",
+    "en-US": "Batch generation canceled"
+  },
+  "前置条件不满足: {0}": {
+    "vi-VN": "Chưa đủ điều kiện: {0}",
+    "en-US": "Requirements not met: {0}"
+  },
+  "第{0}章出错: {1}": {
+    "vi-VN": "Chương {0} gặp lỗi: {1}",
+    "en-US": "Chapter {0} had an error: {1}"
+  },
+  "第{0}章分析失败: {1}": {
+    "vi-VN": "Phân tích chương {0} thất bại: {1}",
+    "en-US": "The analysis of chapter {0} failed: {1}"
+  },
+  "第{0}章生成失败(重试{1}次): {2}": {
+    "vi-VN": "Tạo chương {0} thất bại (số lần thử lại: {1}): {2}",
+    "en-US": "Could not write chapter {0} (retries: {1}): {2}"
+  },
+  "获取项目上下文...": {
+    "vi-VN": "Đang lấy ngữ cảnh dự án...",
+    "en-US": "Loading the project context..."
+  },
+  "项目上下文准备完成": {
+    "vi-VN": "Đã chuẩn bị xong ngữ cảnh dự án",
+    "en-US": "Project context ready"
+  },
+  "调用AI服务生成角色...": {
+    "vi-VN": "AI đang tạo nhân vật...",
+    "en-US": "AI is creating the character..."
+  },
+  "创建角色记录...": {
+    "vi-VN": "Đang tạo hồ sơ nhân vật...",
+    "en-US": "Creating the character record..."
+  },
+  "保存生成历史...": {
+    "vi-VN": "Đang lưu lịch sử tạo...",
+    "en-US": "Saving the generation history..."
+  },
+  "角色生成完成！": {
+    "vi-VN": "Đã tạo xong nhân vật!",
+    "en-US": "Character created!"
+  },
+  "开始生成角色...": {
+    "vi-VN": "Bắt đầu tạo nhân vật...",
+    "en-US": "Starting to create the character..."
+  },
+  "创建组织详情...": {
+    "vi-VN": "Đang tạo chi tiết tổ chức...",
+    "en-US": "Creating the organization details..."
+  },
+  "生成角色失败: {0}": {
+    "vi-VN": "Tạo nhân vật thất bại: {0}",
+    "en-US": "Could not create the character: {0}"
+  },
+  "调用AI服务生成组织...": {
+    "vi-VN": "AI đang tạo tổ chức...",
+    "en-US": "AI is creating the organization..."
+  },
+  "创建组织记录...": {
+    "vi-VN": "Đang tạo hồ sơ tổ chức...",
+    "en-US": "Creating the organization record..."
+  },
+  "组织生成完成！": {
+    "vi-VN": "Đã tạo xong tổ chức!",
+    "en-US": "Organization created!"
+  },
+  "生成组织失败: {0}": {
+    "vi-VN": "Tạo tổ chức thất bại: {0}",
+    "en-US": "Could not create the organization: {0}"
+  },
+  "准备生成{0}章大纲...": {
+    "vi-VN": "Chuẩn bị tạo dàn ý cho {0} chương...",
+    "en-US": "Preparing an outline of {0} chapters..."
+  },
+  "解析大纲数据...": {
+    "vi-VN": "Đang phân tích dữ liệu dàn ý...",
+    "en-US": "Reading the outline data..."
+  },
+  "清理旧数据...": {
+    "vi-VN": "Đang dọn dữ liệu cũ...",
+    "en-US": "Clearing old data..."
+  },
+  "清理旧数据（大纲、章节、伏笔、分析）...": {
+    "vi-VN": "Đang dọn dữ liệu cũ (dàn ý, chương, tình tiết cài cắm, phân tích)...",
+    "en-US": "Clearing old data (outline, chapters, foreshadowing, analysis)..."
+  },
+  "保存新大纲到数据库...": {
+    "vi-VN": "Đang lưu dàn ý mới...",
+    "en-US": "Saving the new outline..."
+  },
+  "保存大纲到数据库...": {
+    "vi-VN": "Đang lưu dàn ý...",
+    "en-US": "Saving the outline..."
+  },
+  "🎭 校验角色信息...": {
+    "vi-VN": "🎭 Đang kiểm tra thông tin nhân vật...",
+    "en-US": "🎭 Checking the characters..."
+  },
+  "🏛️ 校验组织信息...": {
+    "vi-VN": "🏛️ Đang kiểm tra thông tin tổ chức...",
+    "en-US": "🏛️ Checking the organizations..."
+  },
+  "成功生成{0}章大纲": {
+    "vi-VN": "Đã tạo dàn ý cho {0} chương",
+    "en-US": "Outline created, chapters: {0}"
+  },
+  "成功续写{0}章大纲": {
+    "vi-VN": "Đã viết tiếp dàn ý thêm {0} chương",
+    "en-US": "Outline continued, chapters added: {0}"
+  },
+  "续写模式需要已有大纲": {
+    "vi-VN": "Muốn viết tiếp thì phải có dàn ý trước",
+    "en-US": "Continuing needs an existing outline"
+  },
+  "续写模式需要已有大纲，当前项目没有大纲": {
+    "vi-VN": "Muốn viết tiếp thì phải có dàn ý trước, dự án này chưa có dàn ý",
+    "en-US": "Continuing needs an existing outline, and this project has none"
+  },
+  "📝 第{0}/{1}批: 生成第{2}-{3}章": {
+    "vi-VN": "📝 Đợt {0}/{1}: đang tạo chương {2}-{3}",
+    "en-US": "📝 Batch {0}/{1}: outlining chapters {2}-{3}"
+  },
+  "📝 第{0}/{1}批生成中...": {
+    "vi-VN": "📝 Đang tạo đợt {0}/{1}...",
+    "en-US": "📝 Generating batch {0}/{1}..."
+  },
+  "📝 第{0}/{1}批生成中": {
+    "vi-VN": "📝 Đang tạo đợt {0}/{1}",
+    "en-US": "📝 Generating batch {0}/{1}"
+  },
+  "解析第{0}批数据...": {
+    "vi-VN": "Đang phân tích dữ liệu đợt {0}...",
+    "en-US": "Reading the data of batch {0}..."
+  },
+  "保存第{0}批大纲...": {
+    "vi-VN": "Đang lưu dàn ý đợt {0}...",
+    "en-US": "Saving the outline of batch {0}..."
+  },
+  "第{0}批解析失败": {
+    "vi-VN": "Phân tích đợt {0} thất bại",
+    "en-US": "Could not read batch {0}"
+  },
+  "大纲不存在": {
+    "vi-VN": "Dàn ý không tồn tại",
+    "en-US": "The outline does not exist"
+  },
+  "大纲 {0} 不存在": {
+    "vi-VN": "Dàn ý {0} không tồn tại",
+    "en-US": "Outline {0} does not exist"
+  },
+  "AI分析失败，未能生成章节规划": {
+    "vi-VN": "AI phân tích thất bại, chưa tạo được kế hoạch chương",
+    "en-US": "The AI analysis failed, so no chapter plan was created"
+  },
+  "没有找到要展开的大纲": {
+    "vi-VN": "Không tìm thấy dàn ý nào để triển khai",
+    "en-US": "No outline to expand was found"
+  },
+  "开始续写大纲...": {
+    "vi-VN": "Bắt đầu viết tiếp dàn ý...",
+    "en-US": "Starting to continue the outline..."
+  },
+  "分析已有大纲...": {
+    "vi-VN": "Đang xem dàn ý hiện có...",
+    "en-US": "Reviewing the existing outline..."
+  },
+  "当前已有{0}章，将续写{1}章": {
+    "vi-VN": "Hiện có {0} chương, sẽ viết tiếp {1} chương",
+    "en-US": "Existing chapters: {0}, chapters to add: {1}"
+  },
+  "加载大纲信息...": {
+    "vi-VN": "Đang tải dàn ý...",
+    "en-US": "Loading the outline..."
+  },
+  "准备展开《{0}》为 {1} 章...": {
+    "vi-VN": "Chuẩn bị triển khai “{0}” thành {1} chương...",
+    "en-US": "Preparing to expand “{0}” into {1} chapters..."
+  },
+  "✅ 规划生成完成！共 {0} 个章节": {
+    "vi-VN": "✅ Đã lập xong kế hoạch! Tổng cộng {0} chương",
+    "en-US": "✅ Plan complete! Chapters: {0}"
+  },
+  "开始大纲展开任务...": {
+    "vi-VN": "Bắt đầu triển khai dàn ý...",
+    "en-US": "Starting to expand the outline..."
+  },
+  "AI分析大纲《{0}》，生成章节规划...": {
+    "vi-VN": "AI đang phân tích dàn ý “{0}” và lập kế hoạch chương...",
+    "en-US": "AI is reading the outline “{0}” and planning chapters..."
+  },
+  "规划生成完成，共 {0} 个章节": {
+    "vi-VN": "Đã lập xong kế hoạch, tổng cộng {0} chương",
+    "en-US": "Plan complete, chapters: {0}"
+  },
+  "《{0}》展开完成": {
+    "vi-VN": "Đã triển khai xong “{0}”",
+    "en-US": "Finished expanding “{0}”"
+  },
+  "《{0}》展开完成 ({1} 章)": {
+    "vi-VN": "Đã triển khai xong “{0}” ({1} chương)",
+    "en-US": "Finished expanding “{0}” (chapters: {1})"
+  },
+  "《{0}》已展开过，已跳过": {
+    "vi-VN": "“{0}” đã triển khai trước đó, bỏ qua",
+    "en-US": "“{0}” was already expanded, skipped"
+  },
+  "开始批量大纲展开任务...": {
+    "vi-VN": "Bắt đầu triển khai dàn ý hàng loạt...",
+    "en-US": "Starting the batch outline expansion..."
+  },
+  "获取大纲列表...": {
+    "vi-VN": "Đang lấy danh sách dàn ý...",
+    "en-US": "Loading the outline list..."
+  },
+  "共找到 {0} 个大纲，准备批量展开...": {
+    "vi-VN": "Tìm thấy {0} dàn ý, chuẩn bị triển khai hàng loạt...",
+    "en-US": "Outlines found: {0}. Preparing to expand them..."
+  },
+  "共找到 {0} 个大纲，开始批量展开...": {
+    "vi-VN": "Tìm thấy {0} dàn ý, bắt đầu triển khai hàng loạt...",
+    "en-US": "Outlines found: {0}. Expanding them..."
+  },
+  "整理批量展开结果...": {
+    "vi-VN": "Đang tổng hợp kết quả triển khai...",
+    "en-US": "Collecting the expansion results..."
+  },
+  "批量展开完成，共创建 {0} 个章节": {
+    "vi-VN": "Đã triển khai xong hàng loạt, tạo {0} chương",
+    "en-US": "Batch expansion finished, chapters created: {0}"
+  },
+  "整理结果数据...": {
+    "vi-VN": "Đang tổng hợp kết quả...",
+    "en-US": "Collecting the results..."
+  },
+  "生成失败: {0}": {
+    "vi-VN": "Tạo thất bại: {0}",
+    "en-US": "Generation failed: {0}"
+  },
+  "🤖 调用AI生成第{0}批...": {
+    "vi-VN": "🤖 AI đang tạo đợt {0}...",
+    "en-US": "🤖 AI is generating batch {0}..."
+  },
+  "✅ 第{0}批AI生成完成，正在解析...": {
+    "vi-VN": "✅ AI đã tạo xong đợt {0}, đang phân tích...",
+    "en-US": "✅ Batch {0} generated, reading it..."
+  },
+  "💾 第{0}批保存成功！本批生成{1}章，累计新增{2}章": {
+    "vi-VN": "💾 Đã lưu đợt {0}! Đợt này {1} chương, tổng số chương mới: {2}",
+    "en-US": "💾 Batch {0} saved! In this batch: {1}, new chapters in total: {2}"
+  },
+  "续写失败: {0}": {
+    "vi-VN": "Viết tiếp thất bại: {0}",
+    "en-US": "Could not continue: {0}"
+  },
+  "JSON解析失败": {
+    "vi-VN": "Không đọc được JSON",
+    "en-US": "Could not read the JSON"
+  },
+  "JSON解析失败: {0}": {
+    "vi-VN": "Không đọc được JSON: {0}",
+    "en-US": "Could not read the JSON: {0}"
+  },
+  "JSON 解析失败: {0}": {
+    "vi-VN": "Không đọc được JSON: {0}",
+    "en-US": "Could not read the JSON: {0}"
+  },
+  "JSON 调用失败": {
+    "vi-VN": "Không nhận được JSON hợp lệ",
+    "en-US": "No valid JSON was returned"
+  },
+  "期望对象": {
+    "vi-VN": "Cần một đối tượng JSON",
+    "en-US": "Expected a JSON object"
+  },
+  "期望数组": {
+    "vi-VN": "Cần một mảng JSON",
+    "en-US": "Expected a JSON array"
+  },
+  "解析异常: {0}": {
+    "vi-VN": "Lỗi khi phân tích: {0}",
+    "en-US": "Parsing error: {0}"
+  },
+  "解析结果无效：未找到有效的章节数据": {
+    "vi-VN": "Kết quả không hợp lệ: không có dữ liệu chương",
+    "en-US": "Invalid result: no usable chapter data"
+  },
+  "大纲数据必须是数组": {
+    "vi-VN": "Dữ liệu dàn ý phải là một mảng",
+    "en-US": "The outline data must be an array"
+  },
+  "大纲数量不匹配：期望{0}章，实际{1}章": {
+    "vi-VN": "Sai số lượng dàn ý: cần {0} chương, nhận được {1}",
+    "en-US": "Wrong outline length: expected {0} chapters, got {1}"
+  },
+  "第{0}项不是有效对象": {
+    "vi-VN": "Mục {0} không hợp lệ",
+    "en-US": "Item {0} is not valid"
+  },
+  "第{0}章缺少 summary/content": {
+    "vi-VN": "Chương {0} thiếu summary/content",
+    "en-US": "Chapter {0} has no summary/content"
+  },
+  "🤖 AI分批生成章节规划（每批{0}章）...": {
+    "vi-VN": "🤖 AI đang lập kế hoạch chương theo đợt (mỗi đợt {0} chương)...",
+    "en-US": "🤖 AI is planning chapters in batches of {0}..."
+  },
+  "🤖 AI分析大纲，生成章节规划...": {
+    "vi-VN": "🤖 AI đang phân tích dàn ý và lập kế hoạch chương...",
+    "en-US": "🤖 AI is reading the outline and planning chapters..."
+  },
+  "💾 创建章节记录...": {
+    "vi-VN": "💾 Đang tạo các chương...",
+    "en-US": "💾 Creating the chapters..."
+  },
+  "✅ 成功创建 {0} 个章节记录": {
+    "vi-VN": "✅ Đã tạo {0} chương",
+    "en-US": "✅ Chapters created: {0}"
+  },
+  "展开失败: {0}": {
+    "vi-VN": "Triển khai thất bại: {0}",
+    "en-US": "Expansion failed: {0}"
+  },
+  "创建章节记录...": {
+    "vi-VN": "Đang tạo các chương...",
+    "en-US": "Creating the chapters..."
+  },
+  "成功创建 {0} 个章节记录": {
+    "vi-VN": "Đã tạo {0} chương",
+    "en-US": "Chapters created: {0}"
+  },
+  "处理第 {0}/{1} 个大纲：《{2}》": {
+    "vi-VN": "Đang xử lý dàn ý {0}/{1}: “{2}”",
+    "en-US": "Processing outline {0}/{1}: “{2}”"
+  },
+  "📝 处理第 {0}/{1} 个大纲: {2}": {
+    "vi-VN": "📝 Đang xử lý dàn ý {0}/{1}: {2}",
+    "en-US": "📝 Processing outline {0}/{1}: {2}"
+  },
+  "批量展开失败: {0}": {
+    "vi-VN": "Triển khai hàng loạt thất bại: {0}",
+    "en-US": "Batch expansion failed: {0}"
+  },
+  "🎭 自动创建了 {0} 个角色: {1}": {
+    "vi-VN": "🎭 Đã tự động tạo {0} nhân vật: {1}",
+    "en-US": "🎭 Characters created automatically ({0}): {1}"
+  },
+  "🏛️ 自动创建了 {0} 个组织: {1}": {
+    "vi-VN": "🏛️ Đã tự động tạo {0} tổ chức: {1}",
+    "en-US": "🏛️ Organizations created automatically ({0}): {1}"
+  },
+  "🎭 第{0}批：自动创建了 {1} 个角色: {2}": {
+    "vi-VN": "🎭 Đợt {0}: đã tự động tạo {1} nhân vật: {2}",
+    "en-US": "🎭 Batch {0}: characters created automatically ({1}): {2}"
+  },
+  "🏛️ 第{0}批：自动创建了 {1} 个组织: {2}": {
+    "vi-VN": "🏛️ Đợt {0}: đã tự động tạo {1} tổ chức: {2}",
+    "en-US": "🏛️ Batch {0}: organizations created automatically ({1}): {2}"
+  },
+  "🤖 AI分析大纲: {0}": {
+    "vi-VN": "🤖 AI đang phân tích dàn ý: {0}",
+    "en-US": "🤖 AI is reading the outline: {0}"
+  },
+  "✅ {0} 规划生成完成 ({1} 章)": {
+    "vi-VN": "✅ Đã lập xong kế hoạch cho {0} ({1} chương)",
+    "en-US": "✅ Plan complete for {0} (chapters: {1})"
+  },
+  "⏭️ {0} 已展开过，跳过": {
+    "vi-VN": "⏭️ {0} đã triển khai trước đó, bỏ qua",
+    "en-US": "⏭️ {0} was already expanded, skipped"
+  },
+  "💾 {0} 章节创建完成 ({1} 章)": {
+    "vi-VN": "💾 Đã tạo xong chương cho {0} ({1} chương)",
+    "en-US": "💾 Chapters created for {0} ({1})"
+  },
+  "❌ {0} 展开失败: {1}": {
+    "vi-VN": "❌ Triển khai {0} thất bại: {1}",
+    "en-US": "❌ Could not expand {0}: {1}"
+  },
+  "任务失败": {
+    "vi-VN": "Tác vụ thất bại",
+    "en-US": "Task failed"
+  },
+  "生成失败": {
+    "vi-VN": "Tạo thất bại",
+    "en-US": "Generation failed"
+  },
+  "木木创作助手执行失败：{0}": {
+    "vi-VN": "Trợ lý sáng tác MuMu gặp lỗi: {0}",
+    "en-US": "The MuMu writing assistant failed: {0}"
+  },
+  "未找到 Skill: {0}": {
+    "vi-VN": "Không tìm thấy Skill: {0}",
+    "en-US": "Skill not found: {0}"
+  },
+  "正在使用 {0}...": {
+    "vi-VN": "Đang dùng {0}...",
+    "en-US": "Using {0}..."
+  },
+  "回复完成": {
+    "vi-VN": "Đã trả lời xong",
+    "en-US": "Reply complete"
+  },
+  "AI 服务配置错误: {0}": {
+    "vi-VN": "Cấu hình dịch vụ AI bị lỗi: {0}",
+    "en-US": "AI service configuration error: {0}"
+  },
+  "等待中，共 {0} 章": {
+    "vi-VN": "Đang chờ, tổng cộng {0} chương",
+    "en-US": "Waiting, chapters: {0}"
+  },
+  "正在生成第 {0} 章 ({1}/{2})": {
+    "vi-VN": "Đang viết chương {0} ({1}/{2})",
+    "en-US": "Writing chapter {0} ({1}/{2})"
+  },
+  "已完成 {0} 章": {
+    "vi-VN": "Đã xong {0} chương",
+    "en-US": "Chapters finished: {0}"
+  },
+  "批量章节生成失败": {
+    "vi-VN": "Tạo chương hàng loạt thất bại",
+    "en-US": "Batch chapter generation failed"
+  },
+  "批量章节生成已取消": {
+    "vi-VN": "Đã hủy tạo chương hàng loạt",
+    "en-US": "Batch chapter generation canceled"
+  },
+  "第{0}章《{1}》{2}": {
+    "vi-VN": "Chương {0} “{1}”: {2}",
+    "en-US": "Chapter {0} “{1}”: {2}"
+  },
+  "第{0}章 {1}": {
+    "vi-VN": "Chương {0}: {1}",
+    "en-US": "Chapter {0}: {1}"
+  },
+  "章节分析等待中": {
+    "vi-VN": "đang chờ phân tích",
+    "en-US": "waiting for analysis"
+  },
+  "正在分析章节": {
+    "vi-VN": "đang phân tích",
+    "en-US": "analyzing"
+  },
+  "章节分析已完成": {
+    "vi-VN": "đã phân tích xong",
+    "en-US": "analysis complete"
+  },
+  "章节分析失败": {
+    "vi-VN": "phân tích thất bại",
+    "en-US": "analysis failed"
+  },
+  "保存世界观到数据库...": {
+    "vi-VN": "Đang lưu thế giới truyện...",
+    "en-US": "Saving the story world..."
+  },
+  "验证项目...": {
+    "vi-VN": "Đang kiểm tra dự án...",
+    "en-US": "Checking the project..."
+  },
+  "加载职业体系...": {
+    "vi-VN": "Đang tải hệ thống nghề nghiệp...",
+    "en-US": "Loading the career system..."
+  },
+  "验证角色数据...": {
+    "vi-VN": "Đang kiểm tra dữ liệu nhân vật...",
+    "en-US": "Checking the character data..."
+  },
+  "保存角色到数据库...": {
+    "vi-VN": "Đang lưu nhân vật...",
+    "en-US": "Saving the characters..."
+  },
+  "创建角色关系...": {
+    "vi-VN": "Đang tạo quan hệ giữa các nhân vật...",
+    "en-US": "Creating the character relationships..."
+  },
+  "创建组织成员关系...": {
+    "vi-VN": "Đang thêm thành viên vào tổ chức...",
+    "en-US": "Adding members to the organizations..."
+  },
+  "加载角色信息...": {
+    "vi-VN": "Đang tải thông tin nhân vật...",
+    "en-US": "Loading the characters..."
+  },
+  "准备生成{0}个大纲节点...": {
+    "vi-VN": "Chuẩn bị tạo {0} mục dàn ý...",
+    "en-US": "Preparing outline items: {0}..."
+  },
+  "开始重新生成世界观...": {
+    "vi-VN": "Bắt đầu tạo lại thế giới truyện...",
+    "en-US": "Starting to regenerate the story world..."
+  },
+  "重新生成世界观": {
+    "vi-VN": "Đang tạo lại thế giới truyện",
+    "en-US": "Regenerating the story world"
+  },
+  "生成完成，等待用户确认...": {
+    "vi-VN": "Đã tạo xong, chờ bạn xác nhận...",
+    "en-US": "Finished, waiting for you to confirm..."
+  },
+  "title、description、theme 和 genre 是必需的参数": {
+    "vi-VN": "Cần có title, description, theme và genre",
+    "en-US": "title, description, theme and genre are required"
+  },
+  "project_id 是必需的参数": {
+    "vi-VN": "Cần có project_id",
+    "en-US": "project_id is required"
+  },
+  "用户ID缺失，无法创建项目": {
+    "vi-VN": "Thiếu ID người dùng, không thể tạo dự án",
+    "en-US": "The user ID is missing, so the project cannot be created"
+  },
+  "项目不存在或无权访问": {
+    "vi-VN": "Dự án không tồn tại hoặc bạn không có quyền truy cập",
+    "en-US": "The project does not exist or you have no access to it"
+  },
+  "已清理{0}个无效引用": {
+    "vi-VN": "Đã bỏ {0} liên kết không hợp lệ",
+    "en-US": "Invalid references removed: {0}"
+  },
+  "分配角色职业...": {
+    "vi-VN": "Đang gán nghề cho nhân vật...",
+    "en-US": "Assigning careers to the characters..."
+  },
+  "已分配{0}个职业": {
+    "vi-VN": "Đã gán {0} nghề",
+    "en-US": "Careers assigned: {0}"
+  },
+  "一对一模式：自动创建章节...": {
+    "vi-VN": "Chế độ một-một: đang tự động tạo chương...",
+    "en-US": "One-to-one mode: creating chapters automatically..."
+  },
+  "已自动创建{0}个章节": {
+    "vi-VN": "Đã tự động tạo {0} chương",
+    "en-US": "Chapters created automatically: {0}"
+  },
+  "细化模式：跳过自动创建章节": {
+    "vi-VN": "Chế độ chi tiết: không tự động tạo chương",
+    "en-US": "Detailed mode: chapters are not created automatically"
+  },
+  "解析世界观数据...": {
+    "vi-VN": "Đang phân tích dữ liệu thế giới truyện...",
+    "en-US": "Reading the story world data..."
+  },
+  "解析职业体系数据...": {
+    "vi-VN": "Đang phân tích dữ liệu nghề nghiệp...",
+    "en-US": "Reading the career system data..."
+  },
+  "大纲生成失败，请重试": {
+    "vi-VN": "Tạo dàn ý thất bại, vui lòng thử lại",
+    "en-US": "Could not create the outline. Please try again."
+  },
+  "解析AI返回结果...": {
+    "vi-VN": "Đang phân tích kết quả của AI...",
+    "en-US": "Reading the AI result..."
+  },
+  "保存职业数据...": {
+    "vi-VN": "Đang lưu dữ liệu nghề nghiệp...",
+    "en-US": "Saving the careers..."
+  },
+  "生成第{0}/{1}批角色 ({2}个)": {
+    "vi-VN": "Đang tạo nhân vật đợt {0}/{1} (số lượng: {2})",
+    "en-US": "Creating characters, batch {0}/{1} (count: {2})"
+  },
+  "生成第{0}/{1}批角色中": {
+    "vi-VN": "Đang tạo nhân vật đợt {0}/{1}",
+    "en-US": "Creating characters, batch {0}/{1}"
+  },
+  "批次{0}在{1}次重试后仍然失败": {
+    "vi-VN": "Đợt {0} vẫn thất bại sau {1} lần thử lại",
+    "en-US": "Batch {0} still failed after {1} retries"
+  },
+  "批次{0}生成数量不正确: 期望{1}个, 实际{2}个": {
+    "vi-VN": "Đợt {0} sai số lượng: cần {1}, nhận được {2}",
+    "en-US": "Batch {0} has the wrong count: expected {1}, got {2}"
+  },
+  "AI返回为空": {
+    "vi-VN": "AI trả về nội dung trống",
+    "en-US": "The AI returned nothing"
+  },
+  "生成异常": {
+    "vi-VN": "Lỗi khi tạo",
+    "en-US": "Generation error"
+  },
+  "保存失败": {
+    "vi-VN": "Lưu thất bại",
+    "en-US": "Could not save"
+  },
+  "职业体系生成失败（AI多次返回为空）": {
+    "vi-VN": "Tạo hệ thống nghề nghiệp thất bại (AI nhiều lần trả về nội dung trống)",
+    "en-US": "Could not create the career system (the AI repeatedly returned nothing)"
+  },
+  "职业体系生成失败: {0}": {
+    "vi-VN": "Tạo hệ thống nghề nghiệp thất bại: {0}",
+    "en-US": "Could not create the career system: {0}"
+  },
+  "职业体系解析失败（已达最大重试次数）": {
+    "vi-VN": "Không đọc được hệ thống nghề nghiệp (đã hết số lần thử lại)",
+    "en-US": "Could not read the career system (no retries left)"
+  },
+  "职业体系保存失败（已达最大重试次数）": {
+    "vi-VN": "Không lưu được hệ thống nghề nghiệp (đã hết số lần thử lại)",
+    "en-US": "Could not save the career system (no retries left)"
+  },
+  "🎭 [{0}/{1}] 自动创建角色：{2}...": {
+    "vi-VN": "🎭 [{0}/{1}] Đang tự động tạo nhân vật: {2}...",
+    "en-US": "🎭 [{0}/{1}] Creating a character automatically: {2}..."
+  },
+  "💾 [{0}/{1}] 保存角色：{2}...": {
+    "vi-VN": "💾 [{0}/{1}] Đang lưu nhân vật: {2}...",
+    "en-US": "💾 [{0}/{1}] Saving the character: {2}..."
+  },
+  "✅ [{0}/{1}] 角色创建完成：{2}": {
+    "vi-VN": "✅ [{0}/{1}] Đã tạo xong nhân vật: {2}",
+    "en-US": "✅ [{0}/{1}] Character created: {2}"
+  },
+  "🔗 [{0}/{1}] 建立 {2} 个关系：{3}...": {
+    "vi-VN": "🔗 [{0}/{1}] Đang tạo {2} mối quan hệ: {3}...",
+    "en-US": "🔗 [{0}/{1}] Creating relationships ({2}): {3}..."
+  },
+  "⚠️ [{0}/{1}] 角色 {2} 创建失败": {
+    "vi-VN": "⚠️ [{0}/{1}] Không tạo được nhân vật {2}",
+    "en-US": "⚠️ [{0}/{1}] Could not create the character {2}"
+  },
+  "🏛️ [{0}/{1}] 自动创建组织：{2}...": {
+    "vi-VN": "🏛️ [{0}/{1}] Đang tự động tạo tổ chức: {2}...",
+    "en-US": "🏛️ [{0}/{1}] Creating an organization automatically: {2}..."
+  },
+  "💾 [{0}/{1}] 保存组织：{2}...": {
+    "vi-VN": "💾 [{0}/{1}] Đang lưu tổ chức: {2}...",
+    "en-US": "💾 [{0}/{1}] Saving the organization: {2}..."
+  },
+  "✅ [{0}/{1}] 组织创建完成：{2}": {
+    "vi-VN": "✅ [{0}/{1}] Đã tạo xong tổ chức: {2}",
+    "en-US": "✅ [{0}/{1}] Organization created: {2}"
+  },
+  "🔗 [{0}/{1}] 建立 {2} 个成员关系：{3}...": {
+    "vi-VN": "🔗 [{0}/{1}] Đang thêm {2} thành viên: {3}...",
+    "en-US": "🔗 [{0}/{1}] Adding members ({2}): {3}..."
+  },
+  "⚠️ [{0}/{1}] 组织 {2} 创建失败": {
+    "vi-VN": "⚠️ [{0}/{1}] Không tạo được tổ chức {2}",
+    "en-US": "⚠️ [{0}/{1}] Could not create the organization {2}"
+  },
+  "正在调用AI反向生成项目信息（标题/简介/主题/类型）...": {
+    "vi-VN": "AI đang suy ra thông tin dự án (tên, giới thiệu, chủ đề, thể loại)...",
+    "en-US": "AI is inferring the project details (title, blurb, theme, genre)..."
+  },
+  "正在识别编码并读取文本...": {
+    "vi-VN": "Đang nhận dạng bảng mã và đọc văn bản...",
+    "en-US": "Detecting the encoding and reading the text..."
+  },
+  "文本清洗完成（编码：{0}）": {
+    "vi-VN": "Đã làm sạch văn bản (bảng mã: {0})",
+    "en-US": "Text cleaned (encoding: {0})"
+  },
+  "已识别 {0} 个章节，正在构建预览结构...": {
+    "vi-VN": "Đã nhận ra {0} chương, đang dựng bản xem trước...",
+    "en-US": "Chapters found: {0}. Building the preview..."
+  },
+  "正在按解析配置筛选章节并构建预览...": {
+    "vi-VN": "Đang chọn chương theo cấu hình và dựng bản xem trước...",
+    "en-US": "Selecting chapters and building the preview..."
+  },
+  "解析完成，可预览并确认导入": {
+    "vi-VN": "Đã phân tích xong, bạn có thể xem trước và xác nhận nhập",
+    "en-US": "Analysis finished. You can preview and confirm the import."
+  },
+  "解析失败": {
+    "vi-VN": "Phân tích thất bại",
+    "en-US": "Analysis failed"
+  },
+  "未能识别到有效章节，请检查TXT内容": {
+    "vi-VN": "Không nhận ra chương nào, vui lòng kiểm tra nội dung tệp TXT",
+    "en-US": "No chapters were found. Please check the TXT file."
+  },
+  "已处理{0} {1}/{2} 个章节结构...": {
+    "vi-VN": "Đã xử lý cấu trúc {0}: {1}/{2} chương...",
+    "en-US": "Processed {0}: {1}/{2} chapters..."
+  },
+  "文本样本不足，使用规则推断项目信息": {
+    "vi-VN": "Văn bản mẫu quá ngắn, suy ra thông tin dự án theo quy tắc",
+    "en-US": "The text sample is too short, so rules were used to infer the project details"
+  },
+  "正在初始化AI服务...": {
+    "vi-VN": "Đang khởi tạo dịch vụ AI...",
+    "en-US": "Starting the AI service..."
+  },
+  "正在准备AI提示词...": {
+    "vi-VN": "Đang chuẩn bị prompt cho AI...",
+    "en-US": "Preparing the AI prompt..."
+  },
+  "AI正在分析文本内容...": {
+    "vi-VN": "AI đang phân tích nội dung...",
+    "en-US": "AI is reading the text..."
+  },
+  "AI正在识别故事主题与类型...": {
+    "vi-VN": "AI đang xác định chủ đề và thể loại...",
+    "en-US": "AI is identifying the theme and genre..."
+  },
+  "AI正在推断叙事角度...": {
+    "vi-VN": "AI đang xác định ngôi kể...",
+    "en-US": "AI is identifying the narrative perspective..."
+  },
+  "AI正在生成项目简介...": {
+    "vi-VN": "AI đang viết phần giới thiệu dự án...",
+    "en-US": "AI is writing the project blurb..."
+  },
+  "AI正在整理生成结果...": {
+    "vi-VN": "AI đang sắp xếp kết quả...",
+    "en-US": "AI is organizing the results..."
+  },
+  "AI生成完成，正在整理项目信息...": {
+    "vi-VN": "AI đã xong, đang sắp xếp thông tin dự án...",
+    "en-US": "AI has finished, organizing the project details..."
+  },
+  "项目信息生成完毕，准备预览...": {
+    "vi-VN": "Đã có thông tin dự án, chuẩn bị xem trước...",
+    "en-US": "Project details ready, preparing the preview..."
+  },
+  "AI生成失败，使用规则推断项目信息": {
+    "vi-VN": "AI thất bại, suy ra thông tin dự án theo quy tắc",
+    "en-US": "The AI failed, so rules were used to infer the project details"
+  },
+  "正在反向生成章节大纲（分批5章）...": {
+    "vi-VN": "Đang dựng lại dàn ý từ các chương (mỗi đợt 5 chương)...",
+    "en-US": "Rebuilding the outline from the chapters (5 per batch)..."
+  },
+  "正在生成大纲批次 {0}/{1}（第{2}-{3}章）...": {
+    "vi-VN": "Đang tạo dàn ý đợt {0}/{1} (chương {2}-{3})...",
+    "en-US": "Creating outline batch {0}/{1} (chapters {2}-{3})..."
+  },
+  "大纲反向生成完成，正在整理预览...": {
+    "vi-VN": "Đã dựng xong dàn ý, đang chuẩn bị bản xem trước...",
+    "en-US": "Outline rebuilt, preparing the preview..."
+  },
+  "AI大纲生成失败，使用规则大纲": {
+    "vi-VN": "AI tạo dàn ý thất bại, dùng dàn ý theo quy tắc",
+    "en-US": "The AI outline failed, so a rule-based outline was used"
+  },
+  "💼 正在初始化AI服务...": {
+    "vi-VN": "💼 Đang khởi tạo dịch vụ AI...",
+    "en-US": "💼 Starting the AI service..."
+  },
+  "💼 正在准备职业体系提示词...": {
+    "vi-VN": "💼 Đang soạn prompt cho hệ thống nghề nghiệp...",
+    "en-US": "💼 Preparing the career system prompt..."
+  },
+  "💼 AI正在生成职业体系...": {
+    "vi-VN": "💼 AI đang tạo hệ thống nghề nghiệp...",
+    "en-US": "💼 AI is creating the career system..."
+  },
+  "💼 正在解析职业数据...": {
+    "vi-VN": "💼 Đang phân tích dữ liệu nghề nghiệp...",
+    "en-US": "💼 Reading the career data..."
+  },
+  "💼 正在生成职业体系...": {
+    "vi-VN": "💼 Đang tạo hệ thống nghề nghiệp...",
+    "en-US": "💼 Creating the career system..."
+  },
+  "💼 职业体系生成完成（{0}个）": {
+    "vi-VN": "💼 Đã tạo xong hệ thống nghề nghiệp ({0} nghề)",
+    "en-US": "💼 Career system created (careers: {0})"
+  },
+  "👥 正在初始化AI服务...": {
+    "vi-VN": "👥 Đang khởi tạo dịch vụ AI...",
+    "en-US": "👥 Starting the AI service..."
+  },
+  "👥 正在准备角色生成提示词...": {
+    "vi-VN": "👥 Đang soạn prompt tạo nhân vật...",
+    "en-US": "👥 Preparing the character prompt..."
+  },
+  "👥 AI正在生成角色与组织...": {
+    "vi-VN": "👥 AI đang tạo nhân vật và tổ chức...",
+    "en-US": "👥 AI is creating characters and organizations..."
+  },
+  "👥 正在解析角色数据...": {
+    "vi-VN": "👥 Đang phân tích dữ liệu nhân vật...",
+    "en-US": "👥 Reading the character data..."
+  },
+  "👥 正在生成角色与组织...": {
+    "vi-VN": "👥 Đang tạo nhân vật và tổ chức...",
+    "en-US": "👥 Creating characters and organizations..."
+  },
+  "👥 角色/组织生成完成（{0}个）": {
+    "vi-VN": "👥 Đã tạo xong nhân vật và tổ chức (số lượng: {0})",
+    "en-US": "👥 Characters and organizations created ({0})"
+  },
+  "🌍 正在初始化AI服务...": {
+    "vi-VN": "🌍 Đang khởi tạo dịch vụ AI...",
+    "en-US": "🌍 Starting the AI service..."
+  },
+  "🌍 正在准备世界观提示词...": {
+    "vi-VN": "🌍 Đang soạn prompt cho thế giới truyện...",
+    "en-US": "🌍 Preparing the story world prompt..."
+  },
+  "🌍 AI正在生成世界观...": {
+    "vi-VN": "🌍 AI đang tạo thế giới truyện...",
+    "en-US": "🌍 AI is creating the story world..."
+  },
+  "🌍 正在解析世界观数据...": {
+    "vi-VN": "🌍 Đang phân tích dữ liệu thế giới truyện...",
+    "en-US": "🌍 Reading the story world data..."
+  },
+  "🌍 正在生成世界观...": {
+    "vi-VN": "🌍 Đang tạo thế giới truyện...",
+    "en-US": "🌍 Creating the story world..."
+  },
+  "🌍 世界观写入完成": {
+    "vi-VN": "🌍 Đã lưu thế giới truyện",
+    "en-US": "🌍 Story world saved"
+  },
+  "🌍 世界观生成完成": {
+    "vi-VN": "🌍 Đã tạo xong thế giới truyện",
+    "en-US": "🌍 Story world created"
+  },
+  "正在创建项目...": {
+    "vi-VN": "Đang tạo dự án...",
+    "en-US": "Creating the project..."
+  },
+  "项目创建完成": {
+    "vi-VN": "Đã tạo dự án",
+    "en-US": "Project created"
+  },
+  "正在导入大纲...": {
+    "vi-VN": "Đang nhập dàn ý...",
+    "en-US": "Importing the outline..."
+  },
+  "已导入 {0} 个大纲": {
+    "vi-VN": "Đã nhập {0} mục dàn ý",
+    "en-US": "Outline items imported: {0}"
+  },
+  "正在导入 {0} 个章节...": {
+    "vi-VN": "Đang nhập {0} chương...",
+    "en-US": "Importing chapters: {0}..."
+  },
+  "已导入 {0} 个章节（{1}字）": {
+    "vi-VN": "Đã nhập {0} chương ({1} từ)",
+    "en-US": "Chapters imported: {0} ({1} words)"
+  },
+  "正在保存到数据库...": {
+    "vi-VN": "Đang lưu vào cơ sở dữ liệu...",
+    "en-US": "Saving to the database..."
+  },
+  "数据保存完成": {
+    "vi-VN": "Đã lưu dữ liệu",
+    "en-US": "Data saved"
+  },
+  "⚠️ 导入完成，但有 {0} 个生成步骤失败，可点击重试": {
+    "vi-VN": "⚠️ Đã nhập xong nhưng có {0} bước tạo bị lỗi, bạn có thể bấm thử lại",
+    "en-US": "⚠️ Import finished, but some generation steps failed ({0}). You can retry them."
+  },
+  "⚠️ 世界观生成失败：{0}，将继续后续步骤": {
+    "vi-VN": "⚠️ Tạo thế giới truyện thất bại: {0}. Vẫn tiếp tục các bước sau",
+    "en-US": "⚠️ Could not create the story world: {0}. Continuing with the next steps"
+  },
+  "⚠️ 职业体系生成失败：{0}，将继续后续步骤": {
+    "vi-VN": "⚠️ Tạo hệ thống nghề nghiệp thất bại: {0}. Vẫn tiếp tục các bước sau",
+    "en-US": "⚠️ Could not create the career system: {0}. Continuing with the next steps"
+  },
+  "⚠️ 角色/组织生成失败：{0}": {
+    "vi-VN": "⚠️ Tạo nhân vật và tổ chức thất bại: {0}",
+    "en-US": "⚠️ Could not create the characters and organizations: {0}"
+  },
+  "🔄 正在重试世界观生成...": {
+    "vi-VN": "🔄 Đang thử tạo lại thế giới truyện...",
+    "en-US": "🔄 Retrying the story world..."
+  },
+  "✅ 世界观重试成功": {
+    "vi-VN": "✅ Đã tạo lại được thế giới truyện",
+    "en-US": "✅ Story world created after the retry"
+  },
+  "⚠️ 世界观重试失败：{0}": {
+    "vi-VN": "⚠️ Vẫn không tạo được thế giới truyện: {0}",
+    "en-US": "⚠️ The story world failed again: {0}"
+  },
+  "🔄 正在重试职业体系生成...": {
+    "vi-VN": "🔄 Đang thử tạo lại hệ thống nghề nghiệp...",
+    "en-US": "🔄 Retrying the career system..."
+  },
+  "✅ 职业体系重试成功（{0}个）": {
+    "vi-VN": "✅ Đã tạo lại được hệ thống nghề nghiệp ({0} nghề)",
+    "en-US": "✅ Career system created after the retry (careers: {0})"
+  },
+  "⚠️ 职业体系重试失败：{0}": {
+    "vi-VN": "⚠️ Vẫn không tạo được hệ thống nghề nghiệp: {0}",
+    "en-US": "⚠️ The career system failed again: {0}"
+  },
+  "🔄 正在重试角色与组织生成...": {
+    "vi-VN": "🔄 Đang thử tạo lại nhân vật và tổ chức...",
+    "en-US": "🔄 Retrying characters and organizations..."
+  },
+  "✅ 角色/组织重试成功（{0}个）": {
+    "vi-VN": "✅ Đã tạo lại được nhân vật và tổ chức (số lượng: {0})",
+    "en-US": "✅ Characters and organizations created after the retry ({0})"
+  },
+  "⚠️ 角色/组织重试失败：{0}": {
+    "vi-VN": "⚠️ Vẫn không tạo được nhân vật và tổ chức: {0}",
+    "en-US": "⚠️ Characters and organizations failed again: {0}"
+  },
+  "开始处理知识库文档...": {
+    "vi-VN": "Bắt đầu xử lý tài liệu tri thức...",
+    "en-US": "Starting to process the document..."
+  },
+  "正在读取文档内容...": {
+    "vi-VN": "Đang đọc nội dung tài liệu...",
+    "en-US": "Reading the document..."
+  },
+  "知识库文档索引完成": {
+    "vi-VN": "Đã lập chỉ mục xong tài liệu",
+    "en-US": "Document indexed"
+  },
+  "正在生成向量（{0}/{1}）": {
+    "vi-VN": "Đang tạo vector ({0}/{1})",
+    "en-US": "Creating vectors ({0}/{1})"
+  },
+  "索引任务已取消": {
+    "vi-VN": "Đã hủy lập chỉ mục",
+    "en-US": "Indexing canceled"
+  },
+  "文件内容为空": {
+    "vi-VN": "Tệp không có nội dung",
+    "en-US": "The file is empty"
+  },
+  "文件过大，当前限制为 {0}MB": {
+    "vi-VN": "Tệp quá lớn, giới hạn hiện tại là {0}MB",
+    "en-US": "The file is too large. The limit is {0} MB."
+  },
+  "第一阶段仅支持 TXT、Markdown 和 JSON 文件": {
+    "vi-VN": "Hiện chỉ hỗ trợ tệp TXT, Markdown và JSON",
+    "en-US": "Only TXT, Markdown and JSON files are supported"
+  },
+  "文档没有可索引的文本内容": {
+    "vi-VN": "Tài liệu không có văn bản để lập chỉ mục",
+    "en-US": "The document has no text to index"
+  },
+  "文档分块结果为空": {
+    "vi-VN": "Không chia được tài liệu thành đoạn",
+    "en-US": "The document could not be split into sections"
+  },
+  "知识库文档不存在": {
+    "vi-VN": "Tài liệu không tồn tại",
+    "en-US": "The document does not exist"
+  },
+  "AI 正在生成并保存结果...": {
+    "vi-VN": "AI đang tạo và lưu kết quả...",
+    "en-US": "AI is generating and saving the result..."
+  },
+  "生成任务完成": {
+    "vi-VN": "Đã hoàn thành tác vụ tạo",
+    "en-US": "Generation task finished"
+  },
+  "流式响应中断，内容不足": {
+    "vi-VN": "Phản hồi của AI bị ngắt giữa chừng, nội dung chưa đủ",
+    "en-US": "The AI response stopped early and is incomplete"
+  },
+  "API 返回空 choices 或 choices 为空列表": {
+    "vi-VN": "API trả về kết quả trống",
+    "en-US": "The API returned no choices"
+  },
+  "Provider {0} 未初始化": {
+    "vi-VN": "Chưa khởi tạo nhà cung cấp {0}",
+    "en-US": "Provider {0} is not initialized"
+  },
+  "处理伏笔时出错: {0}": {
+    "vi-VN": "Lỗi khi xử lý tình tiết cài cắm: {0}",
+    "en-US": "Error while processing foreshadowing: {0}"
+  },
+  "导入角色'{0}'失败: {1}": {
+    "vi-VN": "Nhập nhân vật “{0}” thất bại: {1}",
+    "en-US": "Could not import the character “{0}”: {1}"
+  },
+  "批次{0}在{1}次重试后仍然失败: {2}": {
+    "vi-VN": "Đợt {0} vẫn thất bại sau {1} lần thử lại: {2}",
+    "en-US": "Batch {0} still failed after {1} retries: {2}"
+  },
+  "生成异常: {0}": {
+    "vi-VN": "Lỗi khi tạo: {0}",
+    "en-US": "Generation error: {0}"
+  },
+  "AI响应为空或过短": {
+    "vi-VN": "AI trả lời trống hoặc quá ngắn",
+    "en-US": "The AI reply was empty or too short"
+  },
+  "连接失败": {
+    "vi-VN": "Kết nối thất bại",
+    "en-US": "Connection failed"
+  }
+}

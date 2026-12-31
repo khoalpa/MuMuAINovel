@@ -1,4 +1,5 @@
 import { apiFetch } from '../i18n/apiFetch';
+import { progressText } from '../i18n/progress';
 /**
  * 后台任务服务 - 轮询任务进度，替代SSE
  */
@@ -184,12 +185,12 @@ export function pollTaskUntilComplete(
       }
 
       if (status.status === 'failed') {
-        onError(status.error_message || '任务失败', status);
+        onError(progressText(status.error_message || '任务失败'), status);
         return;
       }
 
       if (status.status === 'cancelled') {
-        onError('任务已取消', status);
+        onError(progressText('任务已取消'), status);
         return;
       }
 

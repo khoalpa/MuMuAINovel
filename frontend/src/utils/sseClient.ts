@@ -1,12 +1,13 @@
 import { getLanguage } from '../i18n/runtime';
 import { apiFetch } from '../i18n/apiFetch';
+import { progressText } from '../i18n/progress';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export interface SSEMessage {
   type: 'progress' | 'chunk' | 'result' | 'error' | 'done';
   message?: string;
   progress?: number;
   word_count?: number;
-  status?: 'processing' | 'success' | 'error' | 'warning';
+  status?: 'processing' | 'success' | 'error' | 'warning' | 'step_failures';
   content?: string;
   data?: any;
   error?: string;
@@ -70,7 +71,8 @@ export class SSEClient {
       case 'progress':
         if (this.options.onProgress && message.progress !== undefined) {
           this.options.onProgress(
-            message.message || '',
+            // step_failures carries JSON for the page, not text for the user.
+            message.status === 'step_failures' ? message.message || '' : progressText(message.message),
             message.progress,
             message.status || 'processing',
             message.word_count
@@ -95,10 +97,10 @@ export class SSEClient {
 
       case 'error':
         if (this.options.onError) {
-          this.options.onError(message.error || '未知错误', message.code);
+          this.options.onError(progressText(message.error || '未知错误'), message.code);
         }
         this.close();
-        reject(new Error(message.error || '未知错误'));
+        reject(new Error(progressText(message.error || '未知错误')));
         break;
 
       case 'done':
@@ -240,7 +242,8 @@ export class SSEPostClient {
       case 'progress':
         if (this.options.onProgress && message.progress !== undefined) {
           this.options.onProgress(
-            message.message || '',
+            // step_failures carries JSON for the page, not text for the user.
+            message.status === 'step_failures' ? message.message || '' : progressText(message.message),
             message.progress,
             message.status || 'processing',
             message.word_count
@@ -266,9 +269,9 @@ export class SSEPostClient {
 
       case 'error':
         if (this.options.onError) {
-          this.options.onError(message.error || '未知错误', message.code);
+          this.options.onError(progressText(message.error || '未知错误'), message.code);
         }
-        reject(new Error(message.error || '未知错误'));
+        reject(new Error(progressText(message.error || '未知错误')));
         break;
 
       case 'done':

@@ -34,6 +34,7 @@ from app.schemas.import_export import (
     ImportResult
 )
 from app.logger import get_logger
+from app.services.prompt_language import count_words
 
 logger = get_logger(__name__)
 
@@ -766,6 +767,8 @@ class ImportExportService:
                 new_project.id, data.get("chapters", []), outline_mapping, db
             )
             statistics["chapters"] = chapters_count
+            if chapters_count:
+                new_project.current_words = sum(count_words(ch.get("content")) for ch in data["chapters"])
             logger.info(f"导入章节数: {chapters_count}")
             
             # 导入关系
@@ -893,7 +896,7 @@ class ImportExportService:
                 content=ch_data.get("content"),
                 summary=ch_data.get("summary"),
                 chapter_number=ch_data.get("chapter_number"),
-                word_count=ch_data.get("word_count", 0),
+                word_count=count_words(ch_data.get("content")),  # 旧版导出文件按字符计数，重新计算
                 status=ch_data.get("status", "draft"),
                 outline_id=outline_id,
                 sub_index=ch_data.get("sub_index"),

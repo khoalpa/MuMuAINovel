@@ -1,4 +1,5 @@
 import { apiFetch } from '../i18n/apiFetch';
+import { progressText } from '../i18n/progress';
 /**
  * Store Hooks - 提供数据获取和自动同步功能
  * 这些 hooks 封装了数据获取逻辑，并自动更新 store
@@ -322,6 +323,8 @@ export function useChapterSync() {
       let buffer = '';
       let fullContent = '';
       let analysisTaskId: string | undefined;
+      let serverError: string | undefined;
+      let finished = false;
 
       while (true) {
         const { done, value } = await reader.read();
@@ -349,13 +352,13 @@ export function useChapterSync() {
               if (message.type === 'start') {
                 // 开始生成
                 if (onProgressUpdate) {
-                  onProgressUpdate(message.message || '开始生成...', 0);
+                  onProgressUpdate(progressText(message.message) || '开始生成...', 0);
                 }
               } else if (message.type === 'progress') {
                 // 进度更新
                 if (onProgressUpdate) {
                   onProgressUpdate(
-                    message.message || '生成中...',
+                    progressText(message.message) || '生成中...',
                     message.progress || 0
                   );
                 }
@@ -365,7 +368,8 @@ export function useChapterSync() {
                   onProgress(fullContent);
                 }
               } else if (message.type === 'error') {
-                throw new Error(message.error || '生成失败');
+                // 不能在这里抛出：下面的 catch 只处理解析错误，会把它吞掉并误报成功
+                serverError = progressText(message.error || '生成失败');
               } else if (message.type === 'result') {
                 // 结果消息，包含分析任务ID
                 if (message.data?.analysis_task_id) {
@@ -376,6 +380,7 @@ export function useChapterSync() {
                 }
               } else if (message.type === 'done') {
                 // 生成完成，刷新章节数据
+                finished = true;
                 await refreshChapters();
               } else if (message.type === 'analysis_started') {
                 // 分析已开始
@@ -392,6 +397,13 @@ export function useChapterSync() {
             console.error('解析SSE消息失败:', error);
           }
         }
+      }
+
+      if (serverError) {
+        throw new Error(serverError);
+      }
+      if (!finished) {
+        throw new Error(progressText('连接中断，章节未生成完成'));
       }
 
       return {

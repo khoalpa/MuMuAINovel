@@ -1,5 +1,6 @@
 import { Modal, Form, Input, InputNumber, Select, Tag, Space, Button, message, Divider } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
+import { t } from '../i18n/runtime';
 import { useState, useEffect, useCallback } from 'react';
 import type { ExpansionPlanData, Character } from '../types';
 import { characterApi } from '../services/api';
@@ -328,8 +329,8 @@ export default function ExpansionPlanEditor({
             max={10000}
             step={100}
             style={{ width: '100%' }}
-            formatter={(value) => `${value} 字`}
-            parser={(value) => Number(value?.replace(' 字', '')) as 500 | 10000}
+            formatter={(value) => t('{0} 字', [value])}
+            parser={(value) => Number(value?.replace(/\D/g, '')) as 500 | 10000}
           />
         </Form.Item>
 

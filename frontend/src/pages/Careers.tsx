@@ -1,4 +1,5 @@
 import { apiFetch } from '../i18n/apiFetch';
+import { progressText } from '../i18n/progress';
 import { useState, useEffect, useCallback } from 'react';
 import { Button, Modal, Form, Input, Select, message, Row, Col, Empty, Tabs, Card, Tag, Space, Divider, Typography, InputNumber } from 'antd';
 import { ThunderboltOutlined, PlusOutlined, EditOutlined, DeleteOutlined, TrophyOutlined } from '@ant-design/icons';
@@ -228,7 +229,7 @@ export default function Careers() {
 
                             if (data.type === 'progress') {
                                 setAiProgress(data.progress || 0);
-                                setAiMessage(data.message || '');
+                                setAiMessage(progressText(data.message));
                             } else if (data.type === 'done') {
                                 setTimeout(() => {
                                     setAiGenerating(false);
@@ -237,7 +238,7 @@ export default function Careers() {
                                 }, 1000);
                             } else if (data.type === 'error') {
                                 setAiGenerating(false);
-                                message.error(data.error || data.message || '生成失败');
+                                message.error(progressText(data.error || data.message) || '生成失败');
                             }
                         } catch {
                             // 忽略非JSON行（如心跳注释）

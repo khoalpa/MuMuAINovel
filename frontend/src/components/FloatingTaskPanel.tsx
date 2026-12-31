@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { progressText } from '../i18n/progress';
+import { displayText } from '../i18n/runtime';
 import { Card, List, Button, Space, Badge, Tag, Progress, Popconfirm, Empty, theme, Tooltip, message } from 'antd';
 import {
   ClockCircleOutlined,
@@ -235,6 +237,8 @@ export const FloatingTaskPanel: React.FC<FloatingTaskPanelProps> = ({
         return '组织生成';
       case 'career_generate':
         return '职业生成';
+      case 'knowledge_index':
+        return '知识库索引';
       default:
         return taskType;
     }
@@ -339,7 +343,7 @@ export const FloatingTaskPanel: React.FC<FloatingTaskPanelProps> = ({
                       <div style={{ marginBottom: 4 }}>
                         <Space size={4} wrap>
                           {getTaskStatusTag(task.status)}
-                          <Tag color="blue">{getTaskTypeLabel(task.task_type)}</Tag>
+                          <Tag color="blue">{displayText(getTaskTypeLabel(task.task_type))}</Tag>
                         </Space>
                       </div>
 
@@ -351,7 +355,7 @@ export const FloatingTaskPanel: React.FC<FloatingTaskPanelProps> = ({
                             marginBottom: 4,
                           }}
                         >
-                          {task.status_message}
+                          {progressText(task.status_message)}
                         </div>
                       )}
 
@@ -372,7 +376,7 @@ export const FloatingTaskPanel: React.FC<FloatingTaskPanelProps> = ({
                             marginBottom: 4,
                           }}
                         >
-                          错误: {task.error_message}
+                          错误: {progressText(task.error_message)}
                         </div>
                       )}
 

@@ -1,5 +1,6 @@
 import { apiFetch } from '../i18n/apiFetch';
-import { displayText } from '../i18n/runtime';
+import { progressText } from '../i18n/progress';
+import { displayText, t } from '../i18n/runtime';
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { List, Button, Modal, Form, Input, Select, message, Empty, Space, Badge, Tag, Card, InputNumber, Alert, Radio, Descriptions, Collapse, Popconfirm, Pagination, theme } from 'antd';
 import { EditOutlined, FileTextOutlined, ThunderboltOutlined, LockOutlined, DownloadOutlined, SettingOutlined, FundOutlined, SyncOutlined, CheckCircleOutlined, CloseCircleOutlined, RocketOutlined, StopOutlined, InfoCircleOutlined, CaretRightOutlined, DeleteOutlined, BookOutlined, FormOutlined, PlusOutlined, ReadOutlined } from '@ant-design/icons';
@@ -381,7 +382,7 @@ export default function Chapters() {
           if (task?.status === 'completed') {
             message.success('章节分析完成');
           } else if (task?.status === 'failed') {
-            message.error(`章节分析失败: ${task.error_message || '未知错误'}`);
+            message.error(`章节分析失败: ${progressText(task.error_message || '未知错误')}`);
           }
         }
       });
@@ -923,7 +924,7 @@ export default function Chapters() {
             {selectedStyle && (
               <li><strong>写作风格：{selectedStyle.name}</strong></li>
             )}
-            <li><strong>目标字数：{targetWordCount}字</strong></li>
+            <li><strong>目标字数：{targetWordCount} 字</strong></li>
           </ul>
 
           {previousChapters.length > 0 && (
@@ -940,7 +941,7 @@ export default function Chapters() {
               <div style={{ maxHeight: 150, overflowY: 'auto' }}>
                 {previousChapters.map(ch => (
                   <div key={ch.id} style={{ padding: '4px 0', fontSize: 13 }}>
-                    ✓ 第{ch.chapter_number}章：{ch.title} ({ch.word_count || 0}字)
+                    ✓ 第{ch.chapter_number}章：{ch.title} ({ch.word_count || 0} 字)
                   </div>
                 ))}
               </div>
@@ -1320,11 +1321,11 @@ export default function Chapters() {
               'success'
             );
           } else if (status.status === 'failed') {
-            message.error(`批量生成失败：${status.error_message || '未知错误'}`);
+            message.error(`批量生成失败：${progressText(status.error_message || '未知错误')}`);
             // 🔔 触发浏览器通知
             showBrowserNotification(
               '批量生成失败',
-              status.error_message || '未知错误',
+              progressText(status.error_message || '未知错误'),
               'error'
             );
           } else if (status.status === 'cancelled') {
@@ -1532,7 +1533,7 @@ export default function Chapters() {
                 }}>
                   <div><strong>标题：</strong>{conflictChapter.title}</div>
                   <div><strong>状态：</strong>{getStatusText(conflictChapter.status)}</div>
-                  <div><strong>字数：</strong>{conflictChapter.word_count || 0}字</div>
+                  <div><strong>字数：</strong>{conflictChapter.word_count || 0} 字</div>
                   {conflictChapter.outline_title && (
                     <div><strong>所属大纲：</strong>{conflictChapter.outline_title}</div>
                   )}
@@ -1627,7 +1628,7 @@ export default function Chapters() {
           <Tag
             icon={<SyncOutlined spin />}
             color={isRetrying ? "warning" : "processing"}
-            title={task.error_message || undefined}
+            title={progressText(task.error_message) || undefined}
           >
             {isRetrying ? `重试中 ${task.progress}%` : `分析中 ${task.progress}%`}
           </Tag>
@@ -1641,7 +1642,7 @@ export default function Chapters() {
         );
       case 'failed':
         return (
-          <Tag icon={<CloseCircleOutlined />} color="error" title={task.error_message || undefined}>
+          <Tag icon={<CloseCircleOutlined />} color="error" title={progressText(task.error_message) || undefined}>
             分析失败
           </Tag>
         );
@@ -1732,7 +1733,7 @@ export default function Chapters() {
                 </Tag>
               </Descriptions.Item>
               <Descriptions.Item label="预估字数">
-                <Tag color="green">{planData.estimated_words}字</Tag>
+                <Tag color="green">{planData.estimated_words} 字</Tag>
               </Descriptions.Item>
               <Descriptions.Item label="叙事目标">
                 <span style={{
@@ -2747,8 +2748,8 @@ export default function Chapters() {
                 }}
                 disabled={isGenerating}
                 style={{ width: '100%' }}
-                formatter={(value) => `${value} 字`}
-                parser={(value) => parseInt(value?.replace(' 字', '') || '0', 10) as unknown as 500}
+                formatter={(value) => t('{0} 字', [value])}
+                parser={(value) => parseInt(value?.replace(/\D/g, '') || '0', 10) as unknown as 500}
               />
             </Form.Item>
 
@@ -2994,8 +2995,8 @@ export default function Chapters() {
                   max={10000}
                   step={100}
                   style={{ width: '100%' }}
-                  formatter={(value) => `${value} 字`}
-                  parser={(value) => parseInt(value?.replace(' 字', '') || '0', 10) as unknown as 500}
+                  formatter={(value) => t('{0} 字', [value])}
+                  parser={(value) => parseInt(value?.replace(/\D/g, '') || '0', 10) as unknown as 500}
                   onChange={(value) => {
                     if (value) {
                       setCachedWordCount(value);

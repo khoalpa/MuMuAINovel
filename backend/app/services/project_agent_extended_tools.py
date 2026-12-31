@@ -20,6 +20,7 @@ from app.models.relationship import (
     OrganizationMember,
     RelationshipType,
 )
+from app.services.prompt_language import count_words
 from app.services.project_agent_selectors import (
     clean_identifier,
     find_career,
@@ -671,7 +672,7 @@ class ProjectAgentExtendedTools:
             await self._find_outline(fields["outline_id"])
         if isinstance(fields.get("expansion_plan"), (dict, list)):
             fields["expansion_plan"] = json.dumps(fields["expansion_plan"], ensure_ascii=False)
-        fields["word_count"] = len(fields.get("content") or "")
+        fields["word_count"] = count_words(fields.get("content"))
         row = Chapter(project_id=self.project.id, **fields)
         self.db.add(row)
         self.project.current_words = (self.project.current_words or 0) + fields["word_count"]
@@ -710,7 +711,7 @@ class ProjectAgentExtendedTools:
         if data.get("status", row.status) not in {"draft", "pending", "writing", "completed"}:
             raise ValueError("status 不是支持的章节状态")
         before = {"content": row.content or "", "word_count": row.word_count or 0, "status": row.status}
-        after = {"content": data["content"], "word_count": len(data["content"]), "status": data.get("status", row.status)}
+        after = {"content": data["content"], "word_count": count_words(data["content"]), "status": data.get("status", row.status)}
         return before, after, f"更新第{row.chapter_number}章《{row.title}》正文"
 
     async def _manage_chapter_update_content(self, arguments: dict[str, Any]):
@@ -718,7 +719,7 @@ class ProjectAgentExtendedTools:
         data = self._data(arguments)
         old_count = row.word_count or 0
         row.content = data["content"]
-        row.word_count = len(row.content or "")
+        row.word_count = count_words(row.content)
         if "status" in data:
             row.status = data["status"]
         self.project.current_words = max(0, (self.project.current_words or 0) - old_count + row.word_count)

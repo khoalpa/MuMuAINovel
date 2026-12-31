@@ -21,6 +21,15 @@ export function setLanguage(language: Language) {
   window.location.reload();
 }
 
+// Length in the unit of the text itself: characters for Chinese, words otherwise.
+// count_words() in backend/app/services/prompt_language.py must stay the same.
+export function countWords(text?: string | null): number {
+  if (!text) return 0;
+  const words = text.split(/\s+/).filter(Boolean).length;
+  const cjk = text.match(/[\u3040-\u30ff\u3400-\u9fff]/g)?.length ?? 0;
+  return cjk >= Math.max(words, 1) ? text.length : words;
+}
+
 export function formatCount(count: number): string {
   return new Intl.NumberFormat(getLanguage(), {
     notation: count >= 10000 ? 'compact' : 'standard',

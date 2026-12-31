@@ -1,3 +1,4 @@
+import { countWords } from '../i18n/runtime';
 import React, { useState, useEffect } from 'react';
 import {
   Modal,
@@ -170,7 +171,7 @@ const ChapterRegenerationModal: React.FC<ChapterRegenerationModalProps> = ({
             // 累积内容块
             accumulatedContent += content;
             // 仅作为备用字数统计
-            currentWordCount = accumulatedContent.length;
+            currentWordCount = countWords(accumulatedContent);
             // 不再自己计算进度，完全依赖后端发送的progress消息
           },
           onResult: (data: { word_count?: number }) => {

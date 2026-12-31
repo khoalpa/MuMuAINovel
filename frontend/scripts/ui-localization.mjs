@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const han = /[\u3400-\u9fff]/u;
 const uiProps = new Set(['subTitle','enterButton','addonBefore','addonAfter','checkedChildren','unCheckedChildren','suffix','price','label','title','placeholder','description','message','tooltip','okText','cancelText','confirmText','emptyText','extra','help','aria-label','alt','text','registerDescription','registerAction','children','tab','header','footer','loadingText']);
-const uiCalls = /^(message|notification|Modal|modal)\.(success|error|warning|warn|info|loading|confirm|open)$/;
+const uiCalls = /^(?:progressText|set\w*(?:Message|Error)|onProgressUpdate|showBrowserNotification)$|^(message|notification|Modal|modal)\.(success|error|warning|warn|info|loading|confirm|open)$/;
 function propName(n) { return n?.name?.text ?? n?.name?.getText(); }
 function display(n) {
   const p = n.parent;
@@ -33,6 +33,7 @@ function display(n) {
   if (ts.isConditionalExpression(p)) return p.condition !== n && display(p);
   if (ts.isParenthesizedExpression(p)) return display(p);
   if (ts.isBinaryExpression(p) && [ts.SyntaxKind.BarBarToken,ts.SyntaxKind.QuestionQuestionToken,ts.SyntaxKind.AmpersandAmpersandToken].includes(p.operatorToken.kind)) return p.right === n && display(p);
+  if (ts.isBinaryExpression(p) && p.operatorToken.kind === ts.SyntaxKind.PlusToken) return display(p);
   if (ts.isCallExpression(p) && p.arguments.includes(n)) return uiCalls.test(p.expression.getText()) || p.expression.getText() === 'window.confirm';
   return false;
 }

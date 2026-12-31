@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Modal, Input, Button, Space, Radio, InputNumber, Card, message, Alert, Spin, Typography, Divider, theme } from 'antd';
 import { ThunderboltOutlined, CheckOutlined, ReloadOutlined, EditOutlined, LoadingOutlined } from '@ant-design/icons';
 import { chapterApi } from '../services/api';
+import { countWords, t } from '../i18n/runtime';
 
 const { TextArea } = Input;
 const { Text, Paragraph } = Typography;
@@ -34,9 +35,10 @@ export const PartialRegenerateModal: React.FC<PartialRegenerateModalProps> = ({
   onApply,
 }) => {
   const { token } = theme.useToken();
+  const selectedLength = countWords(selectedText);
   const [userInstructions, setUserInstructions] = useState('');
   const [lengthMode, setLengthMode] = useState<LengthMode>('similar');
-  const [customWordCount, setCustomWordCount] = useState<number>(selectedText.length);
+  const [customWordCount, setCustomWordCount] = useState<number>(selectedLength);
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedText, setGeneratedText] = useState('');
   const [hasGenerated, setHasGenerated] = useState(false);
@@ -50,14 +52,14 @@ export const PartialRegenerateModal: React.FC<PartialRegenerateModalProps> = ({
     if (visible) {
       setUserInstructions('');
       setLengthMode('similar');
-      setCustomWordCount(selectedText.length);
+      setCustomWordCount(countWords(selectedText));
       setIsGenerating(false);
       setGeneratedText('');
       setHasGenerated(false);
       setProgress(0);
       setProgressMessage('');
     }
-  }, [visible, selectedText.length]);
+  }, [visible, selectedText]);
 
   // 自动滚动到底部
   useEffect(() => {
@@ -172,7 +174,7 @@ export const PartialRegenerateModal: React.FC<PartialRegenerateModalProps> = ({
       condense: '精简内容，保留核心要点',
       custom: '指定目标字数',
     };
-    return descriptions[mode];
+    return t(descriptions[mode]);
   };
 
   return (
@@ -243,7 +245,7 @@ export const PartialRegenerateModal: React.FC<PartialRegenerateModalProps> = ({
         title={
           <Space>
             <Text strong>原文内容</Text>
-            <Text type="secondary">({selectedText.length}字)</Text>
+            <Text type="secondary">({selectedLength} 字)</Text>
           </Space>
         }
         style={{ marginBottom: 16 }}
@@ -309,7 +311,7 @@ export const PartialRegenerateModal: React.FC<PartialRegenerateModalProps> = ({
               <Text>目标字数：</Text>
               <InputNumber
                 value={customWordCount}
-                onChange={(value) => setCustomWordCount(value || selectedText.length)}
+                onChange={(value) => setCustomWordCount(value || selectedLength)}
                 min={10}
                 max={10000}
                 step={50}
@@ -336,7 +338,7 @@ export const PartialRegenerateModal: React.FC<PartialRegenerateModalProps> = ({
             <Space>
               <Text strong>重写结果</Text>
               {generatedText && (
-                <Text type="secondary">({generatedText.length}字)</Text>
+                <Text type="secondary">({countWords(generatedText)} 字)</Text>
               )}
             </Space>
             {isGenerating && (
@@ -420,12 +422,12 @@ export const PartialRegenerateModal: React.FC<PartialRegenerateModalProps> = ({
               message="生成完成"
               description={
                 <span>
-                  原文 {selectedText.length} 字 → 新文 {generatedText.length} 字
-                  {generatedText.length > selectedText.length && (
-                    <Text type="success"> (+{generatedText.length - selectedText.length}字)</Text>
+                  原文 {selectedLength} 字 → 新文 {countWords(generatedText)} 字
+                  {countWords(generatedText) > selectedLength && (
+                    <Text type="success"> (+{countWords(generatedText) - selectedLength} 字)</Text>
                   )}
-                  {generatedText.length < selectedText.length && (
-                    <Text type="warning"> ({generatedText.length - selectedText.length}字)</Text>
+                  {countWords(generatedText) < selectedLength && (
+                    <Text type="warning"> ({countWords(generatedText) - selectedLength} 字)</Text>
                   )}
                 </span>
               }

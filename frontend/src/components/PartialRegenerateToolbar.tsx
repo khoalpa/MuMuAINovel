@@ -1,6 +1,7 @@
 import React from 'react';
 import { Button, Tooltip, theme } from 'antd';
 import { EditOutlined } from '@ant-design/icons';
+import { countWords } from '../i18n/runtime';
 
 interface PartialRegenerateToolbarProps {
   visible: boolean;
@@ -79,7 +80,7 @@ export const PartialRegenerateToolbar: React.FC<PartialRegenerateToolbarProps> =
         textOverflow: 'ellipsis',
         whiteSpace: 'nowrap',
       }}>
-        已选 {selectedText.length} 字
+        已选 {countWords(selectedText)} 字
       </span>
     </div>
   );

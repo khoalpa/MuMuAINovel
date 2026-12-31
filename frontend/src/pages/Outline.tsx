@@ -1,4 +1,5 @@
 import { apiFetch } from '../i18n/apiFetch';
+import { progressText } from '../i18n/progress';
 ﻿import { useState, useEffect, useMemo } from 'react';
 import { Button, List, Modal, Form, Input, message, Empty, Space, Popconfirm, Card, Select, Radio, Tag, InputNumber, Tabs, Pagination, theme, Upload, Alert, Divider } from 'antd';
 import { EditOutlined, DeleteOutlined, ThunderboltOutlined, BranchesOutlined, AppstoreAddOutlined, CheckCircleOutlined, ExclamationCircleOutlined, PlusOutlined, FileTextOutlined, UploadOutlined, DownloadOutlined } from '@ant-design/icons';
@@ -573,7 +574,7 @@ export default function Outline() {
           // 进度更新由悬浮任务框处理，无需额外操作
         },
         (result) => {
-          message.success(result.task_result?.message as string || '大纲生成完成！');
+          message.success(progressText(result.task_result?.message as string) || '大纲生成完成！');
           setIsGenerating(false);
           refreshOutlines();
         },
@@ -1237,7 +1238,7 @@ export default function Outline() {
                         >
                           {plan.conflict_type}
                         </Tag>
-                        <Tag color="green">约{plan.estimated_words}字</Tag>
+                        <Tag color="green">约{plan.estimated_words} 字</Tag>
                       </Space>
                     </Card>
 

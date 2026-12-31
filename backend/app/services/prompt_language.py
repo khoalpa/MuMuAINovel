@@ -94,6 +94,21 @@ def text_length(text: str | None) -> int:
     return len(text) if language.get() == "zh-CN" else len(text.split())
 
 
+_CJK = re.compile("[\u3040-\u30ff\u3400-\u9fff]")
+
+
+def count_words(text: str | None) -> int:
+    """Length shown to the user and stored with a chapter, in the unit of the text itself.
+
+    Chinese keeps its character count, everything else counts words. The unit follows the
+    text and not the interface language, because the stored number outlives the request.
+    countWords() in frontend/src/i18n/runtime.ts must stay the same.
+    """
+    text = text or ""
+    words = len(text.split())
+    return len(text) if len(_CJK.findall(text)) >= max(words, 1) else words
+
+
 def with_language(system_prompt: str | None, prose: bool = False) -> str | None:
     """Apply also to custom prompts, direct calls, tools and skill workflows.
 

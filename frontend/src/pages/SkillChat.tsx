@@ -1,4 +1,5 @@
 import { apiFetch } from '../i18n/apiFetch';
+import { progressText } from '../i18n/progress';
 import { displayText, displayTriggers } from '../i18n/runtime';
 import React, { useState, useEffect, useRef } from 'react';
 import { Card, Input, Button, Tag, List, Typography, Space, Spin, message, Tooltip, Tabs, theme } from 'antd';
@@ -121,7 +122,7 @@ const SkillChat: React.FC = () => {
                   return updated;
                 });
               } else if (data.type === 'error') {
-                message.error(data.error || '生成失败');
+                message.error(progressText(data.error) || '生成失败');
               }
             } catch {
               // 忽略非 JSON 流片段

@@ -1,7 +1,7 @@
 """章节重新生成服务"""
 from typing import Dict, Any, AsyncGenerator, Optional, List
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.services.prompt_language import style_instruction, tr
+from app.services.prompt_language import count_words, style_instruction, tr
 from app.services.ai_service import AIService
 from app.services.prompt_service import prompt_service, PromptService
 from app.models.chapter import Chapter
@@ -80,6 +80,7 @@ class ChapterRegenerator:
             
             # 4. 流式生成新内容，同时跟踪进度
             target_word_count = regenerate_request.target_word_count
+            accumulated_text = ""
             accumulated_length = 0
             
             async for chunk in self.ai_service.generate_text_stream(
@@ -92,7 +93,8 @@ class ChapterRegenerator:
                 yield {'type': 'chunk', 'content': chunk}
                 
                 # 更新累积字数并计算进度（15%-95%）
-                accumulated_length += len(chunk)
+                accumulated_text += chunk
+                accumulated_length = count_words(accumulated_text)
                 # 进度从15%开始，到95%结束，为后处理预留5%
                 generation_progress = min(15 + (accumulated_length / target_word_count) * 80, 95)
                 yield {'type': 'progress', 'progress': int(generation_progress), 'word_count': accumulated_length}
@@ -213,11 +215,12 @@ class ChapterRegenerator:
             差异统计信息
         """
         # 基本统计
+        original_length, new_length = count_words(original_content), count_words(new_content)
         diff_stats = {
-            'original_length': len(original_content),
-            'new_length': len(new_content),
-            'length_change': len(new_content) - len(original_content),
-            'length_change_percent': round((len(new_content) - len(original_content)) / len(original_content) * 100, 2) if len(original_content) > 0 else 0
+            'original_length': original_length,
+            'new_length': new_length,
+            'length_change': new_length - original_length,
+            'length_change_percent': round((new_length - original_length) / original_length * 100, 2) if original_length > 0 else 0
         }
         
         # 计算相似度

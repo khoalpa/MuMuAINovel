@@ -11,6 +11,7 @@ from app.services.memory_service import memory_service
 from app.services.plot_analyzer import get_plot_analyzer
 from app.services.foreshadow_service import foreshadow_service
 from app.services.ai_service import create_user_ai_service
+from app.services.prompt_language import count_words
 from app.models.settings import Settings
 from app.api.settings import resolve_runtime_ai_config
 from app.logger import get_logger
@@ -88,7 +89,7 @@ async def analyze_chapter(
             chapter_number=chapter.chapter_number,
             title=chapter.title,
             content=chapter.content,
-            word_count=chapter.word_count or len(chapter.content),
+            word_count=chapter.word_count or count_words(chapter.content),
             user_id=user_id,
             db=db,
             existing_foreshadows=existing_foreshadows

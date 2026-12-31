@@ -1,4 +1,5 @@
 import { apiFetch } from '../i18n/apiFetch';
+import { progressText } from '../i18n/progress';
 import { useState, useEffect, useRef } from 'react';
 import { Modal, Spin, Alert, Tabs, Card, Tag, List, Empty, Statistic, Row, Col, Button, theme } from 'antd';
 import {
@@ -192,7 +193,7 @@ export default function ChapterAnalysis({ chapterId, visible, onClose }: Chapter
           await loadChapterInfo(requestedChapterId, generation);
           return;
         } else if (taskData.status === 'failed') {
-          setError(taskData.error_message || '分析失败');
+          setError(progressText(taskData.error_message) || '分析失败');
           return;
         }
       } catch (err) {
@@ -343,7 +344,7 @@ export default function ChapterAnalysis({ chapterId, visible, onClose }: Chapter
         {task.status === 'failed' && task.error_message && (
           <Alert
             message="分析失败"
-            description={task.error_message}
+            description={progressText(task.error_message)}
             type="error"
             showIcon
             style={{

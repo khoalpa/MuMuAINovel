@@ -9,7 +9,7 @@ from typing import Awaitable, Callable, Optional
 from datetime import datetime, timedelta
 from asyncio import Queue, Lock
 
-from app.services.prompt_language import clip, localized, style_instruction, style_text, text_length, tr
+from app.services.prompt_language import clip, count_words, localized, style_instruction, style_text, text_length, tr
 from app.database import get_db, get_engine
 from app.api.common import verify_project_access
 from app.services.chapter_context_service import (
@@ -150,7 +150,7 @@ async def create_chapter(
     project = await verify_project_access(chapter.project_id, user_id, db)
     
     # 计算字数(处理content可能为None的情况)
-    word_count = len(chapter.content) if chapter.content else 0
+    word_count = count_words(chapter.content)
     
     db_chapter = Chapter(
         **chapter.model_dump(),
@@ -347,7 +347,7 @@ async def update_chapter(
     
     # 如果内容更新了，重新计算字数（包括清空内容的情况）
     if "content" in update_data:
-        new_word_count = len(chapter.content) if chapter.content else 0
+        new_word_count = count_words(chapter.content)
         chapter.word_count = new_word_count
         
         # 更新项目字数
@@ -1109,7 +1109,7 @@ async def _analyze_chapter_background_impl(
             chapter_number=chapter.chapter_number,
             title=chapter.title,
             content=chapter.content,
-            word_count=chapter.word_count or len(chapter.content),
+            word_count=chapter.word_count or count_words(chapter.content),
             existing_foreshadows=existing_foreshadows,
             on_retry=on_retry_callback,
             characters_info=characters_info
@@ -1811,9 +1811,9 @@ async def generate_chapter_content_stream(
                     # 每5个chunk发送一次进度更新
                     if chunk_count % 5 == 0:
                         yield await tracker.generating(
-                            current_chars=len(full_content),
+                            current_chars=count_words(full_content),
                             estimated_total=target_word_count,
-                            message=f'正在创作中... 已生成 {len(full_content)} 字'
+                            message=f'正在创作中... 已生成 {count_words(full_content)} 字'
                         )
                     
                     # 每20个chunk发送心跳
@@ -1828,7 +1828,7 @@ async def generate_chapter_content_stream(
                 # 更新章节内容到数据库
                 old_word_count = current_chapter.word_count or 0
                 current_chapter.content = full_content
-                new_word_count = len(full_content)
+                new_word_count = count_words(full_content)
                 current_chapter.word_count = new_word_count
                 current_chapter.status = "completed"
                 current_chapter.summary = _build_lightweight_chapter_summary(full_content)
@@ -2294,9 +2294,9 @@ async def _run_chapter_generation_bg(
         # 每10个chunk更新一次进度
         if chunk_count % 10 == 0:
             await tracker.generating(
-                current_chars=len(full_content),
+                current_chars=count_words(full_content),
                 estimated_total=target_word_count,
-                message=f'正在创作中... 已生成 {len(full_content)} 字'
+                message=f'正在创作中... 已生成 {count_words(full_content)} 字'
             )
 
         await asyncio.sleep(0)
@@ -2320,7 +2320,7 @@ async def _run_chapter_generation_bg(
 
         old_word_count = current_chapter.word_count or 0
         current_chapter.content = full_content
-        new_word_count = len(full_content)
+        new_word_count = count_words(full_content)
         current_chapter.word_count = new_word_count
         current_chapter.status = "completed"
         current_chapter.summary = _build_lightweight_chapter_summary(full_content)
@@ -2820,9 +2820,9 @@ async def _run_chapter_generation_bg(
         # 每10个chunk更新一次进度
         if chunk_count % 10 == 0:
             await tracker.generating(
-                current_chars=len(full_content),
+                current_chars=count_words(full_content),
                 estimated_total=target_word_count,
-                message=f'正在创作中... 已生成 {len(full_content)} 字'
+                message=f'正在创作中... 已生成 {count_words(full_content)} 字'
             )
 
         await asyncio.sleep(0)
@@ -2842,7 +2842,7 @@ async def _run_chapter_generation_bg(
 
         old_word_count = current_chapter.word_count or 0
         current_chapter.content = full_content
-        new_word_count = len(full_content)
+        new_word_count = count_words(full_content)
         current_chapter.word_count = new_word_count
         current_chapter.status = "completed"
         current_chapter.summary = _build_lightweight_chapter_summary(full_content)
@@ -4358,7 +4358,7 @@ async def generate_single_chapter_for_batch(
     async with write_lock:
         old_word_count = chapter.word_count or 0
         chapter.content = full_content
-        new_word_count = len(full_content)
+        new_word_count = count_words(full_content)
         chapter.word_count = new_word_count
         chapter.status = "completed"
         chapter.summary = _build_lightweight_chapter_summary(full_content)
@@ -4619,7 +4619,7 @@ async def regenerate_chapter_stream(
                     preserve_elements=regenerate_request.preserve_elements.model_dump() if regenerate_request.preserve_elements else None,
                     status='running',
                     original_content=chapter.content,
-                    original_word_count=chapter.word_count or len(chapter.content),
+                    original_word_count=chapter.word_count or count_words(chapter.content),
                     version_note=regenerate_request.version_note,
                     started_at=datetime.now()
                 )
@@ -4642,7 +4642,7 @@ async def regenerate_chapter_stream(
                 
                 # === 生成阶段 ===
                 full_content = ""
-                estimated_total = regenerate_request.target_word_count or len(chapter.content)
+                estimated_total = regenerate_request.target_word_count or count_words(chapter.content)
                 
                 yield await tracker.generating(
                     current_chars=0,
@@ -4668,9 +4668,9 @@ async def regenerate_chapter_stream(
                         # 定期更新进度
                         if len(full_content) % 500 == 0:
                             yield await tracker.generating(
-                                current_chars=len(full_content),
+                                current_chars=count_words(full_content),
                                 estimated_total=estimated_total,
-                                message=f'重新生成中... 已生成 {len(full_content)} 字'
+                                message=f'重新生成中... 已生成 {count_words(full_content)} 字'
                             )
                     elif event['type'] == 'progress':
                         # 进度更新 - 映射到对应阶段
@@ -4680,7 +4680,7 @@ async def regenerate_chapter_stream(
                             yield await tracker.preparing(message)
                         elif progress < 85:
                             yield await tracker.generating(
-                                current_chars=len(full_content),
+                                current_chars=count_words(full_content),
                                 estimated_total=estimated_total,
                                 message=message
                             )
@@ -4695,7 +4695,7 @@ async def regenerate_chapter_stream(
                 # 更新任务状态
                 regen_task.status = 'completed'
                 regen_task.regenerated_content = full_content
-                regen_task.regenerated_word_count = len(full_content)
+                regen_task.regenerated_word_count = count_words(full_content)
                 regen_task.completed_at = datetime.now()
                 
                 # 计算差异统计
@@ -4712,7 +4712,7 @@ async def regenerate_chapter_stream(
                 # 发送结果数据
                 yield await tracker.result({
                     'task_id': task_id,
-                    'word_count': len(full_content),
+                    'word_count': count_words(full_content),
                     'version_number': regen_task.version_number,
                     'auto_applied': regenerate_request.auto_apply,
                     'diff_stats': diff_stats
@@ -5051,11 +5051,13 @@ async def partial_regenerate_stream(
             
             yield await tracker.preparing("开始生成...")
             
-            # 计算 max_tokens
+            # 计算 max_tokens（按字符估算；自定义目标的单位是字/词，先换算成字符）
             if partial_request.length_mode == "expand":
                 target_words = int(original_word_count * 2.0)
             elif partial_request.length_mode == "custom" and partial_request.target_word_count:
-                target_words = partial_request.target_word_count
+                target_words = int(
+                    partial_request.target_word_count * original_word_count / max(count_words(original_text), 1)
+                )
             else:
                 target_words = int(original_word_count * 1.5)
             
@@ -5086,7 +5088,7 @@ async def partial_regenerate_stream(
                     yield await tracker.generating(
                         current_chars=len(full_content),
                         estimated_total=target_words,
-                        message=f'正在重写中... 已生成 {len(full_content)} 字'
+                        message=f'正在重写中... 已生成 {count_words(full_content)} 字'
                     )
                 
                 await asyncio.sleep(0)
@@ -5113,7 +5115,7 @@ async def partial_regenerate_stream(
                (full_content.startswith('『') and full_content.endswith('』')):
                 full_content = full_content[1:-1]
             
-            new_word_count = len(full_content)
+            new_word_count = count_words(full_content)
             
             logger.info(f"✅ 局部重写完成: 原文{original_word_count}字 -> 新文{new_word_count}字")
             
@@ -5124,7 +5126,7 @@ async def partial_regenerate_stream(
             yield await tracker.result({
                 'new_text': full_content,
                 'word_count': new_word_count,
-                'original_word_count': original_word_count,
+                'original_word_count': count_words(original_text),
                 'start_position': partial_request.start_position,
                 'end_position': partial_request.end_position
             })
@@ -5185,7 +5187,7 @@ async def apply_partial_regenerate(
     # 构建新内容
     old_word_count = chapter.word_count or 0
     new_content = chapter.content[:start_position] + new_text + chapter.content[end_position:]
-    new_word_count = len(new_content)
+    new_word_count = count_words(new_content)
     
     # 更新章节
     chapter.content = new_content

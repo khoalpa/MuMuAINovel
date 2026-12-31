@@ -1,4 +1,5 @@
 import { apiFetch } from '../i18n/apiFetch';
+import { countWords } from '../i18n/runtime';
 import React, { useMemo, useState } from 'react';
 import { Modal, Button, Card, Statistic, Row, Col, message, theme } from 'antd';
 import { CheckOutlined, CloseOutlined, SwapOutlined } from '@ant-design/icons';
@@ -34,7 +35,7 @@ const ChapterContentComparison: React.FC<ChapterContentComparisonProps> = ({
   const [viewMode, setViewMode] = useState<'split' | 'unified'>('split');
   const [modal, contextHolder] = Modal.useModal();
 
-  const originalWordCount = originalContent.length;
+  const originalWordCount = countWords(originalContent);
   const wordCountDiff = wordCount - originalWordCount;
   const wordCountDiffPercent = ((wordCountDiff / originalWordCount) * 100).toFixed(1);
   const isDarkMode = resolvedMode === 'dark';

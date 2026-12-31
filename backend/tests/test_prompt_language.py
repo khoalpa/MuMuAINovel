@@ -17,7 +17,7 @@ from app.services.chapter_context_service import closing_passage, describe_relat
 from app.services.prose_guard import stop_loops
 from app.services.prompt_language import (
     premise,
-    PromptLanguageMiddleware, catalog, clip, language, localized_skill, style_text, text_length, tr, with_language,
+    PromptLanguageMiddleware, catalog, clip, count_words, language, localized_skill, style_text, text_length, tr, with_language,
 )
 from app.services.prompt_service import PromptService
 from app.services.skill_loader import get_all_skills_cached
@@ -168,6 +168,26 @@ class PromptLanguageTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(text[start:start + length], expected)
         self.assertEqual(PlotAnalyzer._find_text_position(None, text, "not there"), (-1, 0))
         self.assertEqual(PlotAnalyzer._find_text_position(None, text, "……"), (-1, 0))
+
+    def test_chapter_length_follows_the_text(self):
+        """The stored number must not depend on the interface language of whoever saves."""
+        cases = {
+            "Thu Hạ mở nắp đồng hồ.\n\n– Ai đấy?  ": 9,
+            "The radio hummed.": 3,
+            "她打开怀表，指针倒转。": 11,
+            "Cô đọc hai chữ 茶館 trên biển.": 7,
+            "你": 1,
+            "": 0,
+            "  \n": 0,
+            None: 0,
+        }
+        for locale in ("vi-VN", "zh-CN"):
+            token = language.set(locale)
+            try:
+                for text, expected in cases.items():
+                    self.assertEqual(count_words(text), expected, text)
+            finally:
+                language.reset(token)
 
     def test_prose_requests_never_mention_json(self):
         for locale in ("vi-VN", "en-US", "zh-CN"):
