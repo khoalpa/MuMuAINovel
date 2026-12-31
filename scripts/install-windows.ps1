@@ -123,6 +123,12 @@ for($i=0;$i -lt 60;$i++){
     try { $r=Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:8000/health' -TimeoutSec 4; if ($r.StatusCode -eq 200) { $ready=$true; break } } catch {}
     Start-Sleep -Seconds 2
 }
-if (-not $ready) { Compose @('ps'); throw 'Application did not become healthy. Inspect docker compose logs mumuainovel.' }
+if (-not $ready) {
+    Write-Warning 'Application did not become healthy. Collecting container status, startup error, and recent logs.'
+    Compose @('ps')
+    & $DockerExe inspect --format '{{.State.Status}} exit={{.State.ExitCode}} error={{.State.Error}}' mumuainovel
+    Compose @('logs','--tail','100','mumuainovel')
+    throw 'Application did not become healthy. Review the startup diagnostics above before retrying.'
+}
 Write-Host 'MuMuAINovel ready at http://localhost:8000'
 Start-Process 'http://localhost:8000'
