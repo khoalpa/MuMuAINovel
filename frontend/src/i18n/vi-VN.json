@@ -2505,5 +2505,10 @@
   "向导创建": "Tạo dự án mới",
   "职业生成": "Tạo nghề nghiệp",
   "知识库索引": "Lập chỉ mục tài liệu",
-  "连接中断，章节未生成完成": "Mất kết nối, chương chưa được viết xong"
+  "连接中断，章节未生成完成": "Mất kết nối, chương chưa được viết xong",
+  "连接中断，操作未完成。请先检查结果再重试": "Mất kết nối trước khi hoàn tất. Hãy kiểm tra kết quả trước khi thử lại",
+  "世界观生成失败: {0}": "Tạo thế giới truyện thất bại: {0}",
+  "职业体系生成失败: {0}": "Tạo hệ thống nghề nghiệp thất bại: {0}",
+  "角色生成失败: {0}": "Tạo nhân vật thất bại: {0}",
+  "大纲生成失败: {0}": "Tạo dàn ý thất bại: {0}"
 }

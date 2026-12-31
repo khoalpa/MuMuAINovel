@@ -371,7 +371,8 @@ export function useChapterSync() {
                 // 不能在这里抛出：下面的 catch 只处理解析错误，会把它吞掉并误报成功
                 serverError = progressText(message.error || '生成失败');
               } else if (message.type === 'result') {
-                // 结果消息，包含分析任务ID
+                // 结果消息，包含分析任务ID（服务器保存章节后才会发送）
+                finished = true;
                 if (message.data?.analysis_task_id) {
                   analysisTaskId = message.data.analysis_task_id;
                 }
@@ -412,6 +413,10 @@ export function useChapterSync() {
       };
     } catch (error) {
       console.error('AI流式生成章节内容失败:', error);
+      // fetch 和读取响应流在断线时抛出 TypeError（"network error"）
+      if (error instanceof TypeError) {
+        throw new Error(progressText('连接中断，章节未生成完成'));
+      }
       throw error;
     }
   }, [refreshChapters]);

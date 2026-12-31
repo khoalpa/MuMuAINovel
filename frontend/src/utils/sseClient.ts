@@ -24,6 +24,9 @@ export interface SSEClientOptions {
   signal?: AbortSignal;
 }
 
+/** Shown whenever a stream stops before the server reported success or failure. */
+export const connectionLostText = () => progressText('连接中断，操作未完成。请先检查结果再重试');
+
 export class SSEClient {
   private eventSource: EventSource | null = null;
   private url: string;
@@ -137,6 +140,7 @@ export class SSEPostClient {
   private externalAbortHandler: (() => void) | null = null;
   private accumulatedContent: string = '';
   private resultData: any = null;
+  private settled = false;
 
   constructor(url: string, data: any, options: SSEClientOptions = {}) {
     this.url = url;
@@ -218,16 +222,17 @@ export class SSEPostClient {
           }
         }
 
+        this.endWithoutSignal(connectionLostText(), resolve, reject);
       } catch (error: any) {
         if (error.name === 'AbortError') {
           console.log('请求已取消');
+          this.settled = true;
           reject(error);
         } else {
           console.error('SSE POST请求失败:', error);
-          if (this.options.onError) {
-            this.options.onError(error.message || '请求失败');
-          }
-          reject(error);
+          // fetch and the body reader report a dropped connection as a TypeError ("network error").
+          const lost = error instanceof TypeError;
+          this.endWithoutSignal(lost ? connectionLostText() : error.message || '请求失败', resolve, reject);
         }
       } finally {
         if (this.options.signal && this.externalAbortHandler) {
@@ -268,24 +273,52 @@ export class SSEPostClient {
         break;
 
       case 'error':
-        if (this.options.onError) {
-          this.options.onError(progressText(message.error || '未知错误'), message.code);
-        }
-        reject(new Error(progressText(message.error || '未知错误')));
+        this.fail(progressText(message.error || '未知错误'), reject, message.code);
         break;
 
       case 'done':
-        if (this.options.onComplete) {
-          this.options.onComplete();
-        }
-        if (this.resultData) {
-          resolve(this.resultData);
-        } else if (this.accumulatedContent) {
-          resolve({ content: this.accumulatedContent });
-        } else {
-          resolve(true);
-        }
+        this.finish(resolve);
         break;
+    }
+  }
+
+  // The promise is settled before the callback runs: some callers throw from their callback,
+  // which used to leave the promise pending and the screen waiting forever.
+  private finish(resolve: (value: any) => void) {
+    if (this.settled) return;
+    this.settled = true;
+    if (this.resultData) {
+      resolve(this.resultData);
+    } else if (this.accumulatedContent) {
+      resolve({ content: this.accumulatedContent });
+    } else {
+      resolve(true);
+    }
+    try {
+      this.options.onComplete?.();
+    } catch (error) {
+      console.error('SSE完成回调失败:', error);
+    }
+  }
+
+  private fail(message: string, reject: (reason?: any) => void, code?: number) {
+    if (this.settled) return;
+    this.settled = true;
+    reject(new Error(message));
+    try {
+      this.options.onError?.(message, code);
+    } catch {
+      // Already reported through the rejected promise.
+    }
+  }
+
+  // The stream stopped without a "done" or "error" event. The server sends the result only
+  // after saving, so once it has arrived the work is complete.
+  private endWithoutSignal(message: string, resolve: (value: any) => void, reject: (reason?: any) => void) {
+    if (this.resultData) {
+      this.finish(resolve);
+    } else {
+      this.fail(message, reject);
     }
   }
 

@@ -1,5 +1,6 @@
 import { apiFetch } from '../i18n/apiFetch';
 import { progressText } from '../i18n/progress';
+import { connectionLostText } from '../utils/sseClient';
 import { useState, useEffect, useCallback } from 'react';
 import { Button, Modal, Form, Input, Select, message, Row, Col, Empty, Tabs, Card, Tag, Space, Divider, Typography, InputNumber } from 'antd';
 import { ThunderboltOutlined, PlusOutlined, EditOutlined, DeleteOutlined, TrophyOutlined } from '@ant-design/icons';
@@ -213,6 +214,7 @@ export default function Careers() {
             const reader = response.body.getReader();
             const decoder = new TextDecoder();
             let buffer = '';
+            let ended = false;
 
             while (true) {
                 const { done, value } = await reader.read();
@@ -231,12 +233,14 @@ export default function Careers() {
                                 setAiProgress(data.progress || 0);
                                 setAiMessage(progressText(data.message));
                             } else if (data.type === 'done') {
+                                ended = true;
                                 setTimeout(() => {
                                     setAiGenerating(false);
                                     message.success('AI新职业生成完成！');
                                     fetchCareers();
                                 }, 1000);
                             } else if (data.type === 'error') {
+                                ended = true;
                                 setAiGenerating(false);
                                 message.error(progressText(data.error || data.message) || '生成失败');
                             }
@@ -248,10 +252,13 @@ export default function Careers() {
             }
 
             setAiGenerating(false);
+            if (!ended) {
+                message.error(connectionLostText());
+            }
         } catch (err: unknown) {
             setAiGenerating(false);
             const error = err as Error;
-            message.error(error.message || '启动生成失败');
+            message.error(error instanceof TypeError ? connectionLostText() : error.message || '启动生成失败');
         }
     };
 

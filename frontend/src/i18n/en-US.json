@@ -2505,5 +2505,10 @@
   "向导创建": "Project setup",
   "职业生成": "Career generation",
   "知识库索引": "Document indexing",
-  "连接中断，章节未生成完成": "The connection was lost before the chapter was finished"
+  "连接中断，章节未生成完成": "The connection was lost before the chapter was finished",
+  "连接中断，操作未完成。请先检查结果再重试": "The connection was lost before this finished. Check the result before trying again",
+  "世界观生成失败: {0}": "World building failed: {0}",
+  "职业体系生成失败: {0}": "Career system generation failed: {0}",
+  "角色生成失败: {0}": "Character generation failed: {0}",
+  "大纲生成失败: {0}": "Outline generation failed: {0}"
 }

@@ -238,7 +238,8 @@ export const AIProjectGenerator: React.FC<AIProjectGeneratorProps> = ({
       const apiError = error as ApiError;
       const errorMsg = apiError.response?.data?.detail || apiError.message || '未知错误';
       console.error('恢复生成失败:', errorMsg);
-      setErrorDetails(errorMsg);
+      // onError has already named the step that failed
+      setErrorDetails(prev => prev || errorMsg);
       message.error('恢复生成失败：' + errorMsg);
       setLoading(false);
     }
@@ -622,7 +623,8 @@ export const AIProjectGenerator: React.FC<AIProjectGeneratorProps> = ({
       const apiError = error as ApiError;
       const errorMsg = apiError.response?.data?.detail || apiError.message || '未知错误';
       console.error('创建项目失败:', errorMsg);
-      setErrorDetails(errorMsg);
+      // onError has already named the step that failed
+      setErrorDetails(prev => prev || errorMsg);
       message.error('创建项目失败：' + errorMsg);
       setLoading(false);
     }
