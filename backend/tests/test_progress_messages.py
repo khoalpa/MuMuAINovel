@@ -1,4 +1,6 @@
-"""Every progress, task or error message the server can send needs a Vietnamese and an English text.
+"""Every message the server can send needs a Vietnamese and an English text.
+
+That covers progress, tasks, errors, success messages and the log of the project assistant.
 
 The server keeps sending the Chinese message, because the client and stored tasks rely on it.
 frontend/src/i18n/progress.ts translates it when it is shown, using progress.json. This test
@@ -28,30 +30,36 @@ NAMES = {"msg", "messages", "status_message", "retry_suffix", "error_msg", "batc
 # Lists of problems a check reports: errors.append("...") or suggestions = ["..."].
 PROBLEMS = {"errors", "warnings", "suggestions"}
 # Functions whose result is inserted into a message.
-LABELS = {"_get_extract_mode_label", "validate_options_response", "check_prerequisites", "check_previous_analysis_ready"}
+LABELS = {"_entity_label", "_preview_value", "_display_value", "_get_extract_mode_label", "validate_options_response", "check_prerequisites", "check_previous_analysis_ready"}
+# The assistant shows its steps, its previews and the replies it writes itself.
+AGENT_CALLS = {"_create_step", "_update_step", "AgentMessage", "values"}
+AGENT_FIELDS = {"title", "content", "label", "before", "after"}
+AGENT_NAMES = {"content", "final_content", "result_message", "labels"}
 TRACKER_FILES = {"utils/sse_response.py", "services/background_task_service.py"}
 
 
-def template(node):
+def templates(node):
+    """The texts of a string, one for each way its `'A' if x else 'B'` parts can turn out."""
     if isinstance(node, ast.Constant) and isinstance(node.value, str):
-        return node.value
+        return [node.value]
     if isinstance(node, ast.JoinedStr):
-        text, count = "", 0
+        found = [("", 0)]
         for part in node.values:
-            if isinstance(part, ast.Constant):
-                text += part.value
+            choice = part.value if isinstance(part, ast.FormattedValue) else part
+            words = [choice.body, choice.orelse] if isinstance(choice, ast.IfExp) else [choice]
+            if all(isinstance(word, ast.Constant) and isinstance(word.value, str) for word in words):
+                found = [(text + word.value, count) for text, count in found for word in words]
             else:
-                text += "{%d}" % count
-                count += 1
-        return text
-    return None
+                found = [(text + "{%d}" % count, count + 1) for text, count in found]
+        return [text for text, _ in found]
+    return []
 
 
 def texts(node):
     """Whole messages an expression can produce, not the pieces of an f-string."""
-    text = template(node)
-    if text is not None:
-        return [text] if HAN.search(text) else []
+    whole = templates(node)
+    if whole:
+        return [text for text in whole if HAN.search(text)]
     if isinstance(node, ast.BoolOp):
         parts = node.values
     elif isinstance(node, ast.IfExp):
@@ -62,6 +70,11 @@ def texts(node):
         parts = node.values
     elif isinstance(node, ast.Subscript):
         parts = [node.value]
+    elif isinstance(node, ast.Call) and getattr(node.func, "attr", "") == "get":
+        parts = node.args[1:]
+    elif isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+        return [joined(first, second) for first in templates(node.left) or ["{0}"]
+                for second in templates(node.right) or ["{0}"] if HAN.search(first + second)]
     else:
         parts = []
     return [text for part in parts for text in texts(part)]
@@ -77,6 +90,7 @@ def messages():
     found = defaultdict(list)
     for file in sorted(APP.rglob("*.py")):
         name = file.relative_to(APP).as_posix()
+        agent = file.name.startswith("project_agent")
 
         def add(node):
             for text in texts(node):
@@ -97,19 +111,23 @@ def messages():
                     for keyword in node.keywords:
                         if keyword.arg in FIELDS:
                             add(keyword.value)
+                elif agent and called in AGENT_CALLS:
+                    for keyword in node.keywords:
+                        if keyword.arg in AGENT_FIELDS:
+                            add(keyword.value)
                 elif called == "HTTPException":
                     for argument in node.args[1:2] + [item.value for item in node.keywords if item.arg == "detail"]:
                         add(argument)
                 elif called == "append" and owner.split(".")[-1] in PROBLEMS:
                     add(node.args[0])
+                elif called[:1].isupper():
+                    # A response object: LoginResponse(success=True, message="...").
+                    for keyword in node.keywords:
+                        if keyword.arg == "message":
+                            add(keyword.value)
             elif isinstance(node, ast.Dict):
                 fields = {key.value: value for key, value in zip(node.keys, node.values) if isinstance(key, ast.Constant)}
-                succeeded = getattr(fields.get("success"), "value", None) is True
-                if {"type", "stage", "supported"} & set(fields) or "success" in fields and not succeeded:
-                    for field in ("message", "error"):
-                        if field in fields:
-                            add(fields[field])
-                for field in ("detail", "error", "suggestions"):
+                for field in ("message", "detail", "error", "suggestions", *(AGENT_FIELDS if agent else ())):
                     if field in fields and not isinstance(fields[field], ast.Dict):
                         add(fields[field])
             elif isinstance(node, ast.Assign):
@@ -118,7 +136,9 @@ def messages():
                         add(node.value)
                     elif isinstance(target, ast.Subscript) and getattr(target.slice, "value", "") in PROBLEMS:
                         add(node.value)
-                    elif isinstance(target, ast.Name) and target.id in PROBLEMS:
+                    elif isinstance(target, ast.Name) and target.id in PROBLEMS | {"message", "result_message"}:
+                        add(node.value)
+                    elif isinstance(target, ast.Name) and agent and target.id in AGENT_NAMES:
                         add(node.value)
                     elif isinstance(target, ast.Name) and target.id in NAMES:
                         add(node.value)
@@ -133,6 +153,8 @@ def messages():
                 for inner in ast.walk(node):
                     if isinstance(inner, ast.Return) and inner.value:
                         add(inner.value)
+            elif isinstance(node, ast.Return) and isinstance(node.value, ast.Tuple) and agent:
+                add(node.value)  # (before, after, label, id) of a preview or (id, after, message) of a change
             elif isinstance(node, ast.Raise) and isinstance(node.exc, ast.Call) and node.exc.args:
                 # A route or a task passes the text of an exception on as its own error.
                 if getattr(node.exc.func, "id", "") != "HTTPException":
@@ -140,7 +162,8 @@ def messages():
         for node in appended:
             earlier = [item for item in assigned[node.target.id] if item[0] < node.lineno]
             for text in max(earlier)[1] if earlier else []:
-                found[joined(text, template(node.value) or "{0}")].append(f"{name}:{node.lineno}")
+                for ending in templates(node.value) or ["{0}"]:
+                    found[joined(text, ending)].append(f"{name}:{node.lineno}")
     return found
 
 

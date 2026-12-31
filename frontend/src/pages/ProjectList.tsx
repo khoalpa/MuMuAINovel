@@ -295,7 +295,7 @@ export default function ProjectList() {
       setImporting(true);
       const result = await projectApi.importProject(selectedFile);
       if (result.success) {
-        message.success(`项目导入成功！${result.message}`);
+        message.success(progressText(result.message));
         setImportModalVisible(false);
         setSelectedFile(null);
         setValidationResult(null);

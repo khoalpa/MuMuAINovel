@@ -1,6 +1,6 @@
 import { apiFetch } from '../i18n/apiFetch';
 import { progressText } from '../i18n/progress';
-import { displayText } from '../i18n/runtime';
+import { displayText, t } from '../i18n/runtime';
 ﻿import { useState, useEffect, useMemo } from 'react';
 import { Button, List, Modal, Form, Input, message, Empty, Space, Popconfirm, Card, Select, Radio, Tag, InputNumber, Tabs, Pagination, theme, Upload, Alert, Divider } from 'antd';
 import { EditOutlined, DeleteOutlined, ThunderboltOutlined, BranchesOutlined, AppstoreAddOutlined, CheckCircleOutlined, ExclamationCircleOutlined, PlusOutlined, FileTextOutlined, UploadOutlined, DownloadOutlined } from '@ant-design/icons';
@@ -1502,9 +1502,9 @@ export default function Outline() {
     try {
       const result = await outlineApi.importOutlines(currentProject.id, importMode, importFile);
       const chapterMessage = result.created_chapters > 0
-        ? `，同步创建 ${result.created_chapters} 个章节`
+        ? t('，同步创建 {0} 个章节', [result.created_chapters])
         : '';
-      message.success(`${result.message}${chapterMessage}`);
+      message.success(`${progressText(result.message)}${chapterMessage}`);
       setImportModalOpen(false);
       resetImportDialog();
       await refreshOutlines();

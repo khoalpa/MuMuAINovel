@@ -3706,5 +3706,881 @@
   "已按解析配置仅保留{0} {1} 章用于导入（原始识别 {2} 章）": {
     "vi-VN": "Phạm vi đã chọn: {0}. Giữ lại {1} chương để nhập, trong tệp có {2} chương.",
     "en-US": "Selected range: {0}. {1} chapters were kept for the import, {2} were found in the file."
+  },
+  "用户创建成功": {
+    "vi-VN": "Đã tạo người dùng",
+    "en-US": "User created"
+  },
+  "用户信息更新成功": {
+    "vi-VN": "Đã cập nhật thông tin người dùng",
+    "en-US": "User details updated"
+  },
+  "密码重置成功": {
+    "vi-VN": "Đã đặt lại mật khẩu",
+    "en-US": "Password reset"
+  },
+  "用户已删除": {
+    "vi-VN": "Đã xóa người dùng",
+    "en-US": "User deleted"
+  },
+  "删除成功": {
+    "vi-VN": "Đã xóa",
+    "en-US": "Deleted"
+  },
+  "登录成功": {
+    "vi-VN": "Đăng nhập thành công",
+    "en-US": "Signed in"
+  },
+  "验证码已发送，请检查邮箱": {
+    "vi-VN": "Đã gửi mã xác minh, hãy kiểm tra hộp thư",
+    "en-US": "Verification code sent, check your inbox"
+  },
+  "注册成功": {
+    "vi-VN": "Đăng ký thành công",
+    "en-US": "Account created"
+  },
+  "密码重置成功，请使用新验证码重新登录": {
+    "vi-VN": "Đã đặt lại mật khẩu, hãy đăng nhập lại bằng mã xác minh mới",
+    "en-US": "Password reset, sign in again with a new verification code"
+  },
+  "会话刷新成功": {
+    "vi-VN": "Đã gia hạn phiên đăng nhập",
+    "en-US": "Session renewed"
+  },
+  "退出登录成功": {
+    "vi-VN": "Đã đăng xuất",
+    "en-US": "Signed out"
+  },
+  "密码设置成功": {
+    "vi-VN": "Đã đặt mật khẩu",
+    "en-US": "Password set"
+  },
+  "密码初始化成功": {
+    "vi-VN": "Đã khởi tạo mật khẩu",
+    "en-US": "Password created"
+  },
+  "会话仍然有效，无需刷新": {
+    "vi-VN": "Phiên đăng nhập vẫn còn hiệu lực, chưa cần gia hạn",
+    "en-US": "The session is still valid, no renewal needed"
+  },
+  "职业删除成功": {
+    "vi-VN": "Đã xóa nghề nghiệp",
+    "en-US": "Career deleted"
+  },
+  "主职业设置成功": {
+    "vi-VN": "Đã đặt nghề nghiệp chính",
+    "en-US": "Primary career set"
+  },
+  "副职业添加成功": {
+    "vi-VN": "Đã thêm nghề nghiệp phụ",
+    "en-US": "Secondary career added"
+  },
+  "职业阶段更新成功": {
+    "vi-VN": "Đã cập nhật giai đoạn nghề nghiệp",
+    "en-US": "Career stage updated"
+  },
+  "副职业删除成功": {
+    "vi-VN": "Đã xóa nghề nghiệp phụ",
+    "en-US": "Secondary career deleted"
+  },
+  "缓存已刷新": {
+    "vi-VN": "Đã làm mới bộ nhớ đệm",
+    "en-US": "Cache refreshed"
+  },
+  "章节删除成功": {
+    "vi-VN": "Đã xóa chương",
+    "en-US": "Chapter deleted"
+  },
+  "任务已创建，请通过 GET /api/tasks/{task_id} 查询进度": {
+    "vi-VN": "Đã tạo tác vụ, xem tiến độ trong bảng tác vụ nền",
+    "en-US": "Task created, follow its progress in the background task panel"
+  },
+  "分析任务已创建并开始执行": {
+    "vi-VN": "Đã tạo và bắt đầu tác vụ phân tích",
+    "en-US": "Analysis task created and started"
+  },
+  "批量生成任务已创建，将生成 {0} 个章节": {
+    "vi-VN": "Đã tạo tác vụ viết hàng loạt, sẽ viết {0} chương",
+    "en-US": "Batch task created, {0} chapters will be written"
+  },
+  "规划信息更新成功": {
+    "vi-VN": "Đã cập nhật kế hoạch chương",
+    "en-US": "Chapter plan updated"
+  },
+  "局部重写已应用": {
+    "vi-VN": "Đã áp dụng đoạn viết lại",
+    "en-US": "Rewritten passage applied"
+  },
+  "已有分析任务正在执行": {
+    "vi-VN": "Đang có một tác vụ phân tích chạy rồi",
+    "en-US": "An analysis task is already running"
+  },
+  "章节分析已开始": {
+    "vi-VN": "Đã bắt đầu phân tích chương",
+    "en-US": "Chapter analysis started"
+  },
+  "角色删除成功": {
+    "vi-VN": "Đã xóa nhân vật",
+    "en-US": "Character deleted"
+  },
+  "伏笔删除成功": {
+    "vi-VN": "Đã xóa tình tiết cài cắm",
+    "en-US": "Foreshadowing deleted"
+  },
+  "文档已删除": {
+    "vi-VN": "Đã xóa tài liệu",
+    "en-US": "Document deleted"
+  },
+  "已清理": {
+    "vi-VN": "Đã dọn dẹp",
+    "en-US": "Cleaned up"
+  },
+  "插件已删除": {
+    "vi-VN": "Đã xóa plugin",
+    "en-US": "Plugin deleted"
+  },
+  "分析完成,提取了{0}条记忆": {
+    "vi-VN": "Đã phân tích xong và trích được {0} ký ức truyện",
+    "en-US": "Analysis finished, {0} story memories extracted"
+  },
+  "已删除{0}条记忆": {
+    "vi-VN": "Đã xóa {0} ký ức truyện",
+    "en-US": "{0} story memories deleted"
+  },
+  "组织删除成功": {
+    "vi-VN": "Đã xóa tổ chức",
+    "en-US": "Organization deleted"
+  },
+  "成员移除成功": {
+    "vi-VN": "Đã xóa thành viên khỏi tổ chức",
+    "en-US": "Member removed"
+  },
+  "大纲删除成功": {
+    "vi-VN": "Đã xóa dàn ý",
+    "en-US": "Outline deleted"
+  },
+  "大纲展开任务已创建，请通过后台任务面板查看进度": {
+    "vi-VN": "Đã tạo tác vụ mở rộng dàn ý, xem tiến độ trong bảng tác vụ nền",
+    "en-US": "Outline expansion started, follow its progress in the background task panel"
+  },
+  "批量大纲展开任务已创建，请通过后台任务面板查看进度": {
+    "vi-VN": "Đã tạo tác vụ mở rộng nhiều dàn ý, xem tiến độ trong bảng tác vụ nền",
+    "en-US": "Batch outline expansion started, follow its progress in the background task panel"
+  },
+  "章节创建成功": {
+    "vi-VN": "Đã tạo chương",
+    "en-US": "Chapters created"
+  },
+  "续写完成！共{0}批，新增{1}章，总计{2}章": {
+    "vi-VN": "Đã viết tiếp dàn ý xong: {0} đợt, thêm {1} chương, tổng cộng {2} chương",
+    "en-US": "Outline continued: {0} batches, {1} chapters added, {2} in total"
+  },
+  "MCP 工具已确认并执行。": {
+    "vi-VN": "Đã duyệt và chạy công cụ MCP.",
+    "en-US": "The MCP tool was approved and run."
+  },
+  "修改已确认并执行。": {
+    "vi-VN": "Đã duyệt và áp dụng thay đổi.",
+    "en-US": "The change was approved and applied."
+  },
+  "已取消这次修改，项目数据没有变化。": {
+    "vi-VN": "Đã hủy thay đổi này, dữ liệu dự án vẫn giữ nguyên.",
+    "en-US": "This change was cancelled, the project data is unchanged."
+  },
+  "已取消修改": {
+    "vi-VN": "Đã hủy thay đổi",
+    "en-US": "Change cancelled"
+  },
+  "用户已取消本次修改，项目数据没有变化。": {
+    "vi-VN": "Bạn đã hủy thay đổi này, dữ liệu dự án vẫn giữ nguyên.",
+    "en-US": "You cancelled this change, the project data is unchanged."
+  },
+  "修改已由用户确认并执行。": {
+    "vi-VN": "Bạn đã duyệt và thay đổi đã được áp dụng.",
+    "en-US": "You approved this change and it was applied."
+  },
+  "项目及所有关联数据（包括向量数据库）删除成功": {
+    "vi-VN": "Đã xóa dự án cùng toàn bộ dữ liệu liên quan",
+    "en-US": "Project and all its data deleted"
+  },
+  "组织记录修复完成": {
+    "vi-VN": "Đã sửa xong hồ sơ tổ chức",
+    "en-US": "Organization records repaired"
+  },
+  "成员计数修复完成": {
+    "vi-VN": "Đã sửa xong số lượng thành viên",
+    "en-US": "Member counts repaired"
+  },
+  "模板已删除": {
+    "vi-VN": "Đã xóa mẫu",
+    "en-US": "Template deleted"
+  },
+  "导入成功": {
+    "vi-VN": "Đã nhập xong",
+    "en-US": "Import finished"
+  },
+  "已重置为系统默认": {
+    "vi-VN": "Đã khôi phục mặc định của hệ thống",
+    "en-US": "Reset to the system default"
+  },
+  "已是系统默认状态": {
+    "vi-VN": "Đang dùng mặc định của hệ thống rồi",
+    "en-US": "Already using the system default"
+  },
+  "提交成功，等待管理员审核": {
+    "vi-VN": "Đã gửi, đang chờ quản trị viên duyệt",
+    "en-US": "Submitted, waiting for an administrator's review"
+  },
+  "已通过审核并发布": {
+    "vi-VN": "Đã duyệt và đăng",
+    "en-US": "Approved and published"
+  },
+  "已拒绝": {
+    "vi-VN": "Đã từ chối",
+    "en-US": "Rejected"
+  },
+  "撤回成功": {
+    "vi-VN": "Đã rút lại",
+    "en-US": "Withdrawn"
+  },
+  "关系删除成功": {
+    "vi-VN": "Đã xóa quan hệ",
+    "en-US": "Relationship deleted"
+  },
+  "测试邮件已发送至 {0}，请检查收件箱和垃圾箱": {
+    "vi-VN": "Đã gửi email thử tới {0}, hãy kiểm tra hộp thư đến và thư rác",
+    "en-US": "Test email sent to {0}, check your inbox and spam folder"
+  },
+  "设置已删除": {
+    "vi-VN": "Đã xóa cài đặt",
+    "en-US": "Settings deleted"
+  },
+  "预设已删除": {
+    "vi-VN": "Đã xóa cấu hình định sẵn",
+    "en-US": "Preset deleted"
+  },
+  "预设已激活": {
+    "vi-VN": "Đã kích hoạt cấu hình định sẵn",
+    "en-US": "Preset activated"
+  },
+  "章节内容分析API配置已更新": {
+    "vi-VN": "Đã cập nhật cấu hình API phân tích chương",
+    "en-US": "Chapter analysis API settings updated"
+  },
+  "API 连接测试成功": {
+    "vi-VN": "Kết nối API thành công",
+    "en-US": "API connection works"
+  },
+  "已删除 Skill: {0}": {
+    "vi-VN": "Đã xóa kỹ năng: {0}",
+    "en-US": "Skill deleted: {0}"
+  },
+  "已清理 {0} 条任务记录": {
+    "vi-VN": "Đã dọn {0} tác vụ khỏi danh sách",
+    "en-US": "{0} task records cleared"
+  },
+  "任务记录已删除": {
+    "vi-VN": "Đã xóa tác vụ khỏi danh sách",
+    "en-US": "Task record deleted"
+  },
+  "分析任务已从任务面板归档": {
+    "vi-VN": "Đã ẩn tác vụ phân tích khỏi bảng tác vụ",
+    "en-US": "Analysis task archived from the task panel"
+  },
+  "成功生成{0}个大纲节点并自动创建{1}个章节（传统模式）": {
+    "vi-VN": "Đã tạo {0} mục dàn ý và {1} chương tương ứng (chế độ truyền thống)",
+    "en-US": "{0} outline entries and {1} chapters created (traditional mode)"
+  },
+  "成功生成{0}个大纲节点（细化模式，可在大纲页面手动展开）": {
+    "vi-VN": "Đã tạo {0} mục dàn ý (chế độ chi tiết, có thể mở rộng ở trang dàn ý)",
+    "en-US": "{0} outline entries created (detailed mode, expand them on the outline page)"
+  },
+  "成功生成{0}个角色/组织（分{1}批完成）": {
+    "vi-VN": "Đã tạo {0} nhân vật/tổ chức (chia thành {1} đợt)",
+    "en-US": "{0} characters/organizations created (in {1} batches)"
+  },
+  "默认风格设置成功": {
+    "vi-VN": "Đã đặt phong cách viết mặc định",
+    "en-US": "Default writing style set"
+  },
+  "欢迎使用MuMuAINovel": {
+    "vi-VN": "Chào mừng bạn đến với MuMuAINovel",
+    "en-US": "Welcome to MuMuAINovel"
+  },
+  "请稍后重试": {
+    "vi-VN": "Hãy thử lại sau",
+    "en-US": "Try again later"
+  },
+  "连接成功": {
+    "vi-VN": "Kết nối thành công",
+    "en-US": "Connected"
+  },
+  "取消成功": {
+    "vi-VN": "Đã hủy",
+    "en-US": "Cancelled"
+  },
+  "任务已是终态：{0}": {
+    "vi-VN": "Tác vụ đã kết thúc từ trước: {0}",
+    "en-US": "The task had already ended: {0}"
+  },
+  "封面图片接口测试成功": {
+    "vi-VN": "Kết nối dịch vụ tạo ảnh bìa thành công",
+    "en-US": "The cover image service works"
+  },
+  "封面生成成功": {
+    "vi-VN": "Đã tạo ảnh bìa",
+    "en-US": "Cover created"
+  },
+  "项目导入成功": {
+    "vi-VN": "Đã nhập dự án",
+    "en-US": "Project imported"
+  },
+  "成功导入 {0} 个角色/组织": {
+    "vi-VN": "Đã nhập {0} nhân vật/tổ chức",
+    "en-US": "{0} characters/organizations imported"
+  },
+  "导入完成：新增 {0} 条，更新 {1} 条": {
+    "vi-VN": "Đã nhập xong: thêm {0} mục, cập nhật {1} mục",
+    "en-US": "Import finished: {0} added, {1} updated"
+  },
+  "创建第{0}条大纲《{1}》": {
+    "vi-VN": "Tạo dàn ý số {0} “{1}”",
+    "en-US": "Create outline {0} “{1}”"
+  },
+  "已创建第{0}条大纲《{1}》": {
+    "vi-VN": "Đã tạo dàn ý số {0} “{1}”",
+    "en-US": "Created outline {0} “{1}”"
+  },
+  "删除第{0}条大纲《{1}》": {
+    "vi-VN": "Xóa dàn ý số {0} “{1}”",
+    "en-US": "Delete outline {0} “{1}”"
+  },
+  "第{0}条大纲《{1}》": {
+    "vi-VN": "Dàn ý số {0} “{1}”",
+    "en-US": "Outline {0} “{1}”"
+  },
+  "已删除{0}": {
+    "vi-VN": "Đã xóa {0}",
+    "en-US": "Deleted {0}"
+  },
+  "重新排序全部大纲": {
+    "vi-VN": "Sắp xếp lại toàn bộ dàn ý",
+    "en-US": "Reorder all outlines"
+  },
+  "已重新排序大纲": {
+    "vi-VN": "Đã sắp xếp lại dàn ý",
+    "en-US": "Outlines reordered"
+  },
+  "创建第{0}章《{1}》": {
+    "vi-VN": "Tạo chương {0} “{1}”",
+    "en-US": "Create chapter {0} “{1}”"
+  },
+  "已创建第{0}章《{1}》": {
+    "vi-VN": "Đã tạo chương {0} “{1}”",
+    "en-US": "Created chapter {0} “{1}”"
+  },
+  "删除第{0}章《{1}》": {
+    "vi-VN": "Xóa chương {0} “{1}”",
+    "en-US": "Delete chapter {0} “{1}”"
+  },
+  "更新第{0}章《{1}》正文": {
+    "vi-VN": "Cập nhật nội dung chương {0} “{1}”",
+    "en-US": "Update the text of chapter {0} “{1}”"
+  },
+  "已更新第{0}章《{1}》正文": {
+    "vi-VN": "Đã cập nhật nội dung chương {0} “{1}”",
+    "en-US": "Updated the text of chapter {0} “{1}”"
+  },
+  "更新第{0}章《{1}》规划": {
+    "vi-VN": "Cập nhật kế hoạch chương {0} “{1}”",
+    "en-US": "Update the plan of chapter {0} “{1}”"
+  },
+  "已更新第{0}章《{1}》规划": {
+    "vi-VN": "Đã cập nhật kế hoạch chương {0} “{1}”",
+    "en-US": "Updated the plan of chapter {0} “{1}”"
+  },
+  "创建角色关系": {
+    "vi-VN": "Tạo quan hệ nhân vật",
+    "en-US": "Create a character relationship"
+  },
+  "已创建角色关系": {
+    "vi-VN": "Đã tạo quan hệ nhân vật",
+    "en-US": "Character relationship created"
+  },
+  "更新关系 {0}": {
+    "vi-VN": "Cập nhật quan hệ {0}",
+    "en-US": "Update relationship {0}"
+  },
+  "已更新角色关系": {
+    "vi-VN": "Đã cập nhật quan hệ nhân vật",
+    "en-US": "Character relationship updated"
+  },
+  "删除关系 {0}": {
+    "vi-VN": "Xóa quan hệ {0}",
+    "en-US": "Delete relationship {0}"
+  },
+  "已删除角色关系": {
+    "vi-VN": "Đã xóa quan hệ nhân vật",
+    "en-US": "Character relationship deleted"
+  },
+  "创建组织详情《{0}》": {
+    "vi-VN": "Tạo chi tiết tổ chức “{0}”",
+    "en-US": "Create the details of organization “{0}”"
+  },
+  "已创建组织详情《{0}》": {
+    "vi-VN": "Đã tạo chi tiết tổ chức “{0}”",
+    "en-US": "Created the details of organization “{0}”"
+  },
+  "更新组织《{0}》": {
+    "vi-VN": "Cập nhật tổ chức “{0}”",
+    "en-US": "Update organization “{0}”"
+  },
+  "已更新组织《{0}》": {
+    "vi-VN": "Đã cập nhật tổ chức “{0}”",
+    "en-US": "Updated organization “{0}”"
+  },
+  "删除组织详情《{0}》": {
+    "vi-VN": "Xóa chi tiết tổ chức “{0}”",
+    "en-US": "Delete the details of organization “{0}”"
+  },
+  "已删除组织详情《{0}》": {
+    "vi-VN": "Đã xóa chi tiết tổ chức “{0}”",
+    "en-US": "Deleted the details of organization “{0}”"
+  },
+  "向组织《{0}》添加成员《{1}》": {
+    "vi-VN": "Thêm “{1}” vào tổ chức “{0}”",
+    "en-US": "Add “{1}” to organization “{0}”"
+  },
+  "已向组织《{0}》添加成员《{1}》": {
+    "vi-VN": "Đã thêm “{1}” vào tổ chức “{0}”",
+    "en-US": "Added “{1}” to organization “{0}”"
+  },
+  "更新组织成员 {0}": {
+    "vi-VN": "Cập nhật thành viên tổ chức {0}",
+    "en-US": "Update organization member {0}"
+  },
+  "已更新组织成员": {
+    "vi-VN": "Đã cập nhật thành viên tổ chức",
+    "en-US": "Organization member updated"
+  },
+  "移除组织成员 {0}": {
+    "vi-VN": "Xóa thành viên {0} khỏi tổ chức",
+    "en-US": "Remove organization member {0}"
+  },
+  "已移除组织成员": {
+    "vi-VN": "Đã xóa thành viên khỏi tổ chức",
+    "en-US": "Organization member removed"
+  },
+  "创建伏笔《{0}》": {
+    "vi-VN": "Tạo tình tiết cài cắm “{0}”",
+    "en-US": "Create foreshadowing “{0}”"
+  },
+  "已创建伏笔《{0}》": {
+    "vi-VN": "Đã tạo tình tiết cài cắm “{0}”",
+    "en-US": "Created foreshadowing “{0}”"
+  },
+  "更新伏笔《{0}》": {
+    "vi-VN": "Cập nhật tình tiết cài cắm “{0}”",
+    "en-US": "Update foreshadowing “{0}”"
+  },
+  "已更新伏笔《{0}》": {
+    "vi-VN": "Đã cập nhật tình tiết cài cắm “{0}”",
+    "en-US": "Updated foreshadowing “{0}”"
+  },
+  "删除伏笔《{0}》": {
+    "vi-VN": "Xóa tình tiết cài cắm “{0}”",
+    "en-US": "Delete foreshadowing “{0}”"
+  },
+  "已删除伏笔《{0}》": {
+    "vi-VN": "Đã xóa tình tiết cài cắm “{0}”",
+    "en-US": "Deleted foreshadowing “{0}”"
+  },
+  "在第{0}章埋入伏笔《{1}》": {
+    "vi-VN": "Cài cắm tình tiết “{1}” ở chương {0}",
+    "en-US": "Plant foreshadowing “{1}” in chapter {0}"
+  },
+  "已在第{0}章埋入伏笔《{1}》": {
+    "vi-VN": "Đã cài cắm tình tiết “{1}” ở chương {0}",
+    "en-US": "Planted foreshadowing “{1}” in chapter {0}"
+  },
+  "在第{0}章回收伏笔《{1}》": {
+    "vi-VN": "Giải đáp tình tiết cài cắm “{1}” ở chương {0}",
+    "en-US": "Resolve foreshadowing “{1}” in chapter {0}"
+  },
+  "已在第{0}章回收伏笔《{1}》": {
+    "vi-VN": "Đã giải đáp tình tiết cài cắm “{1}” ở chương {0}",
+    "en-US": "Resolved foreshadowing “{1}” in chapter {0}"
+  },
+  "废弃伏笔《{0}》": {
+    "vi-VN": "Loại bỏ tình tiết cài cắm “{0}”",
+    "en-US": "Discard foreshadowing “{0}”"
+  },
+  "已废弃伏笔《{0}》": {
+    "vi-VN": "Đã loại bỏ tình tiết cài cắm “{0}”",
+    "en-US": "Discarded foreshadowing “{0}”"
+  },
+  "创建职业《{0}》": {
+    "vi-VN": "Tạo nghề nghiệp “{0}”",
+    "en-US": "Create career “{0}”"
+  },
+  "已创建职业《{0}》": {
+    "vi-VN": "Đã tạo nghề nghiệp “{0}”",
+    "en-US": "Created career “{0}”"
+  },
+  "更新职业《{0}》": {
+    "vi-VN": "Cập nhật nghề nghiệp “{0}”",
+    "en-US": "Update career “{0}”"
+  },
+  "已更新职业《{0}》": {
+    "vi-VN": "Đã cập nhật nghề nghiệp “{0}”",
+    "en-US": "Updated career “{0}”"
+  },
+  "删除职业《{0}》": {
+    "vi-VN": "Xóa nghề nghiệp “{0}”",
+    "en-US": "Delete career “{0}”"
+  },
+  "已删除职业《{0}》": {
+    "vi-VN": "Đã xóa nghề nghiệp “{0}”",
+    "en-US": "Deleted career “{0}”"
+  },
+  "设置角色《{0}》主职业为《{1}》": {
+    "vi-VN": "Đặt nghề nghiệp chính của “{0}” là “{1}”",
+    "en-US": "Set the primary career of “{0}” to “{1}”"
+  },
+  "已设置角色《{0}》主职业为《{1}》": {
+    "vi-VN": "Đã đặt nghề nghiệp chính của “{0}” là “{1}”",
+    "en-US": "The primary career of “{0}” is now “{1}”"
+  },
+  "为角色《{0}》添加副职业《{1}》": {
+    "vi-VN": "Thêm nghề nghiệp phụ “{1}” cho “{0}”",
+    "en-US": "Add secondary career “{1}” to “{0}”"
+  },
+  "已为角色《{0}》添加副职业《{1}》": {
+    "vi-VN": "Đã thêm nghề nghiệp phụ “{1}” cho “{0}”",
+    "en-US": "Added secondary career “{1}” to “{0}”"
+  },
+  "更新角色《{0}》的职业《{1}》阶段": {
+    "vi-VN": "Cập nhật giai đoạn nghề nghiệp “{1}” của “{0}”",
+    "en-US": "Update the “{1}” career stage of “{0}”"
+  },
+  "已更新角色《{0}》的职业《{1}》阶段": {
+    "vi-VN": "Đã cập nhật giai đoạn nghề nghiệp “{1}” của “{0}”",
+    "en-US": "Updated the “{1}” career stage of “{0}”"
+  },
+  "移除角色《{0}》副职业《{1}》": {
+    "vi-VN": "Bỏ nghề nghiệp phụ “{1}” của “{0}”",
+    "en-US": "Remove secondary career “{1}” from “{0}”"
+  },
+  "已移除角色《{0}》副职业《{1}》": {
+    "vi-VN": "Đã bỏ nghề nghiệp phụ “{1}” của “{0}”",
+    "en-US": "Removed secondary career “{1}” from “{0}”"
+  },
+  "已执行{0}": {
+    "vi-VN": "Đã thực hiện: {0}",
+    "en-US": "Done: {0}"
+  },
+  "创建写作风格《{0}》": {
+    "vi-VN": "Tạo phong cách viết “{0}”",
+    "en-US": "Create writing style “{0}”"
+  },
+  "已创建写作风格《{0}》": {
+    "vi-VN": "Đã tạo phong cách viết “{0}”",
+    "en-US": "Created writing style “{0}”"
+  },
+  "更新写作风格《{0}》": {
+    "vi-VN": "Cập nhật phong cách viết “{0}”",
+    "en-US": "Update writing style “{0}”"
+  },
+  "已更新写作风格《{0}》": {
+    "vi-VN": "Đã cập nhật phong cách viết “{0}”",
+    "en-US": "Updated writing style “{0}”"
+  },
+  "删除写作风格《{0}》": {
+    "vi-VN": "Xóa phong cách viết “{0}”",
+    "en-US": "Delete writing style “{0}”"
+  },
+  "已删除写作风格《{0}》": {
+    "vi-VN": "Đã xóa phong cách viết “{0}”",
+    "en-US": "Deleted writing style “{0}”"
+  },
+  "设置项目默认写作风格为《{0}》": {
+    "vi-VN": "Đặt “{0}” làm phong cách viết mặc định của dự án",
+    "en-US": "Make “{0}” the project's default writing style"
+  },
+  "已将《{0}》设为项目默认写作风格": {
+    "vi-VN": "Đã đặt “{0}” làm phong cách viết mặc định của dự án",
+    "en-US": "“{0}” is now the project's default writing style"
+  },
+  "清除项目默认写作风格": {
+    "vi-VN": "Bỏ phong cách viết mặc định của dự án",
+    "en-US": "Clear the project's default writing style"
+  },
+  "已清除项目默认写作风格": {
+    "vi-VN": "Đã bỏ phong cách viết mặc định của dự án",
+    "en-US": "The project's default writing style was cleared"
+  },
+  "取消后台任务 {0}": {
+    "vi-VN": "Hủy tác vụ nền {0}",
+    "en-US": "Cancel background task {0}"
+  },
+  "已取消后台任务 {0}": {
+    "vi-VN": "Đã hủy tác vụ nền {0}",
+    "en-US": "Background task {0} cancelled"
+  },
+  "修复项目一致性（{0}）": {
+    "vi-VN": "Sửa dữ liệu không nhất quán của dự án ({0})",
+    "en-US": "Repair the project's consistency ({0})"
+  },
+  "已完成项目一致性修复（{0}）": {
+    "vi-VN": "Đã sửa xong dữ liệu không nhất quán của dự án ({0})",
+    "en-US": "The project's consistency was repaired ({0})"
+  },
+  "{0} 导入 {1} 条大纲": {
+    "vi-VN": "Nhập {1} mục dàn ý ({0})",
+    "en-US": "Import {1} outline entries ({0})"
+  },
+  "大纲导入完成：新增 {0} 条，更新 {1} 条": {
+    "vi-VN": "Đã nhập dàn ý: thêm {0} mục, cập nhật {1} mục",
+    "en-US": "Outlines imported: {0} added, {1} updated"
+  },
+  "导入 {0} 个角色/组织": {
+    "vi-VN": "Nhập {0} nhân vật/tổ chức",
+    "en-US": "Import {0} characters/organizations"
+  },
+  "角色/组织导入完成": {
+    "vi-VN": "Đã nhập xong nhân vật/tổ chức",
+    "en-US": "Characters/organizations imported"
+  },
+  "删除第{0}章《{1}》分析数据": {
+    "vi-VN": "Xóa dữ liệu phân tích của chương {0} “{1}”",
+    "en-US": "Delete the analysis of chapter {0} “{1}”"
+  },
+  "已删除第{0}章《{1}》分析数据": {
+    "vi-VN": "Đã xóa dữ liệu phân tích của chương {0} “{1}”",
+    "en-US": "Deleted the analysis of chapter {0} “{1}”"
+  },
+  "替换第{0}章《{1}》正文片段": {
+    "vi-VN": "Thay một đoạn trong chương {0} “{1}”",
+    "en-US": "Replace a passage in chapter {0} “{1}”"
+  },
+  "已替换第{0}章《{1}》正文片段": {
+    "vi-VN": "Đã thay một đoạn trong chương {0} “{1}”",
+    "en-US": "Replaced a passage in chapter {0} “{1}”"
+  },
+  "生成项目封面": {
+    "vi-VN": "Tạo ảnh bìa cho dự án",
+    "en-US": "Generate the project cover"
+  },
+  "清除项目封面": {
+    "vi-VN": "Xóa ảnh bìa của dự án",
+    "en-US": "Remove the project cover"
+  },
+  "已清除项目封面": {
+    "vi-VN": "Đã xóa ảnh bìa của dự án",
+    "en-US": "Project cover removed"
+  },
+  "启动后台任务：{0}": {
+    "vi-VN": "Chạy tác vụ nền: {0}",
+    "en-US": "Start a background task: {0}"
+  },
+  "章节分析任务已加入后台队列": {
+    "vi-VN": "Đã xếp tác vụ phân tích chương vào hàng đợi",
+    "en-US": "Chapter analysis added to the background queue"
+  },
+  "生成任务已加入后台队列": {
+    "vi-VN": "Đã xếp tác vụ tạo nội dung vào hàng đợi",
+    "en-US": "Generation added to the background queue"
+  },
+  "MCP 工具《{0}》": {
+    "vi-VN": "Công cụ MCP “{0}”",
+    "en-US": "MCP tool “{0}”"
+  },
+  "本次执行已由用户停止。": {
+    "vi-VN": "Bạn đã dừng lượt chạy này.",
+    "en-US": "You stopped this run."
+  },
+  "本次执行因请求失败而中止：{0}": {
+    "vi-VN": "Lượt chạy này bị ngắt vì yêu cầu thất bại: {0}",
+    "en-US": "This run stopped because the request failed: {0}"
+  },
+  "批准后调用 MCP 服务": {
+    "vi-VN": "Gọi dịch vụ MCP sau khi được duyệt",
+    "en-US": "Call the MCP service once approved"
+  },
+  "未执行": {
+    "vi-VN": "Chưa chạy",
+    "en-US": "Not run"
+  },
+  "外部工具调用": {
+    "vi-VN": "Gọi công cụ bên ngoài",
+    "en-US": "External tool call"
+  },
+  "分析请求": {
+    "vi-VN": "Phân tích yêu cầu",
+    "en-US": "Analyze the request"
+  },
+  "正在识别当前请求需要的数据和创作能力。": {
+    "vi-VN": "Đang xác định dữ liệu và khả năng sáng tác mà yêu cầu này cần.",
+    "en-US": "Working out which data and writing skills this request needs."
+  },
+  "已识别到适用的 Skill 工作流，正在加载其公开规则。": {
+    "vi-VN": "Đã tìm thấy kỹ năng phù hợp, đang tải quy tắc của kỹ năng.",
+    "en-US": "Found a matching skill, loading its rules."
+  },
+  "已加载 Skill 工作流，后续回答会遵守其公开创作规则。": {
+    "vi-VN": "Đã tải kỹ năng, các câu trả lời tiếp theo sẽ theo quy tắc sáng tác của kỹ năng này.",
+    "en-US": "Skill loaded, the next answers follow its writing rules."
+  },
+  "分析第 {0} 步": {
+    "vi-VN": "Phân tích bước {0}",
+    "en-US": "Analysis step {0}"
+  },
+  "正在判断是否需要读取项目数据、调用扩展工具或直接回答。": {
+    "vi-VN": "Đang xem cần đọc dữ liệu dự án, gọi công cụ hay trả lời ngay.",
+    "en-US": "Deciding whether to read project data, call a tool or answer directly."
+  },
+  "我暂时没有生成有效回复，请换一种说法后重试。": {
+    "vi-VN": "Tôi chưa tạo được câu trả lời hợp lệ, hãy diễn đạt lại rồi thử lần nữa.",
+    "en-US": "I could not produce a valid answer, please rephrase and try again."
+  },
+  "分析完成，需要调用 {0} 个工具获取信息或准备修改。": {
+    "vi-VN": "Đã phân tích xong, cần gọi {0} công cụ để lấy thông tin hoặc chuẩn bị thay đổi.",
+    "en-US": "Analysis finished. Tools to call for information or changes: {0}."
+  },
+  "我已准备好修改{0}，请核对下方差异后确认。": {
+    "vi-VN": "Tôi đã chuẩn bị sẵn thay đổi: {0}. Hãy xem phần khác biệt rồi xác nhận.",
+    "en-US": "The change is ready: {0}. Check the differences, then confirm."
+  },
+  "分析完成，正在整理回答。": {
+    "vi-VN": "Đã phân tích xong, đang soạn câu trả lời.",
+    "en-US": "Analysis finished, writing the answer."
+  },
+  "正在调用工具。": {
+    "vi-VN": "Đang gọi công cụ.",
+    "en-US": "Calling the tool."
+  },
+  "已完成分析，准备了 {0} 项待确认修改。": {
+    "vi-VN": "Đã phân tích xong, có {0} thay đổi chờ bạn xác nhận.",
+    "en-US": "Analysis finished. Changes waiting for your approval: {0}."
+  },
+  "项目工具调用完成。": {
+    "vi-VN": "Đã gọi xong công cụ dự án.",
+    "en-US": "The project tool finished."
+  },
+  "工具参数需要修正：{0}": {
+    "vi-VN": "Cần sửa tham số của công cụ: {0}",
+    "en-US": "The tool arguments need a fix: {0}"
+  },
+  "MCP 工具已自动批准并执行。": {
+    "vi-VN": "Công cụ MCP đã được tự động duyệt và chạy.",
+    "en-US": "The MCP tool was approved automatically and run."
+  },
+  "MCP 工具调用完成。": {
+    "vi-VN": "Đã gọi xong công cụ MCP.",
+    "en-US": "The MCP tool finished."
+  },
+  "MCP 工具调用失败。": {
+    "vi-VN": "Gọi công cụ MCP thất bại.",
+    "en-US": "The MCP tool failed."
+  },
+  "项目工具调用失败：{0}": {
+    "vi-VN": "Gọi công cụ dự án thất bại: {0}",
+    "en-US": "The project tool failed: {0}"
+  },
+  "已生成 MCP 工具调用预览，等待用户确认。": {
+    "vi-VN": "Đã tạo bản xem trước cho công cụ MCP, chờ bạn xác nhận.",
+    "en-US": "The MCP tool call is ready, waiting for your approval."
+  },
+  "MCP 工具调用失败：{0}": {
+    "vi-VN": "Gọi công cụ MCP thất bại: {0}",
+    "en-US": "The MCP tool failed: {0}"
+  },
+  "修改已自动批准并执行。": {
+    "vi-VN": "Thay đổi đã được tự động duyệt và áp dụng.",
+    "en-US": "The change was approved automatically and applied."
+  },
+  "已生成修改预览，等待用户确认。": {
+    "vi-VN": "Đã tạo bản xem trước thay đổi, chờ bạn xác nhận.",
+    "en-US": "The change preview is ready, waiting for your approval."
+  },
+  "项目数据": {
+    "vi-VN": "dữ liệu dự án",
+    "en-US": "the project data"
+  },
+  "项目《{0}》": {
+    "vi-VN": "Dự án “{0}”",
+    "en-US": "Project “{0}”"
+  },
+  "大纲《{0}》": {
+    "vi-VN": "Dàn ý “{0}”",
+    "en-US": "Outline “{0}”"
+  },
+  "角色《{0}》": {
+    "vi-VN": "Nhân vật “{0}”",
+    "en-US": "Character “{0}”"
+  },
+  "组织《{0}》": {
+    "vi-VN": "Tổ chức “{0}”",
+    "en-US": "Organization “{0}”"
+  },
+  "第{0}章《{1}》": {
+    "vi-VN": "Chương {0} “{1}”",
+    "en-US": "Chapter {0} “{1}”"
+  },
+  "已更新{0}": {
+    "vi-VN": "Đã cập nhật {0}",
+    "en-US": "Updated {0}"
+  },
+  "{0}…（共 {1} 字符）": {
+    "vi-VN": "{0}… (tổng {1} ký tự)",
+    "en-US": "{0}… ({1} characters in total)"
+  },
+  "{0}\n……（内容已截断）": {
+    "vi-VN": "{0}\n… (đã lược bớt)",
+    "en-US": "{0}\n… (shortened)"
+  },
+  "已授予管理员权限": {
+    "vi-VN": "Đã cấp quyền quản trị viên",
+    "en-US": "Administrator rights granted"
+  },
+  "已撤销管理员权限": {
+    "vi-VN": "Đã thu hồi quyền quản trị viên",
+    "en-US": "Administrator rights removed"
+  },
+  "创建角色《{0}》": {
+    "vi-VN": "Tạo nhân vật “{0}”",
+    "en-US": "Create character “{0}”"
+  },
+  "创建组织《{0}》": {
+    "vi-VN": "Tạo tổ chức “{0}”",
+    "en-US": "Create organization “{0}”"
+  },
+  "已创建角色《{0}》": {
+    "vi-VN": "Đã tạo nhân vật “{0}”",
+    "en-US": "Created character “{0}”"
+  },
+  "已创建组织《{0}》": {
+    "vi-VN": "Đã tạo tổ chức “{0}”",
+    "en-US": "Created organization “{0}”"
+  },
+  "删除角色《{0}》": {
+    "vi-VN": "Xóa nhân vật “{0}”",
+    "en-US": "Delete character “{0}”"
+  },
+  "删除组织《{0}》": {
+    "vi-VN": "Xóa tổ chức “{0}”",
+    "en-US": "Delete organization “{0}”"
+  },
+  "自动执行失败：{0}": {
+    "vi-VN": "Tự động áp dụng thất bại: {0}",
+    "en-US": "The automatic run failed: {0}"
+  },
+  "修改预览失败：{0}": {
+    "vi-VN": "Không tạo được bản xem trước thay đổi: {0}",
+    "en-US": "The change could not be previewed: {0}"
+  },
+  "用户已{0}": {
+    "vi-VN": "Đã cập nhật người dùng: {0}",
+    "en-US": "User updated: {0}"
   }
 }

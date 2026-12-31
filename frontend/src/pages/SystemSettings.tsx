@@ -225,7 +225,7 @@ export default function SystemSettingsPage() {
     try {
       const result = await settingsApi.testSystemSMTPSettings({ to_email: toEmail });
       if (result.success) {
-        message.success(result.message);
+        message.success(progressText(result.message));
       } else {
         message.error(progressText(result.message) || 'SMTP 测试失败');
       }

@@ -36,6 +36,8 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 
+import { progressText } from '../../i18n/progress';
+import { displayText, t } from '../../i18n/runtime';
 import { projectAgentApi } from '../../services/api';
 import { eventBus, EventNames } from '../../store/eventBus';
 import type {
@@ -73,8 +75,28 @@ interface ProjectAgentPanelProps {
   onExpandedChange?: (expanded: boolean, width: number) => void;
 }
 
+// The server's own words inside the data of a step. Everything else belongs to the project.
+const SERVER_FIELDS = new Set(['message', 'label', 'error', 'error_message', 'status_message', 'execution']);
+const SHORTENED = /…（共 \d+ 字符）$|……（内容已截断）$/;
+
+function localizeData(value: unknown, fromServer = false): unknown {
+  if (typeof value === 'string') return fromServer || SHORTENED.test(value) ? progressText(value) : value;
+  if (Array.isArray(value)) return value.map(item => localizeData(item, fromServer));
+  if (value === null || typeof value !== 'object') return value;
+  return Object.fromEntries(Object.entries(value).map(([key, item]) => (
+    [key, localizeData(item, fromServer || SERVER_FIELDS.has(key))]
+  )));
+}
+
+// The server writes some replies itself: a decision on a change has no model, the others start alike.
+function replyText(item: AgentMessage): string {
+  return !item.model || /^(我已准备好修改|我暂时没有生成有效回复|本次执行)/.test(item.content)
+    ? progressText(item.content)
+    : item.content;
+}
+
 function formatValue(value: unknown): string {
-  if (value === null || value === undefined || value === '') return '（空）';
+  if (value === null || value === undefined || value === '') return t('（空）');
   if (typeof value === 'string') return value;
   return JSON.stringify(value, null, 2);
 }
@@ -88,9 +110,9 @@ function fieldLabel(field: string): string {
     world_time_period: '时代背景', world_location: '地点',
     world_atmosphere: '世界氛围', world_rules: '世界规则',
     chapter_count: '章节数', narrative_perspective: '叙事视角',
-    character_count: '角色数',
+    character_count: '角色数', execution: '外部工具调用',
   };
-  return labels[field] || field;
+  return displayText(labels[field] || field);
 }
 
 function timestampMs(value?: string): number | undefined {
@@ -357,7 +379,7 @@ export default function ProjectAgentPanel({
           ? {
               ...step,
               status: aborted ? 'cancelled' : 'failed',
-              content: aborted ? '本次执行已由用户停止。' : '本次执行因请求失败而中止。',
+              content: aborted ? t('本次执行已由用户停止。') : t('本次执行因请求失败而中止。'),
               updated_at: new Date().toISOString(),
             }
           : step
@@ -365,7 +387,7 @@ export default function ProjectAgentPanel({
       if (aborted) {
         setMessages(items => items.map(item => (
           (item.id === streamAssistantId || item.id === assistantId) && !item.content
-            ? { ...item, content: '已停止生成。' }
+            ? { ...item, content: t('已停止生成。') }
             : item
         )));
       } else {
@@ -374,7 +396,7 @@ export default function ProjectAgentPanel({
         message.error(detail);
         setMessages(items => items.map(item => (
           (item.id === streamAssistantId || item.id === assistantId) && !item.content
-            ? { ...item, content: `请求失败：${detail}` }
+            ? { ...item, content: t('请求失败：{0}', [detail]) }
             : item
         )));
       }
@@ -400,7 +422,7 @@ export default function ProjectAgentPanel({
       const result = confirm
         ? await projectAgentApi.confirmToolCall(projectId, toolCall.id)
         : await projectAgentApi.rejectToolCall(projectId, toolCall.id);
-      message.success(result.message);
+      message.success(progressText(result.message));
       notifyToolResources(result.tool_call, result.resources);
       if (activeConversationId) await loadConversation(activeConversationId);
       await loadConversations();
@@ -482,7 +504,7 @@ export default function ProjectAgentPanel({
 
   const conversationMenu = useMemo(() => ({
     items: conversations.length
-      ? conversations.map(item => ({ key: item.id, label: item.title }))
+      ? conversations.map(item => ({ key: item.id, label: displayText(item.title) }))
       : [{ key: 'empty', label: '暂无历史对话', disabled: true }],
     onClick: ({ key }: { key: string }) => key !== 'empty' && void loadConversation(key),
   }), [conversations, loadConversation]);
@@ -499,7 +521,7 @@ export default function ProjectAgentPanel({
     return <CheckCircleOutlined style={{ color: token.colorSuccess }} />;
   };
 
-  const categoryLabel = (category: string) => ({
+  const categoryLabel = (category: string) => displayText({
     analysis: '思考摘要',
     project: '项目工具',
     mcp: 'MCP',
@@ -510,7 +532,7 @@ export default function ProjectAgentPanel({
     if (!toolCall?.preview) return null;
     return (
       <div style={{ marginTop: 10 }}>
-        <Text strong style={{ fontSize: 12 }}>{toolCall.preview.label}</Text>
+        <Text strong style={{ fontSize: 12 }}>{progressText(toolCall.preview.label)}</Text>
         {Object.entries(toolCall.preview.changes || {}).map(([field, change]) => (
           <div key={field} style={{ marginTop: 8 }}>
             <Text type="secondary" style={{ fontSize: 12 }}>{fieldLabel(field)}</Text>
@@ -518,12 +540,12 @@ export default function ProjectAgentPanel({
               marginTop: 4, padding: 8, borderRadius: 6, fontSize: 12,
               background: token.colorErrorBg, textDecoration: 'line-through',
               whiteSpace: 'pre-wrap', maxHeight: 120, overflow: 'auto',
-            }}>{formatValue(change.before)}</div>
+            }}>{formatValue(localizeData(change.before, field === 'execution'))}</div>
             <div style={{
               marginTop: 4, padding: 8, borderRadius: 6, fontSize: 12,
               background: token.colorSuccessBg, whiteSpace: 'pre-wrap',
               maxHeight: 160, overflow: 'auto',
-            }}>{formatValue(change.after)}</div>
+            }}>{formatValue(localizeData(change.after, field === 'execution'))}</div>
           </div>
         ))}
         {toolCall.status === 'waiting_confirmation' && (
@@ -634,14 +656,14 @@ export default function ProjectAgentPanel({
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                         {renderStepIcon(step)}
                         <Tag style={{ margin: 0, fontSize: 10 }}>{categoryLabel(step.category)}</Tag>
-                        <Text strong style={{ fontSize: 12, flex: 1 }}>{step.title}</Text>
+                        <Text strong style={{ fontSize: 12, flex: 1 }}>{progressText(step.title)}</Text>
                         <Text type="secondary" style={{ fontSize: 11, flexShrink: 0 }}>
                           {elapsedSeconds(step.created_at, step.status === 'running' ? undefined : step.updated_at, nowMs)}S
                         </Text>
                       </div>
                       {step.content && (
                         <Text type="secondary" style={{ display: 'block', fontSize: 12, marginTop: 5 }}>
-                          {step.content}
+                          {progressText(step.content)}
                         </Text>
                       )}
                       {hasDetail && (
@@ -651,9 +673,9 @@ export default function ProjectAgentPanel({
                             margin: '6px 0 0', padding: 8, borderRadius: 6,
                             background: token.colorFillQuaternary, whiteSpace: 'pre-wrap',
                             wordBreak: 'break-word', maxHeight: 220, overflow: 'auto',
-                          }}>{formatValue(Object.fromEntries(
+                          }}>{formatValue(localizeData(Object.fromEntries(
                             Object.entries(step.detail || {}).filter(([key]) => key !== 'tool_call')
-                          ))}</pre>
+                          )))}</pre>
                         </details>
                       )}
                       {renderChangePreview(toolCall)}
@@ -746,7 +768,7 @@ export default function ProjectAgentPanel({
                     whiteSpace: item.role === 'user' ? 'pre-wrap' : undefined,
                   }}>
                     {item.role === 'assistant'
-                      ? (item.content ? <MarkdownRenderer content={item.content} compact /> : <Spin size="small" />)
+                      ? (item.content ? <MarkdownRenderer content={replyText(item)} compact /> : <Spin size="small" />)
                       : item.content}
                   </div>
                 </div>

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { analyze } from './ui-localization.mjs';
+import { analyze, sourceFiles } from './ui-localization.mjs';
 import fs from 'node:fs';
 import ts from 'typescript';
 const source = "const test = state === '完成'; const obj = {value:'完成',label:'完成'}; const View = () => <div title=\"完成\">保存{ok ? '成功' : '失败'}</div>; message.success(\`已保存\${name}\`);";
@@ -38,6 +38,12 @@ for (const locale of ['vi-VN','en-US']) {
 const labels = fs.readFileSync('src/components/FloatingTaskPanel.tsx','utf8').split('const getTaskTypeLabel')[1].split('default:')[0].match(/'[^']*[\u3400-\u9fff][^']*'/gu).map(text=>text.slice(1,-1));
 assert.ok(labels.length>10);
 for (const locale of ['vi-VN','en-US']) { const map=JSON.parse(fs.readFileSync('src/i18n/'+locale+'.json','utf8')); for (const label of labels) assert.ok(map[label],locale+' missing '+label); }
+// Texts that are looked up at run time: every t('...') call, and the assistant's field names and categories.
+const panel = fs.readFileSync('src/components/project-agent/ProjectAgentPanel.tsx','utf8');
+const looked = [panel.split('const labels:')[1].split('return displayText')[0], panel.split('const categoryLabel')[1].split(');')[0]].flatMap(part=>part.match(/'[^']*[\u3400-\u9fff][^']*'/gu)).map(text=>text.slice(1,-1))
+  .concat(sourceFiles('src').flatMap(file=>[...fs.readFileSync(file,'utf8').matchAll(/\bt\('([^']*[\u3400-\u9fff][^']*)'/gu)].map(match=>match[1].replaceAll('\\n','\n'))));
+assert.ok(looked.length>50,String(looked));
+for (const locale of ['vi-VN','en-US']) { const map=JSON.parse(fs.readFileSync('src/i18n/'+locale+'.json','utf8')); for (const key of looked) assert.ok(map[key],locale+' missing '+key); }
 const vi = progressText('vi-VN');
 assert.equal(vi('正在创作中... 已生成 120 字 (重试 1/3)'),'Đang viết... đã được 120 từ (thử lại 1/3)');
 assert.equal(vi('生成大纲中... (0字符)'),'Đang tạo dàn ý... (0 ký tự)');
@@ -53,6 +59,12 @@ assert.equal(vi('公告标题不能超过 120 个字符'),'Tiêu đề thông b�
 assert.equal(vi('修改目标已变化：当前项目中未找到指定角色'),'Nội dung cần sửa đã thay đổi: Không tìm thấy nhân vật đã chọn trong dự án này');
 assert.equal(vi('AI生成格式错误（选项数量不足，至少需要3个，当前只有1个），已自动重试3次'),'AI tạo sai định dạng (không đủ lựa chọn, cần ít nhất 3 nhưng chỉ có 1), đã tự thử 3 lần');
 assert.equal(vi('获取伏笔列表失败: 404: 角色不存在'),'Không tải được danh sách tình tiết cài cắm: Không tìm thấy nhân vật');
+// Results and the log of the assistant: names in a list, titles left alone, no capital inside a sentence.
+assert.equal(vi('我已准备好修改大纲《Mưa đêm》、第3章《角色》，请核对下方差异后确认。'),'Tôi đã chuẩn bị sẵn thay đổi: Dàn ý “Mưa đêm”, chương 3 “角色”. Hãy xem phần khác biệt rồi xác nhận.');
+assert.equal(vi('已更新第3章《A、B》'),'Đã cập nhật chương 3 “A、B”');
+assert.equal(vi('已删除组织《Hội Đèn Lồng》'),'Đã xóa tổ chức “Hội Đèn Lồng”');
+assert.equal(progressText('en-US')('已更新大纲《Night Rain》'),'Updated outline “Night Rain”');
+assert.equal(vi('项目工具调用失败：当前项目中未找到指定角色'),'Gọi công cụ dự án thất bại: Không tìm thấy nhân vật đã chọn trong dự án này');
 const body = { detail: '角色不存在', errors: [{ msg: '角色不存在' }], id: 7 };
 assert.deepEqual(translate('en-US').localizeErrorBody(body),{ detail: 'Character not found', errors: [{ msg: '角色不存在' }], id: 7 });
 for (const other of [undefined, null, 'text', { detail: [{ loc: ['title'] }] }]) assert.deepEqual(translate('vi-VN').localizeErrorBody(other),other);

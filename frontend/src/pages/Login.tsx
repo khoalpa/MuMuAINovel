@@ -1,3 +1,4 @@
+import { progressText } from '../i18n/progress';
 import { t } from '../i18n/runtime';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -205,7 +206,7 @@ export default function Login() {
       const values = await emailLoginForm.validateFields(['email']);
       setLoginCodeSending(true);
       const result = await authApi.sendEmailCode({ email: values.email, scene: 'login' });
-      message.success(result.message || '验证码已发送');
+      message.success(progressText(result.message) || '验证码已发送');
       setLoginCountdown(result.resend_interval_seconds || 60);
     } catch (error) {
       console.error('发送 login 验证码失败:', error);
@@ -219,7 +220,7 @@ export default function Login() {
       const values = await emailRegisterForm.validateFields(['email']);
       setRegisterCodeSending(true);
       const result = await authApi.sendEmailCode({ email: values.email, scene: 'register' });
-      message.success(result.message || '验证码已发送');
+      message.success(progressText(result.message) || '验证码已发送');
       setRegisterCountdown(result.resend_interval_seconds || 60);
     } catch (error) {
       console.error('发送 register 验证码失败:', error);
@@ -233,7 +234,7 @@ export default function Login() {
       const values = await resetPasswordForm.validateFields(['email']);
       setResetCodeSending(true);
       const result = await authApi.sendEmailCode({ email: values.email, scene: 'reset_password' });
-      message.success(result.message || '验证码已发送');
+      message.success(progressText(result.message) || '验证码已发送');
       setResetCountdown(result.resend_interval_seconds || 60);
     } catch (error) {
       console.error('发送 reset_password 验证码失败:', error);
@@ -272,7 +273,7 @@ export default function Login() {
         code: values.code,
         new_password: values.new_password,
       });
-      message.success(result.message || '密码重置成功');
+      message.success(progressText(result.message) || '密码重置成功');
       resetPasswordForm.resetFields(['code', 'new_password', 'confirmNewPassword']);
       setResetCountdown(0);
       setShowResetPassword(false);
