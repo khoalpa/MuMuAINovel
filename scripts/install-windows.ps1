@@ -18,15 +18,66 @@ function New-Secret {
     try { $rng.GetBytes($bytes); return -join ($bytes | ForEach-Object { $_.ToString('x2') }) }
     finally { $rng.Dispose() }
 }
-if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
-    if ($Offline) { throw 'Offline mode requires Docker Desktop already installed.' }
-    if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { throw 'Install Docker Desktop with WSL 2 first: https://docs.docker.com/desktop/setup/install/windows-install/' }
-    Run 'winget' @('install','--id','Docker.DockerDesktop','--exact','--accept-package-agreements','--accept-source-agreements')
-    throw 'Start Docker Desktop, enable WSL 2, restart if requested, then rerun this script.'
+# The parent Windows PowerShell session does not receive PATH changes made
+# by an installer. Refresh this process only; do not change global PATH.
+function Find-Docker {
+    $cmd = Get-Command docker.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($cmd) { return $cmd.Source }
+    $paths = @($env:Path, [Environment]::GetEnvironmentVariable('Path','Machine'), [Environment]::GetEnvironmentVariable('Path','User'))
+    $env:Path = (($paths -join ';') -split ';' | Where-Object { $_ } | Select-Object -Unique) -join ';'
+    $cmd = Get-Command docker.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($cmd) { return $cmd.Source }
+    foreach ($root in @("$env:ProgramFiles\Docker\Docker", "$env:LOCALAPPDATA\Programs\DockerDesktop", "$env:LOCALAPPDATA\Docker")) {
+        $candidate = Join-Path $root 'resources\bin\docker.exe'
+        if (Test-Path -LiteralPath $candidate -PathType Leaf) {
+            $env:Path = (Split-Path -Parent $candidate) + ';' + $env:Path
+            return $candidate
+        }
+    }
+    return $null
 }
-Run 'docker' @('compose','version')
-& docker info --format '{{.ServerVersion}}'
-if ($LASTEXITCODE -ne 0) { throw 'Start Docker Desktop and wait for it to become ready, then rerun.' }
+function Test-DockerEngine {
+    # PowerShell 5.1 can treat native stderr as an ErrorRecord. A stopped
+    # engine is expected during startup, so use the exit code instead.
+    $ErrorActionPreference = 'Continue'
+    & $DockerExe info --format '{{.ServerVersion}}' 2>$null | Out-Null
+    return ($LASTEXITCODE -eq 0)
+}
+$DockerExe = Find-Docker
+if (-not $DockerExe) {
+    if ($Offline) { throw 'Docker CLI not found. Complete online setup first, then use -Offline.' }
+    if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { throw 'Install Docker Desktop with WSL 2 first: https://docs.docker.com/desktop/setup/install/windows-install/' }
+    Write-Host 'Docker CLI not found. Checking Docker Desktop installation via winget...'
+    & winget install --id Docker.DockerDesktop --exact --accept-package-agreements --accept-source-agreements
+    $wingetExit = $LASTEXITCODE
+    $DockerExe = Find-Docker
+    if (-not $DockerExe) {
+        throw "Docker CLI is not available yet (winget exit $wingetExit). Restart Windows if required, open Docker Desktop, then open a new PowerShell and rerun. Do not reinstall if Docker Desktop is already installed."
+    }
+}
+Write-Host "Using Docker CLI: $DockerExe"
+Run $DockerExe @('compose','version')
+if (-not (Test-DockerEngine)) {
+    $desktopCandidates = @(
+        (Join-Path (Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $DockerExe))) 'Docker Desktop.exe'),
+        "$env:ProgramFiles\Docker\Docker\Docker Desktop.exe",
+        "$env:LOCALAPPDATA\Programs\DockerDesktop\Docker Desktop.exe"
+    )
+    $desktop = $desktopCandidates | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
+    if ($desktop) {
+        if (-not (Get-Process -Name 'Docker Desktop' -ErrorAction SilentlyContinue)) {
+            Start-Process -FilePath $desktop
+        }
+        Write-Host 'Waiting up to 150 seconds for Docker Desktop. Complete its first-run setup if prompted.'
+        for ($n=0; $n -lt 50; $n++) {
+            if (Test-DockerEngine) { break }
+            Start-Sleep -Seconds 3
+        }
+    }
+    if (-not (Test-DockerEngine)) {
+        throw 'Docker installed, but the engine is not ready. Open Docker Desktop, complete first-run setup, enable WSL 2 Linux containers, restart Windows if requested, and rerun. Check: wsl --status; docker info.'
+    }
+}
 if (-not (Test-Path '.env')) {
     if ($Offline) { throw 'Run initial setup online before using -Offline.' }
     $db=New-Secret; $admin=New-Secret; $secret=New-Secret
@@ -44,7 +95,7 @@ if (-not (Test-Path '.env')) {
 } else { Write-Host 'Existing .env preserved. Model and settings are not overwritten.' }
 $compose=@('compose')
 if ($Gpu) { $compose+=@('-f','docker-compose.yml','-f','docker-compose.gpu.yml') }
-function Compose([string[]]$Arguments) { Run 'docker' ($compose + $Arguments) }
+function Compose([string[]]$Arguments) { Run $DockerExe ($compose + $Arguments) }
 if ($Offline) {
     Compose @('up','-d','--no-build','--pull','never')
 } else {
@@ -55,7 +106,7 @@ if ($Offline) {
     if ($Model -notmatch '^[a-zA-Z0-9][a-zA-Z0-9._:-]*$') { throw 'Invalid model name in .env.' }
     $ollamaReady=$false
     for($n=0;$n -lt 30;$n++){
-        & docker @compose exec -T ollama ollama list 2>$null
+        & $DockerExe @compose exec -T ollama ollama list 2>$null
         if ($LASTEXITCODE -eq 0) { $ollamaReady=$true; break }
         Start-Sleep -Seconds 2
     }
