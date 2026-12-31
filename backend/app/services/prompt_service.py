@@ -1,7 +1,8 @@
 """提示词管理服务"""
 from typing import Dict, Any, Optional
 import json
-from app.services.skill_loader import get_all_skills_cached
+from app.services.prompt_language import catalog, fill_example, language, localized, text_length, tr
+from app.services.skill_loader import localized_skills
 
 
 class WritingStyleManager:
@@ -23,7 +24,11 @@ class WritingStyleManager:
             追加输出指令后的提示词
         """
         # 写作风格已在 system_prompt 中注入，此处只追加输出格式指令
-        return f"{base_prompt}\n\n请直接输出章节正文内容，不要包含章节标题和其他说明文字。"
+        return base_prompt + "\n\n" + localized(
+            "Chỉ trả nội dung chương, không kèm tiêu đề hoặc giải thích.",
+            "Return only chapter prose without a heading or explanation.",
+            "请直接输出章节正文内容，不要包含章节标题和其他说明文字。",
+        )
 
 
 class PromptService:
@@ -76,6 +81,8 @@ class PromptService:
             description=compact_description,
         )
     
+    AI_DENOISING = "请润色以下文字，保留原意、人物和语气，去掉机械重复的表达，只返回正文。\n{original_text}"
+
     # ========== V2版本提示词模板（RTCO框架）==========
     
     # 世界构建提示词 V2（RTCO框架）
@@ -477,6 +484,11 @@ class PromptService:
 【所有角色信息】
 {characters_info}
 </characters>
+
+<foreshadow_reminders priority="P1">
+【伏笔提醒】
+{foreshadow_reminders}
+</foreshadow_reminders>
 
 <user_input priority="P0">
 【用户输入】
@@ -2618,8 +2630,10 @@ class PromptService:
         Returns:
             格式化后的提示词
         """
+        # Fallback labels and stored codes such as 第三人称 are Chinese in the database.
+        kwargs = {key: tr(value) if isinstance(value, str) else value for key, value in kwargs.items()}
         try:
-            return template.format(**kwargs)
+            return fill_example(template.format(**kwargs), kwargs)
         except KeyError as e:
             raise ValueError(f"缺少必需的参数: {e}")
     
@@ -2651,8 +2665,45 @@ class PromptService:
         if user_id and db:
             system_template = await cls.get_template("CHAPTER_REGENERATION_SYSTEM", user_id, db)
         else:
-            system_template = cls.CHAPTER_REGENERATION_SYSTEM
+            system_template = cls.default_template("CHAPTER_REGENERATION_SYSTEM")
         
+        if language.get() != "zh-CN":
+            vi = language.get() == "vi-VN"
+            background = [
+                (label, tr(project_context.get(key) or "未设定"))
+                for key, label in (
+                    ("project_title", "Tên truyện" if vi else "Novel"),
+                    ("genre", "Thể loại" if vi else "Genre"),
+                    ("theme", "Chủ đề" if vi else "Theme"),
+                    ("narrative_perspective", "Ngôi kể" if vi else "Point of view"),
+                    ("time_period", "Thời đại" if vi else "Time period"),
+                    ("location", "Địa điểm" if vi else "Location"),
+                    ("atmosphere", "Không khí" if vi else "Atmosphere"),
+                )
+            ]
+            fields = [
+                ("Chương cần viết lại" if vi else "Chapter to rewrite", f"{chapter_number} – {title}"),
+                ("Bối cảnh truyện" if vi else "Story background", "\n".join(f"- {label}: {value}" for label, value in background)),
+                ("Nhân vật và tổ chức" if vi else "Characters and organizations", project_context.get("characters_info")),
+                ("Dàn ý chương" if vi else "Chapter outline", project_context.get("chapter_outline")),
+                ("Các chương trước" if vi else "Earlier chapters", project_context.get("previous_context")),
+                ("Bản gốc" if vi else "Original text", content),
+                ("Yêu cầu chỉnh sửa" if vi else "Revision instructions", modification_instructions),
+                ("Phong cách" if vi else "Style", style_content),
+                ("Độ dài" if vi else "Length",
+                 f"bản gốc {text_length(content)} từ, bản mới khoảng {target_word_count} từ (±20%)" if vi
+                 else f"the original has {text_length(content)} words; aim for about {target_word_count} words (±20%)"),
+            ]
+            sections = [f"{label}:\n{tr(value)}" for label, value in fields if value]
+            # 放在最后：原文很长，小模型否则会照抄原文而忽略修改要求
+            closing = (
+                "Hãy viết lại toàn bộ chương ngay bây giờ. Áp dụng yêu cầu chỉnh sửa vào mọi cảnh mà yêu cầu đó "
+                "liên quan, để người đọc đặt cạnh bản gốc thấy rõ khác biệt." if vi
+                else "Rewrite the whole chapter now. Apply the revision instructions in every scene they concern, "
+                "so that a reader comparing the two versions sees the difference."
+            )
+            return "\n\n".join([system_template, *sections, closing])
+
         prompt_parts = [system_template]
         
         # 原始章节信息
@@ -2774,13 +2825,13 @@ class PromptService:
         if user_id and db:
             user_template = await cls.get_template("MCP_TOOL_TEST", user_id, db)
         else:
-            user_template = cls.MCP_TOOL_TEST
+            user_template = cls.default_template("MCP_TOOL_TEST")
         
         # 获取用户自定义或系统默认的system提示词
         if user_id and db:
             system_template = await cls.get_template("MCP_TOOL_TEST_SYSTEM", user_id, db)
         else:
-            system_template = cls.MCP_TOOL_TEST_SYSTEM
+            system_template = cls.default_template("MCP_TOOL_TEST_SYSTEM")
         
         return {
             "user": cls.format_prompt(user_template, plugin_name=plugin_name),
@@ -2789,6 +2840,17 @@ class PromptService:
 
     # ========== 自定义提示词支持 ==========
     
+    @classmethod
+    def default_chinese(cls, key: str) -> Optional[str]:
+        source = getattr(cls, key, None)
+        if not isinstance(source, str) or not key.isupper():
+            return None
+        return source
+
+    @classmethod
+    def default_template(cls, key: str) -> Optional[str]:
+        return catalog(language.get()).get(key, cls.default_chinese(key))
+
     @classmethod
     async def get_template_with_fallback(cls,
                                         template_key: str,
@@ -2807,7 +2869,7 @@ class PromptService:
         """
         # 如果没有提供user_id或db，直接返回系统默认
         if not user_id or not db:
-            return getattr(cls, template_key, None)
+            return cls.default_template(template_key)
         
         # 尝试获取用户自定义模板
         return await cls.get_template(template_key, user_id, db)
@@ -2852,7 +2914,7 @@ class PromptService:
         logger.info(f"⚪ 使用系统默认提示词: user_id={user_id}, template_key={template_key} (未找到自定义模板)")
         
         # 直接从类属性获取系统默认模板
-        template_content = getattr(cls, template_key, None)
+        template_content = cls.default_template(template_key)
         
         if template_content is None:
             logger.warning(f"⚠️ 未找到系统默认模板: {template_key}")
@@ -2930,7 +2992,8 @@ class PromptService:
                 "parameters": ["title", "theme", "genre", "narrative_perspective", "chapter_count", "time_period", 
                              "location", "atmosphere", "rules", "characters_info", "current_chapter_count", 
                              "all_chapters_brief", "recent_plot", "memory_context", "mcp_references", 
-                             "plot_stage_instruction", "start_chapter", "end_chapter", "story_direction", "requirements"]
+                             "plot_stage_instruction", "start_chapter", "end_chapter", "story_direction", "requirements",
+                             "foreshadow_reminders"]
             },
             "CHAPTER_GENERATION_ONE_TO_MANY": {
                 "name": "章节创作-1-N模式（第1章）",
@@ -3116,7 +3179,7 @@ class PromptService:
         }
         
         for key, info in template_definitions.items():
-            template_content = getattr(cls, key, None)
+            template_content = cls.default_template(key)
             if template_content:
                 templates.append({
                     "template_key": key,
@@ -3129,8 +3192,8 @@ class PromptService:
         
         # 加载 Skill 提示词模板
         try:
-            skill_templates = get_all_skills_cached()
-            templates.extend(skill_templates)
+            skill_templates = localized_skills()
+            templates.extend({**skill, "content": skill.get("workflow", skill["content"])} for skill in skill_templates)
         except Exception as e:
             from app.logger import get_logger
             get_logger(__name__).warning(f"加载 Skill 模板失败: {e}")

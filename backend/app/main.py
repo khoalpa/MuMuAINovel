@@ -13,6 +13,7 @@ import sys
 from app.config import settings as config_settings
 from app.database import close_db, _session_stats
 from app.logger import setup_logging, get_logger
+from app.services.prompt_language import PromptLanguageMiddleware
 from app.middleware import RequestIDMiddleware
 from app.middleware.auth_middleware import AuthMiddleware
 from app.mcp import mcp_client, register_status_sync
@@ -156,6 +157,7 @@ async def global_exception_handler(request: Request, exc: Exception):
 
 app.add_middleware(RequestIDMiddleware)
 app.add_middleware(AuthMiddleware)
+app.add_middleware(PromptLanguageMiddleware)
 
 if config_settings.debug:
     app.add_middleware(

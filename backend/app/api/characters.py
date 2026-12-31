@@ -26,6 +26,8 @@ from app.services.knowledge_service import knowledge_service
 from app.services.import_export_service import ImportExportService
 from app.schemas.import_export import CharactersExportRequest, CharactersImportResult
 from app.logger import get_logger, safe_preview
+from app.services.chapter_context_service import describe_relationships
+from app.services.prompt_language import clip, tr
 from app.api.settings import get_user_ai_service
 from app.api.common import verify_project_access
 
@@ -68,18 +70,7 @@ async def _build_relationships_summary(character_id: str, project_id: str, db: A
     )
     name_map = {row.id: row.name for row in chars_result}
     
-    # 构建摘要
-    parts = []
-    for r in rels:
-        if r.character_from_id == character_id:
-            target_name = name_map.get(r.character_to_id, "未知")
-            rel_name = r.relationship_name or "相关"
-        else:
-            target_name = name_map.get(r.character_from_id, "未知")
-            rel_name = r.relationship_name or "相关"
-        parts.append(f"与{target_name}：{rel_name}")
-    
-    return "；".join(parts)
+    return describe_relationships(character_id, rels, name_map)
 
 
 async def _build_org_members_summary(character_id: str, db: AsyncSession) -> str:
@@ -112,9 +103,9 @@ async def _build_org_members_summary(character_id: str, db: AsyncSession) -> str
     # 返回 JSON 字符串数组，避免前端 JSON.parse 报错
     member_items = []
     for m in members:
-        name = name_map.get(m.character_id, "未知")
-        position = m.position or "成员"
-        member_items.append(f"{name}（{position}）")
+        name = name_map.get(m.character_id, tr("未知"))
+        position = m.position or tr("成员")
+        member_items.append(tr("{0}（{1}）", name, position))
 
     return json.dumps(member_items, ensure_ascii=False)
 
@@ -850,14 +841,14 @@ async def generate_character_stream(
             if existing_characters:
                 for c in existing_characters[:10]:
                     if c.is_organization:
-                        organization_list.append(f"- {c.name} [{c.organization_type or '组织'}]")
+                        organization_list.append(f"- {c.name} [{c.organization_type or tr('组织')}]")
                     else:
-                        character_list.append(f"- {c.name}（{c.role_type or '未知'}）")
+                        character_list.append(tr("- {0}（{1}）", c.name, c.role_type or tr("未知")))
                 
                 if character_list:
-                    existing_chars_info += "\n已有角色：\n" + "\n".join(character_list)
+                    existing_chars_info += tr("\n已有角色：\n") + "\n".join(character_list)
                 if organization_list:
-                    existing_chars_info += "\n\n已有组织：\n" + "\n".join(organization_list)
+                    existing_chars_info += tr("\n\n已有组织：\n") + "\n".join(organization_list)
             
             # 🎯 获取项目职业列表
             from app.models.career import Career
@@ -875,55 +866,51 @@ async def generate_character_stream(
                 sub_careers = [c for c in careers if c.type == 'sub']
                 
                 if main_careers:
-                    careers_info += "\n\n可用主职业列表（请在career_info中填写职业名称，系统会自动匹配ID）：\n"
+                    careers_info += tr("\n\n可用主职业列表（请在career_info中填写职业名称和阶段）：\n")
                     for career in main_careers:
                         # 解析阶段信息
                         import json as json_lib
                         try:
                             stages = json_lib.loads(career.stages) if career.stages else []
-                            stage_names = [s.get('name', f'阶段{s.get("level")}') for s in stages[:3]]  # 只显示前3个阶段
+                            stage_names = [s.get('name') or tr("第{0}阶", s.get("level")) for s in stages[:3]]  # 只显示前3个阶段
                             stage_info = " → ".join(stage_names)
                             if len(stages) > 3:
                                 stage_info += " → ..."
                         except Exception:
-                            stage_info = f"共{career.max_stage}个阶段"
+                            stage_info = tr("共{0}个阶段", career.max_stage)
                         
-                        careers_info += f"- 名称: {career.name}"
+                        careers_info += tr("- 名称: {0}", career.name)
                         if career.description:
-                            careers_info += f", 描述: {career.description[:50]}"
-                        careers_info += f", 阶段: {stage_info}\n"
+                            careers_info += tr(", 描述: {0}", clip(career.description, 50))
+                        careers_info += tr(", 阶段: {0}", stage_info) + "\n"
                 
                 if sub_careers:
-                    careers_info += "\n可用副职业列表（请在career_info中填写职业名称，系统会自动匹配ID）：\n"
+                    careers_info += tr("\n可用副职业列表（请在career_info中填写职业名称和阶段）：\n")
                     for career in sub_careers[:5]:  # 最多显示5个副职业
-                        careers_info += f"- 名称: {career.name}"
+                        careers_info += tr("- 名称: {0}", career.name)
                         if career.description:
-                            careers_info += f", 描述: {career.description[:50]}"
+                            careers_info += tr(", 描述: {0}", clip(career.description, 50))
                         careers_info += "\n"
             else:
-                careers_info = "\n\n⚠️ 项目中暂无职业设定"
+                careers_info = tr("\n\n⚠️ 项目中暂无职业设定")
             
             # 构建项目上下文
-            project_context = f"""
-项目信息：
-- 书名：{project.title}
-- 主题：{project.theme or '未设定'}
-- 类型：{project.genre or '未设定'}
-- 时间背景：{project.world_time_period or '未设定'}
-- 地理位置：{project.world_location or '未设定'}
-- 氛围基调：{project.world_atmosphere or '未设定'}
-- 世界规则：{project.world_rules or '未设定'}
-{existing_chars_info}
-{careers_info}
-"""
+            project_context = tr(
+                "\n项目信息：\n- 书名：{0}\n- 主题：{1}\n- 类型：{2}\n- 时间背景：{3}\n- 地理位置：{4}\n- 氛围基调：{5}\n- 世界规则：{6}\n",
+                project.title,
+                *(tr(value or "未设定") for value in (
+                    project.theme, project.genre, project.world_time_period,
+                    project.world_location, project.world_atmosphere, project.world_rules,
+                )),
+            ) + f"{existing_chars_info}\n{careers_info}\n"
             
-            user_input = f"""
-用户要求：
-- 角色名称：{request.name or '请AI生成'}
-- 角色定位：{request.role_type or 'supporting'}
-- 背景设定：{request.background or '无特殊要求'}
-- 其他要求：{request.requirements or '无'}
-"""
+            user_input = tr(
+                "\n用户要求：\n- 角色名称：{0}\n- 角色定位：{1}\n- 背景设定：{2}\n- 其他要求：{3}\n",
+                request.name or tr("请AI生成"),
+                request.role_type or "supporting",
+                request.background or tr("无特殊要求"),
+                request.requirements or tr("无"),
+            )
             
             yield await tracker.loading("项目上下文准备完成", 0.7)
             yield await tracker.preparing("构建AI提示词...")

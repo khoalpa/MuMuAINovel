@@ -689,7 +689,7 @@ export default function UserManagement() {
               pageSize={pageSize}
               total={filteredUsers.length}
               showSizeChanger
-              showTotal={(total) => `共 ${total} 个用户${searchText ? ' (已过滤)' : ''}`}
+              showTotal={(total) => searchText ? `共 ${total} 个用户 (已过滤)` : `共 ${total} 个用户`}
               pageSizeOptions={[20, 50, 100]}
               onChange={(page, size) => {
                 setCurrentPage(page);

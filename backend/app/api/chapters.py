@@ -9,11 +9,13 @@ from typing import Awaitable, Callable, Optional
 from datetime import datetime, timedelta
 from asyncio import Queue, Lock
 
+from app.services.prompt_language import clip, localized, style_instruction, style_text, text_length, tr
 from app.database import get_db, get_engine
 from app.api.common import verify_project_access
 from app.services.chapter_context_service import (
     OneToManyContextBuilder,
-    OneToOneContextBuilder
+    OneToOneContextBuilder,
+    match_characters,
 )
 from app.models.chapter import Chapter
 from app.models.project import Project
@@ -593,11 +595,11 @@ async def build_characters_info_with_careers(
         格式化的角色信息字符串，包含职业信息
     """
     if not characters:
-        return '暂无角色信息'
+        return tr("暂无角色信息")
     
     # 如果提供了筛选名单，只保留匹配的角色
     if filter_character_names:
-        filtered_characters = [c for c in characters if c.name in filter_character_names]
+        filtered_characters = match_characters(characters, filter_character_names)
         if not filtered_characters:
             logger.warning(f"筛选后无匹配角色，使用全部角色。筛选名单: {filter_character_names}")
             filtered_characters = characters
@@ -614,7 +616,7 @@ async def build_characters_info_with_careers(
     # 获取所有角色的职业关联（一次性查询）
     character_ids = [c.id for c in characters]
     if not character_ids:
-        return '暂无角色信息'
+        return tr("暂无角色信息")
     
     # 构建全局角色名称映射（用于关系显示）
     all_chars_result = await db.execute(
@@ -658,7 +660,7 @@ async def build_characters_info_with_careers(
     org_name_map = {}  # org_id -> org_name
     char_id_to_org = {}  # character_id -> Organization（用于组织实体补充详情）
     for org in all_orgs:
-        org_name_map[org.id] = all_char_name_map.get(org.character_id, '未知组织')
+        org_name_map[org.id] = all_char_name_map.get(org.character_id, tr("未知组织"))
         char_id_to_org[org.character_id] = org
     
     # 获取所有组织的成员关系（一次性查询）
@@ -711,15 +713,15 @@ async def build_characters_info_with_careers(
     characters_info_parts = []
     for c in characters:
         # 基本信息（含存活状态标记）
-        entity_type = '组织' if c.is_organization else '角色'
+        entity_type = tr("组织") if c.is_organization else tr("角色")
         status_marker = ""
         char_status = getattr(c, 'status', None) or 'active'
         if char_status != 'active':
             STATUS_MARKERS = {
-                'deceased': '💀已死亡',
-                'missing': '❓已失踪',
-                'retired': '📤已退场',
-                'destroyed': '💀已覆灭'
+                'deceased': tr("💀已死亡"),
+                'missing': tr("❓已失踪"),
+                'retired': tr("📤已退场"),
+                'destroyed': tr("💀已覆灭")
             }
             status_marker = f" [{STATUS_MARKERS.get(char_status, char_status)}]"
         base_info = f"- {c.name}({entity_type}, {c.role_type}){status_marker}"
@@ -730,18 +732,18 @@ async def build_characters_info_with_careers(
             org = char_id_to_org[c.id]
             org_detail_parts = []
             if c.organization_type:
-                org_detail_parts.append(f"类型:{c.organization_type}")
+                org_detail_parts.append(tr("类型:{0}", c.organization_type))
             if c.organization_purpose:
-                purpose_preview = c.organization_purpose[:60] if len(c.organization_purpose) > 60 else c.organization_purpose
-                org_detail_parts.append(f"宗旨:{purpose_preview}")
+                purpose_preview = clip(c.organization_purpose, 60)
+                org_detail_parts.append(tr("宗旨:{0}", purpose_preview))
             if org.power_level is not None:
-                org_detail_parts.append(f"势力等级:{org.power_level}")
+                org_detail_parts.append(tr("势力等级:{0}", org.power_level))
             if org.location:
-                org_detail_parts.append(f"据点:{org.location}")
+                org_detail_parts.append(tr("据点:{0}", org.location))
             if org.motto:
-                org_detail_parts.append(f"口号:{org.motto}")
+                org_detail_parts.append(tr("口号:{0}", org.motto))
             if org.member_count:
-                org_detail_parts.append(f"成员数:{org.member_count}")
+                org_detail_parts.append(tr("成员数:{0}", org.member_count))
             if org_detail_parts:
                 org_detail_str = f" | {', '.join(org_detail_parts)}"
             
@@ -749,13 +751,13 @@ async def build_characters_info_with_careers(
             if org.id in org_members_map and org_members_map[org.id]:
                 member_parts = []
                 for m in sorted(org_members_map[org.id], key=lambda x: -(x.rank or 0))[:5]:
-                    m_name = all_char_name_map.get(m.character_id, '未知')
+                    m_name = all_char_name_map.get(m.character_id, tr("未知"))
                     m_desc = f"{m_name}({m.position})"
                     if m.status and m.status != 'active':
                         m_desc += f"[{m.status}]"
                     member_parts.append(m_desc)
                 if member_parts:
-                    org_detail_str += f" | 成员: {', '.join(member_parts)}"
+                    org_detail_str += tr(" | 成员: {0}", ', '.join(member_parts))
         
         # 职业信息
         career_info_str = ""
@@ -765,39 +767,39 @@ async def build_characters_info_with_careers(
             # 主职业
             if career_data['main']:
                 main = career_data['main']
-                stage_desc = f"{main['stage']}/{main['max_stage']}阶"
-                career_info_str += f" | 主职业: {main['name']}({stage_desc})"
+                stage_desc = tr("{0}/{1}阶", main['stage'], main['max_stage'])
+                career_info_str += tr(" | 主职业: {0}({1})", main['name'], stage_desc)
             
             # 副职业
             if career_data['sub']:
                 sub_list = []
                 for sub in career_data['sub']:
-                    stage_desc = f"{sub['stage']}/{sub['max_stage']}阶"
+                    stage_desc = tr("{0}/{1}阶", sub['stage'], sub['max_stage'])
                     sub_list.append(f"{sub['name']}({stage_desc})")
-                career_info_str += f" | 副职业: {', '.join(sub_list)}"
+                career_info_str += tr(" | 副职业: {0}", ', '.join(sub_list))
         
         # 心理状态（由章节分析自动更新）
         state_str = ""
         if c.current_state:
-            state_preview = c.current_state[:50] if len(c.current_state) > 50 else c.current_state
-            state_str = f" | 当前状态: {state_preview}"
+            state_preview = clip(c.current_state, 50)
+            state_str = tr(" | 当前状态: {0}", state_preview)
             if c.state_updated_chapter:
-                state_str += f"(第{c.state_updated_chapter}章)"
+                state_str += tr("(第{0}章)", c.state_updated_chapter)
         
         # 组织成员信息（非组织角色才显示所属组织）
         org_str = ""
         if not c.is_organization and c.id in char_org_map and char_org_map[c.id]:
             org_parts = []
             for m in char_org_map[c.id][:3]:  # 最多显示3个组织
-                o_name = org_name_map.get(m.organization_id, '未知组织')
+                o_name = org_name_map.get(m.organization_id, tr("未知组织"))
                 o_desc = f"{o_name}({m.position})"
                 if m.loyalty is not None and m.loyalty != 50:
-                    o_desc += f"[忠诚度:{m.loyalty}]"
+                    o_desc += tr("[忠诚度:{0}]", m.loyalty)
                 if m.status and m.status != 'active':
                     o_desc += f"[{m.status}]"
                 org_parts.append(o_desc)
             if org_parts:
-                org_str = f" | 所属组织: {', '.join(org_parts)}"
+                org_str = tr(" | 所属组织: {0}", ', '.join(org_parts))
         
         # 关系信息
         rel_str = ""
@@ -807,28 +809,28 @@ async def build_characters_info_with_careers(
             for r in char_rels_map[c.id][:5]:  # 最多显示5个关系
                 # 确定对方角色名
                 if r.character_from_id == c.id:
-                    other_name = all_char_name_map.get(r.character_to_id, '未知')
+                    other_name = all_char_name_map.get(r.character_to_id, tr("未知"))
                 else:
-                    other_name = all_char_name_map.get(r.character_from_id, '未知')
+                    other_name = all_char_name_map.get(r.character_from_id, tr("未知"))
                 
                 pair_key = tuple(sorted([c.id, r.character_from_id if r.character_from_id != c.id else r.character_to_id]))
                 if pair_key in seen_pairs:
                     continue
                 seen_pairs.add(pair_key)
                 
-                rel_name = r.relationship_name or '关联'
+                rel_name = r.relationship_name or tr("关联")
                 rel_desc = f"{other_name}({rel_name})"
                 if r.intimacy_level is not None and r.intimacy_level != 50:
-                    rel_desc += f"[亲密度:{r.intimacy_level}]"
+                    rel_desc += tr("[亲密度:{0}]", r.intimacy_level)
                 rel_parts.append(rel_desc)
             
             if rel_parts:
-                rel_str = f" | 关系: {', '.join(rel_parts)}"
+                rel_str = tr(" | 关系: {0}", ', '.join(rel_parts))
         
         # 性格描述
         personality_str = ""
         if c.personality:
-            personality_preview = c.personality[:100] if len(c.personality) > 100 else c.personality
+            personality_preview = clip(c.personality, 100)
             personality_str = f": {personality_preview}"
         
         # 组合完整信息
@@ -1058,20 +1060,18 @@ async def _analyze_chapter_background_impl(
                 pass
         
         # 查询角色（根据筛选名单或全部）
-        characters_query = select(Character).where(Character.project_id == project_id)
-        if filter_character_names:
-            characters_query = characters_query.where(Character.name.in_(filter_character_names))
-        characters_result = await db_session.execute(characters_query)
+        characters_result = await db_session.execute(
+            select(Character).where(Character.project_id == project_id)
+        )
         project_characters = characters_result.scalars().all()
-        
-        # 如果筛选后无角色，降级为全部角色
-        if not project_characters and filter_character_names:
-            logger.warning(f"⚠️ 筛选后无匹配角色，降级为全部角色")
-            characters_result = await db_session.execute(
-                select(Character).where(Character.project_id == project_id)
-            )
-            project_characters = characters_result.scalars().all()
-            filter_character_names = None
+        if filter_character_names:
+            matched_characters = match_characters(project_characters, filter_character_names)
+            if matched_characters:
+                project_characters = matched_characters
+            else:
+                # 如果筛选后无角色，降级为全部角色
+                logger.warning(f"⚠️ 筛选后无匹配角色，降级为全部角色")
+                filter_character_names = None
         
         characters_info = await build_characters_info_with_careers(
             db=db_session,
@@ -1561,7 +1561,7 @@ async def generate_chapter_content_stream(
                     if style:
                         # 验证风格是否可用：全局预设风格（user_id为NULL）或者当前用户的自定义风格
                         if style.user_id is None or style.user_id == current_user_id:
-                            style_content = style.prompt_content or ""
+                            style_content = style_text(style)
                             style_type = "全局预设" if style.user_id is None else "用户自定义"
                             logger.info(f"使用指定风格: {style.name} ({style_type})")
                         else:
@@ -1744,23 +1744,15 @@ async def generate_chapter_content_stream(
                 # ⚡ Skill 支持：当指定 skill_key 时，将 Skill 工作流注入系统提示词
                 if skill_key:
                     try:
-                        from app.services.skill_loader import get_all_skills_cached
-                        skills = get_all_skills_cached()
+                        from app.services.skill_loader import localized_skills
+                        skills = localized_skills()
                         skill = next((s for s in skills if s["template_key"] == skill_key), None)
                         if skill:
                             skill_content = skill["content"]
                             skill_name = skill["template_name"]
-                            system_prompt_with_style = f"""【⚡ Skill 工作流：{skill_name}】
-
-{skill_content}
-
-⚠️ 请严格遵循上述 Skill 工作流指令进行创作！"""
+                            system_prompt_with_style = skill_content
                             if style_content:
-                                system_prompt_with_style += f"""
-
-【🎨 写作风格要求 - 补充】
-
-{style_content}"""
+                                system_prompt_with_style += "\n\n" + style_instruction(style_content)
                             logger.info(f"⚡ 已将 Skill '{skill_name}' 注入系统提示词（{len(skill_content)}字符）")
                         else:
                             logger.warning(f"⚠️ 未找到 Skill: {skill_key}")
@@ -1768,12 +1760,7 @@ async def generate_chapter_content_stream(
                         logger.warning(f"⚠️ 加载 Skill 失败: {skill_err}")
                 
                 if not system_prompt_with_style and style_content:
-                    system_prompt_with_style = f"""【🎨 写作风格要求 - 最高优先级】
-
-{style_content}
-
-⚠️ 请严格遵循上述写作风格要求进行创作，这是最重要的指令！
-确保在整个章节创作过程中始终保持风格的一致性。"""
+                    system_prompt_with_style = style_instruction(style_content)
                     logger.info(f"✅ 已将写作风格注入系统提示词（{len(style_content)}字符）")
                 
                 # 🔢 计算 max_tokens 限制
@@ -1796,6 +1783,7 @@ async def generate_chapter_content_stream(
                     "system_prompt": system_prompt_with_style,
                     "tool_choice": "required",
                     "max_tokens": calculated_max_tokens,
+                    "prose": True,
                     "auto_mcp": bool(generate_request.enable_mcp)
                 }
                 if custom_model:
@@ -2142,7 +2130,7 @@ async def _run_chapter_generation_bg(
         )
         style = style_result.scalar_one_or_none()
         if style and (style.user_id is None or style.user_id == user_id):
-            style_content = style.prompt_content or ""
+            style_content = style_text(style)
 
     # === 构建上下文 ===
     if outline_mode == 'one-to-one':
@@ -2269,12 +2257,7 @@ async def _run_chapter_generation_bg(
 
     system_prompt_with_style = None
     if style_content:
-        system_prompt_with_style = f"""【🎨 写作风格要求 - 最高优先级】
-
-{style_content}
-
-⚠️ 请严格遵循上述写作风格要求进行创作，这是最重要的指令！
-确保在整个章节创作过程中始终保持风格的一致性。"""
+        system_prompt_with_style = style_instruction(style_content)
 
     calculated_max_tokens = int(target_word_count * 3)
     calculated_max_tokens = max(2000, min(calculated_max_tokens, 16000))
@@ -2284,6 +2267,7 @@ async def _run_chapter_generation_bg(
         "system_prompt": system_prompt_with_style,
         "tool_choice": "required",
         "max_tokens": calculated_max_tokens,
+        "prose": True,
         "auto_mcp": bool(enable_mcp)
     }
     if custom_model:
@@ -2655,7 +2639,7 @@ async def _run_chapter_generation_bg(
         )
         style = style_result.scalar_one_or_none()
         if style and (style.user_id is None or style.user_id == user_id):
-            style_content = style.prompt_content or ""
+            style_content = style_text(style)
 
     # === 构建上下文 ===
     if outline_mode == 'one-to-one':
@@ -2783,23 +2767,15 @@ async def _run_chapter_generation_bg(
     system_prompt_with_style = None
     if skill_key:
         try:
-            from app.services.skill_loader import get_all_skills_cached
-            skills = get_all_skills_cached()
+            from app.services.skill_loader import localized_skills
+            skills = localized_skills()
             skill = next((s for s in skills if s["template_key"] == skill_key), None)
             if skill:
                 skill_content = skill["content"]
                 skill_name = skill["template_name"]
-                system_prompt_with_style = f"""【⚡ Skill 工作流：{skill_name}】
-
-{skill_content}
-
-⚠️ 请严格遵循上述 Skill 工作流指令进行创作！"""
+                system_prompt_with_style = skill_content
                 if style_content:
-                    system_prompt_with_style += f"""
-
-【🎨 写作风格要求 - 补充】
-
-{style_content}"""
+                    system_prompt_with_style += "\n\n" + style_instruction(style_content)
                 logger.info(f"⚡ 后台生成 - 已将 Skill '{skill_name}' 注入系统提示词（{len(skill_content)}字符）")
             else:
                 logger.warning(f"⚠️ 后台生成 - 未找到 Skill: {skill_key}")
@@ -2807,12 +2783,7 @@ async def _run_chapter_generation_bg(
             logger.warning(f"⚠️ 后台生成 - 加载 Skill 失败: {skill_err}")
 
     if not system_prompt_with_style and style_content:
-        system_prompt_with_style = f"""【🎨 写作风格要求 - 最高优先级】
-
-{style_content}
-
-⚠️ 请严格遵循上述写作风格要求进行创作，这是最重要的指令！
-确保在整个章节创作过程中始终保持风格的一致性。"""
+        system_prompt_with_style = style_instruction(style_content)
 
     calculated_max_tokens = int(target_word_count * 3)
     calculated_max_tokens = max(2000, min(calculated_max_tokens, 16000))
@@ -2822,6 +2793,7 @@ async def _run_chapter_generation_bg(
         "system_prompt": system_prompt_with_style,
         "tool_choice": "required",
         "max_tokens": calculated_max_tokens,
+        "prose": True,
         "auto_mcp": bool(enable_mcp)
     }
     if custom_model:
@@ -4175,7 +4147,7 @@ async def generate_single_chapter_for_batch(
         style = style_result.scalar_one_or_none()
         if style:
             if style.user_id is None or style.user_id == user_id:
-                style_content = style.prompt_content or ""
+                style_content = style_text(style)
     
     # 🚀 根据大纲模式选择独立的上下文构建器（批量生成）
     if outline_mode == 'one-to-one':
@@ -4319,23 +4291,15 @@ async def generate_single_chapter_for_batch(
     # ⚡ Skill 支持
     if skill_key:
         try:
-            from app.services.skill_loader import get_all_skills_cached
-            skills = get_all_skills_cached()
+            from app.services.skill_loader import localized_skills
+            skills = localized_skills()
             skill = next((s for s in skills if s["template_key"] == skill_key), None)
             if skill:
                 skill_content = skill["content"]
                 skill_name = skill["template_name"]
-                system_prompt_with_style = f"""【⚡ Skill 工作流：{skill_name}】
-
-{skill_content}
-
-⚠️ 请严格遵循上述 Skill 工作流指令进行创作！"""
+                system_prompt_with_style = skill_content
                 if style_content:
-                    system_prompt_with_style += f"""
-
-【🎨 写作风格要求 - 补充】
-
-{style_content}"""
+                    system_prompt_with_style += "\n\n" + style_instruction(style_content)
                 logger.info(f"⚡ 批量生成 - 已将 Skill '{skill_name}' 注入系统提示词（{len(skill_content)}字符）")
             else:
                 logger.warning(f"⚠️ 批量生成 - 未找到 Skill: {skill_key}")
@@ -4343,12 +4307,7 @@ async def generate_single_chapter_for_batch(
             logger.warning(f"⚠️ 批量生成 - 加载 Skill 失败: {skill_err}")
 
     if not system_prompt_with_style and style_content:
-        system_prompt_with_style = f"""【🎨 写作风格要求 - 最高优先级】
-
-{style_content}
-
-⚠️ 请严格遵循上述写作风格要求进行创作，这是最重要的指令！
-确保在整个章节创作过程中始终保持风格的一致性。"""
+        system_prompt_with_style = style_instruction(style_content)
         logger.info(f"✅ 批量生成 - 已将写作风格注入系统提示词（{len(style_content)}字符）")
     
     # 🔢 计算 max_tokens 限制（批量生成）
@@ -4366,6 +4325,7 @@ async def generate_single_chapter_for_batch(
         "system_prompt": system_prompt_with_style,
         "tool_choice": "required",
         "max_tokens": calculated_max_tokens,
+        "prose": True,
         "auto_mcp": bool(enable_mcp)
     }
     # 如果传入了自定义模型，使用指定的模型
@@ -4600,7 +4560,7 @@ async def regenerate_chapter_stream(
                 if style:
                     # 验证风格是否可用：全局预设风格（user_id为NULL）或者当前用户的自定义风格
                     if style.user_id is None or style.user_id == user_id:
-                        style_content = style.prompt_content or ""
+                        style_content = style_text(style)
                         style_type = "全局预设" if style.user_id is None else "用户自定义"
                         logger.info(f"✅ 使用写作风格: {style.name} ({style_type})")
                     else:
@@ -5015,7 +4975,7 @@ async def partial_regenerate_stream(
         style = style_result.scalar_one_or_none()
         if style:
             if style.user_id is None or style.user_id == user_id:
-                style_content = style.prompt_content or ""
+                style_content = style_text(style)
                 style_type = "全局预设" if style.user_id is None else "用户自定义"
                 logger.info(f"✅ 局部重写 - 使用写作风格: {style.name} ({style_type})")
             else:
@@ -5046,6 +5006,8 @@ async def partial_regenerate_stream(
             # 原文
             original_text = partial_request.selected_text
             original_word_count = len(original_text)
+            # 提示词中的字数单位随语言变化：中文按字，越南语/英语按词
+            source_length = text_length(original_text)
             
             logger.info(f"📝 局部重写 - 原文: {original_word_count}字, 前文: {len(context_before)}字, 后文: {len(context_after)}字")
             
@@ -5054,37 +5016,37 @@ async def partial_regenerate_stream(
             # 构建字数要求
             length_requirement = ""
             if partial_request.length_mode == "similar":
-                min_words = int(original_word_count * 0.8)
-                max_words = int(original_word_count * 1.2)
-                length_requirement = f"保持与原文相近的字数（约{original_word_count}字，允许{min_words}-{max_words}字浮动）"
+                min_words = int(source_length * 0.8)
+                max_words = int(source_length * 1.2)
+                length_requirement = tr("保持与原文相近的字数（约{0}字，允许{1}-{2}字浮动）", source_length, min_words, max_words)
             elif partial_request.length_mode == "expand":
-                min_words = int(original_word_count * 1.2)
-                max_words = int(original_word_count * 2.0)
-                length_requirement = f"适当扩展内容（目标{min_words}-{max_words}字）"
+                min_words = int(source_length * 1.2)
+                max_words = int(source_length * 2.0)
+                length_requirement = tr("适当扩展内容（目标{0}-{1}字）", min_words, max_words)
             elif partial_request.length_mode == "condense":
-                min_words = int(original_word_count * 0.5)
-                max_words = int(original_word_count * 0.8)
-                length_requirement = f"精简压缩内容（目标{min_words}-{max_words}字）"
+                min_words = int(source_length * 0.5)
+                max_words = int(source_length * 0.8)
+                length_requirement = tr("精简压缩内容（目标{0}-{1}字）", min_words, max_words)
             elif partial_request.length_mode == "custom" and partial_request.target_word_count:
-                length_requirement = f"目标字数：约{partial_request.target_word_count}字（允许±20%浮动）"
+                length_requirement = tr("目标字数：约{0}字（允许±20%浮动）", partial_request.target_word_count)
             else:
-                length_requirement = f"保持与原文相近的字数（约{original_word_count}字）"
+                length_requirement = tr("保持与原文相近的字数（约{0}字）", source_length)
             
             # 获取提示词模板
             template = await PromptService.get_template("PARTIAL_REGENERATE", user_id, db)
             if not template:
-                template = PromptService.PARTIAL_REGENERATE
+                template = PromptService.default_template("PARTIAL_REGENERATE")
             
             # 构建提示词
             prompt = PromptService.format_prompt(
                 template,
-                context_before=context_before if context_before else "（这是章节开头）",
-                original_word_count=original_word_count,
+                context_before=context_before or localized("Đầu chương", "Start of chapter", "（这是章节开头）"),
+                original_word_count=source_length,
                 selected_text=original_text,
-                context_after=context_after if context_after else "（这是章节结尾）",
+                context_after=context_after or localized("Cuối chương", "End of chapter", "（这是章节结尾）"),
                 user_instructions=partial_request.user_instructions,
                 length_requirement=length_requirement,
-                style_content=style_content if style_content else "保持与原文一致的叙事风格"
+                style_content=style_content or localized("Giữ văn phong gốc", "Match the original voice", "保持与原文一致的叙事风格")
             )
             
             yield await tracker.preparing("开始生成...")
@@ -5110,7 +5072,8 @@ async def partial_regenerate_stream(
             
             async for chunk in user_ai_service.generate_text_stream(
                 prompt=prompt,
-                max_tokens=calculated_max_tokens
+                max_tokens=calculated_max_tokens,
+                prose=True
             ):
                 full_content += chunk
                 chunk_count += 1

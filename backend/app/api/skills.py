@@ -11,6 +11,7 @@ from typing import Optional, List, Dict
 from app.database import get_db
 from app.user_manager import User
 from app.api.settings import require_login
+from app.services.prompt_language import localized, localized_skill
 from app.services.skill_loader import get_all_skills_cached, get_skill_by_trigger, get_skill_detail, create_skill_files, update_skill_files, delete_skill_files, refresh_skills_cache, _get_skill_body
 from app.services.ai_service import AIService, create_user_ai_service
 from app.utils.sse_response import SSEResponse, create_sse_response, wrap_stream_with_heartbeat, HEARTBEAT
@@ -115,18 +116,22 @@ async def skill_chat(
         return create_sse_response(error_gen())
 
     # 获取系统提示词（Skill 内容）
-    system_prompt = skill["content"]
+    system_prompt = localized_skill(skill)["content"]
 
     # 构建完整提示词（将历史消息拼接到提示词中）
     history_text = ""
     if request.history:
         for msg in request.history[-20:]:
-            role_label = "用户" if msg.get("role") == "user" else "助手"
+            role_label = localized("Người dùng", "User", "用户") if msg.get("role") == "user" else localized("Trợ lý", "Assistant", "助手")
             history_text += f"\n{role_label}: {msg.get('content', '')}"
 
     full_prompt = request.message
     if history_text:
-        full_prompt = f"以下是之前的对话历史：{history_text}\n\n用户最新消息: {request.message}"
+        full_prompt = localized(
+            f"Lịch sử trò chuyện:{history_text}\n\nYêu cầu mới: {request.message}",
+            f"Conversation history:{history_text}\n\nLatest request: {request.message}",
+            f"以下是之前的对话历史：{history_text}\n\n用户最新消息: {request.message}",
+        )
 
     # 获取用户 AI 配置
     from app.api.settings import get_user_ai_service
@@ -149,6 +154,7 @@ async def skill_chat(
                 prompt=full_prompt,
                 system_prompt=system_prompt,
                 auto_mcp=False,  # Skill 聊天不使用 MCP 工具
+                prose=True,
             )
 
             async for item in wrap_stream_with_heartbeat(stream, heartbeat_interval=15.0):

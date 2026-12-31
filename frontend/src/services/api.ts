@@ -1,3 +1,5 @@
+import { apiFetch } from '../i18n/apiFetch';
+import { getLanguage, t } from '../i18n/runtime';
 import axios from 'axios';
 import { message } from 'antd';
 import { ssePost } from '../utils/sseClient';
@@ -90,6 +92,7 @@ const api = axios.create({
 
 api.interceptors.request.use(
   (config) => {
+    config.headers.set('X-UI-Language', getLanguage());
     return config;
   },
   (error) => {
@@ -113,6 +116,10 @@ api.interceptors.response.use(
           errorMessage = data?.detail || '请求参数错误';
           break;
         case 401: {
+          // The login page checks for an existing session on mount.
+          if (error.config?.url === '/auth/user' && window.location.pathname === '/login') {
+            return Promise.reject(error);
+          }
           const backendDetail = data?.detail || data?.message;
           const unauthenticatedDetails = [
             '未登录',
@@ -148,7 +155,7 @@ api.interceptors.response.use(
           errorMessage = '服务暂时不可用，请稍后重试';
           break;
         default:
-          errorMessage = data?.detail || data?.message || `请求失败 (${status})`;
+          errorMessage = data?.detail || data?.message || t('请求失败 ({0})', [status]);
       }
     } else if (error.request) {
       errorMessage = '网络错误，请检查网络连接';
@@ -156,6 +163,7 @@ api.interceptors.response.use(
       errorMessage = error.message || '请求失败';
     }
 
+    if (typeof errorMessage === 'string') errorMessage = t(errorMessage);
     message.error(errorMessage);
     console.error('API Error:', errorMessage, error);
 
@@ -1443,7 +1451,7 @@ export const projectAgentApi = {
     callbacks: ProjectAgentStreamCallbacks,
     signal?: AbortSignal,
   ) => {
-    const response = await fetch(`/api/projects/${projectId}/agent/chat-stream`, {
+    const response = await apiFetch(`/api/projects/${projectId}/agent/chat-stream`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',

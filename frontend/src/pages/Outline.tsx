@@ -1,3 +1,4 @@
+import { apiFetch } from '../i18n/apiFetch';
 ﻿import { useState, useEffect, useMemo } from 'react';
 import { Button, List, Modal, Form, Input, message, Empty, Space, Popconfirm, Card, Select, Radio, Tag, InputNumber, Tabs, Pagination, theme, Upload, Alert, Divider } from 'antd';
 import { EditOutlined, DeleteOutlined, ThunderboltOutlined, BranchesOutlined, AppstoreAddOutlined, CheckCircleOutlined, ExclamationCircleOutlined, PlusOutlined, FileTextOutlined, UploadOutlined, DownloadOutlined } from '@ant-design/icons';
@@ -598,7 +599,7 @@ export default function Outline() {
     const initialMode = hasOutlines ? 'continue' : 'new';
 
     // 直接加载可用模型列表
-    const settingsResponse = await fetch('/api/settings');
+    const settingsResponse = await apiFetch('/api/settings');
     const settings = await settingsResponse.json();
     const { api_key, api_base_url, api_provider } = settings;
 
@@ -607,7 +608,7 @@ export default function Outline() {
 
     if (api_base_url) {
       try {
-        const modelsResponse = await fetch(
+        const modelsResponse = await apiFetch(
           `/api/settings/models?api_key=${encodeURIComponent(api_key || '')}&api_base_url=${encodeURIComponent(api_base_url)}&provider=${api_provider}`
         );
         if (modelsResponse.ok) {
@@ -1034,7 +1035,7 @@ export default function Outline() {
               enable_scene_analysis: true
             };
 
-            const response = await fetch(`/api/outlines/${outlineId}/expand-background`, {
+            const response = await apiFetch(`/api/outlines/${outlineId}/expand-background`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(requestData),
@@ -1429,7 +1430,7 @@ export default function Outline() {
             enable_scene_analysis: true
           };
 
-          const response = await fetch('/api/outlines/batch-expand-background', {
+          const response = await apiFetch('/api/outlines/batch-expand-background', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(requestData),

@@ -17,6 +17,7 @@ from app.schemas.foreshadow import (
     SyncFromAnalysisRequest
 )
 from app.logger import get_logger
+from app.services.prompt_language import clip, tr
 
 logger = get_logger(__name__)
 
@@ -749,25 +750,25 @@ class ForeshadowService:
             # 1. 获取本章必须回收的伏笔（target_resolve_chapter_number == chapter_number）
             must_resolve = await self.get_must_resolve_foreshadows(db, project_id, chapter_number)
             if must_resolve:
-                lines.append("【🎯 本章必须回收的伏笔 - 请务必在本章完成回收】")
+                lines.append(tr("【🎯 本章必须回收的伏笔 - 请务必在本章完成回收】"))
                 for f in must_resolve:
                     lines.append(f"- ID:{f.id[:8]} | {f.title}")
-                    lines.append(f"  埋入章节：第{f.plant_chapter_number}章")
-                    lines.append(f"  伏笔内容：{f.content[:100]}{'...' if len(f.content) > 100 else ''}")
+                    lines.append(tr("  埋入章节：第{0}章", f.plant_chapter_number))
+                    lines.append(tr("  伏笔内容：{0}", clip(f.content, 100, "...")))
                     if f.resolution_notes:
-                        lines.append(f"  回收提示：{f.resolution_notes}")
+                        lines.append(tr("  回收提示：{0}", f.resolution_notes))
                     lines.append("")
             
             # 2. 超期伏笔（已过目标回收章节但未回收）
             if include_overdue:
                 overdue = await self.get_overdue_foreshadows(db, project_id, chapter_number)
                 if overdue:
-                    lines.append("【⚠️ 超期待回收伏笔 - 请尽快回收】")
+                    lines.append(tr("【⚠️ 超期待回收伏笔 - 请尽快回收】"))
                     for f in overdue[:3]:
                         overdue_chapters = chapter_number - (f.target_resolve_chapter_number or 0)
-                        lines.append(f"- ID:{f.id[:8]} | {f.title} [已超期{overdue_chapters}章]")
-                        lines.append(f"  埋入章节：第{f.plant_chapter_number}章，原计划第{f.target_resolve_chapter_number}章回收")
-                        lines.append(f"  伏笔内容：{f.content[:80]}...")
+                        lines.append(tr("- ID:{0} | {1} [已超期{2}章]", f.id[:8], f.title, overdue_chapters))
+                        lines.append(tr("  埋入章节：第{0}章，原计划第{1}章回收", f.plant_chapter_number, f.target_resolve_chapter_number))
+                        lines.append(tr("  伏笔内容：{0}...", clip(f.content, 80)))
                     lines.append("")
             
             # 3. 即将需要回收的伏笔（仅作为背景参考，明确禁止提前回收）
@@ -779,24 +780,24 @@ class ForeshadowService:
                        if (f.target_resolve_chapter_number or 0) > chapter_number]
             
             if upcoming:
-                lines.append("【📋 近期待回收伏笔（仅供参考，请勿在本章回收）】")
-                lines.append("⚠️ 以下伏笔尚未到回收时机，本章请勿提前回收，仅作为剧情背景了解")
+                lines.append(tr("【📋 近期待回收伏笔（仅供参考，请勿在本章回收）】"))
+                lines.append(tr("⚠️ 以下伏笔尚未到回收时机，本章请勿提前回收，仅作为剧情背景了解"))
                 for f in upcoming[:5]:
                     remaining = (f.target_resolve_chapter_number or 0) - chapter_number
-                    lines.append(f"- {f.title}（计划第{f.target_resolve_chapter_number}章回收，还有{remaining}章）")
+                    lines.append(tr("- {0}（计划第{1}章回收，还有{2}章）", f.title, f.target_resolve_chapter_number, remaining))
                 lines.append("")
             
             # 4. 本章待埋入伏笔
             if include_pending:
                 to_plant = await self.get_foreshadows_to_plant(db, project_id, chapter_number)
                 if to_plant:
-                    lines.append("【✨ 本章计划埋入伏笔】")
+                    lines.append(tr("【✨ 本章计划埋入伏笔】"))
                     for f in to_plant:
-                        content_preview = f.content[:80] if len(f.content) > 80 else f.content
+                        content_preview = clip(f.content, 80)
                         lines.append(f"- {f.title}")
-                        lines.append(f"  伏笔内容：{content_preview}")
+                        lines.append(tr("  伏笔内容：{0}", content_preview))
                         if f.hint_text:
-                            lines.append(f"  埋入提示：{f.hint_text}")
+                            lines.append(tr("  埋入提示：{0}", f.hint_text))
                     lines.append("")
             
             context_text = "\n".join(lines) if lines else ""

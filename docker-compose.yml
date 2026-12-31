@@ -3,6 +3,8 @@ services:
     image: ollama/ollama:latest
     environment:
       - OLLAMA_NO_CLOUD=1
+      # Prompt viết chương (hơn 3000 token) cộng phần suy nghĩ và bài viết sẽ vượt mức 4096 mặc định.
+      - OLLAMA_CONTEXT_LENGTH=${OLLAMA_CONTEXT_LENGTH:-16384}
     restart: unless-stopped
     volumes:
       - ollama_data:/root/.ollama

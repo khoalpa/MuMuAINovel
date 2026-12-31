@@ -181,7 +181,7 @@ export default function ProjectWizardNew() {
         </Form.Item>
 
         <Form.Item
-          label="类型"
+          label="小说类型"
           name="genre"
           rules={[{ required: true, message: '请选择小说类型' }]}
         >
@@ -295,7 +295,7 @@ export default function ProjectWizardNew() {
                 max={20}
                 style={{ width: '100%' }}
                 size="large"
-                addonAfter="个"
+                addonAfter="位角色"
                 placeholder="AI生成的角色数量"
               />
             </Form.Item>

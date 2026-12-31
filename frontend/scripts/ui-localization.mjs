@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const han = /[\u3400-\u9fff]/u;
-const uiProps = new Set(['label','title','placeholder','description','message','tooltip','okText','cancelText','confirmText','emptyText','extra','help','aria-label','alt','text','registerDescription','registerAction','children','tab','header','footer','loadingText']);
+const uiProps = new Set(['subTitle','enterButton','addonBefore','addonAfter','checkedChildren','unCheckedChildren','suffix','price','label','title','placeholder','description','message','tooltip','okText','cancelText','confirmText','emptyText','extra','help','aria-label','alt','text','registerDescription','registerAction','children','tab','header','footer','loadingText']);
 const uiCalls = /^(message|notification|Modal|modal)\.(success|error|warning|warn|info|loading|confirm|open)$/;
 function propName(n) { return n?.name?.text ?? n?.name?.getText(); }
 function display(n) {
@@ -12,10 +12,24 @@ function display(n) {
   if (!p) return false;
   if (ts.isJsxAttribute(p)) return uiProps.has(propName(p));
   if (ts.isJsxExpression(p)) {
-    if (ts.isJsxAttribute(p.parent)) return uiProps.has(propName(p.parent));
+    if (ts.isJsxAttribute(p.parent)) {
+      if (propName(p.parent) === 'count' && p.parent.parent.parent.tagName?.getText() === 'Badge') return true;
+      return uiProps.has(propName(p.parent));
+    }
     return ts.isJsxElement(p.parent) || ts.isJsxFragment(p.parent);
   }
-  if (ts.isPropertyAssignment(p) && p.initializer === n) return uiProps.has(propName(p));
+  if (ts.isPropertyAssignment(p) && p.initializer === n) {
+    if (propName(p) === 'content') {
+      // Only dialog text is UI. Keep manuscript and request content untouched.
+      const call = p.parent.parent;
+      return ts.isCallExpression(call) && uiCalls.test(call.expression.getText());
+    }
+    return uiProps.has(propName(p));
+  }
+  if (ts.isArrowFunction(p) && p.body === n) {
+    const owner = ts.isJsxExpression(p.parent) ? p.parent.parent : p.parent;
+    return (ts.isJsxAttribute(owner) || ts.isPropertyAssignment(owner)) && propName(owner) === 'showTotal';
+  }
   if (ts.isConditionalExpression(p)) return p.condition !== n && display(p);
   if (ts.isParenthesizedExpression(p)) return display(p);
   if (ts.isBinaryExpression(p) && [ts.SyntaxKind.BarBarToken,ts.SyntaxKind.QuestionQuestionToken,ts.SyntaxKind.AmpersandAmpersandToken].includes(p.operatorToken.kind)) return p.right === n && display(p);

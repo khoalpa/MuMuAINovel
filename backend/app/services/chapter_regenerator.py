@@ -1,6 +1,7 @@
 """章节重新生成服务"""
 from typing import Dict, Any, AsyncGenerator, Optional, List
 from sqlalchemy.ext.asyncio import AsyncSession
+from app.services.prompt_language import style_instruction, tr
 from app.services.ai_service import AIService
 from app.services.prompt_service import prompt_service, PromptService
 from app.models.chapter import Chapter
@@ -74,12 +75,7 @@ class ChapterRegenerator:
             # 3. 构建系统提示词（注入写作风格）
             system_prompt_with_style = None
             if style_content:
-                system_prompt_with_style = f"""【🎨 写作风格要求 - 最高优先级】
-
-{style_content}
-
-⚠️ 请严格遵循上述写作风格要求进行重写，这是最重要的指令！
-确保在整个章节重写过程中始终保持风格的一致性。"""
+                system_prompt_with_style = style_instruction(style_content)
                 logger.info(f"✅ 已将写作风格注入系统提示词（{len(style_content)}字符）")
             
             # 4. 流式生成新内容，同时跟踪进度
@@ -89,7 +85,8 @@ class ChapterRegenerator:
             async for chunk in self.ai_service.generate_text_stream(
                 prompt=full_prompt,
                 system_prompt=system_prompt_with_style,
-                temperature=0.7
+                temperature=0.7,
+                prose=True
             ):
                 # 发送内容块
                 yield {'type': 'chunk', 'content': chunk}
@@ -117,14 +114,14 @@ class ChapterRegenerator:
         instructions = []
         
         # 标题
-        instructions.append("# 章节修改指令\n")
+        instructions.append(tr("# 章节修改指令\n"))
         
         # 1. 来自分析的建议
         if (analysis and 
             regenerate_request.selected_suggestion_indices and 
             analysis.suggestions):
             
-            instructions.append("## 📋 需要改进的问题（来自AI分析）：\n")
+            instructions.append(tr("## 📋 需要改进的问题（来自AI分析）：\n"))
             for idx in regenerate_request.selected_suggestion_indices:
                 if 0 <= idx < len(analysis.suggestions):
                     suggestion = analysis.suggestions[idx]
@@ -133,19 +130,19 @@ class ChapterRegenerator:
         
         # 2. 用户自定义指令
         if regenerate_request.custom_instructions:
-            instructions.append("## ✍️ 用户自定义修改要求：\n")
+            instructions.append(tr("## ✍️ 用户自定义修改要求：\n"))
             instructions.append(regenerate_request.custom_instructions)
             instructions.append("")
         
         # 3. 重点优化方向
         if regenerate_request.focus_areas:
-            instructions.append("## 🎯 重点优化方向：\n")
+            instructions.append(tr("## 🎯 重点优化方向：\n"))
             focus_map = {
-                "pacing": "节奏把控 - 调整叙事速度，避免拖沓或过快",
-                "emotion": "情感渲染 - 深化人物情感表达，增强感染力",
-                "description": "场景描写 - 丰富环境细节，增强画面感",
-                "dialogue": "对话质量 - 让对话更自然真实，推动剧情",
-                "conflict": "冲突强度 - 强化矛盾冲突，提升戏剧张力"
+                "pacing": tr("节奏把控 - 调整叙事速度，避免拖沓或过快"),
+                "emotion": tr("情感渲染 - 深化人物情感表达，增强感染力"),
+                "description": tr("场景描写 - 丰富环境细节，增强画面感"),
+                "dialogue": tr("对话质量 - 让对话更自然真实，推动剧情"),
+                "conflict": tr("冲突强度 - 强化矛盾冲突，提升戏剧张力")
             }
             
             for area in regenerate_request.focus_areas:
@@ -156,23 +153,23 @@ class ChapterRegenerator:
         # 4. 保留要求
         if regenerate_request.preserve_elements:
             preserve = regenerate_request.preserve_elements
-            instructions.append("## 🔒 必须保留的元素：\n")
+            instructions.append(tr("## 🔒 必须保留的元素：\n"))
             
             if preserve.preserve_structure:
-                instructions.append("- 保持原章节的整体结构和情节框架")
+                instructions.append(tr("- 保持原章节的整体结构和情节框架"))
             
             if preserve.preserve_dialogues:
-                instructions.append("- 必须保留以下关键对话：")
+                instructions.append(tr("- 必须保留以下关键对话："))
                 for dialogue in preserve.preserve_dialogues:
                     instructions.append(f"  * {dialogue}")
             
             if preserve.preserve_plot_points:
-                instructions.append("- 必须保留以下关键情节点：")
+                instructions.append(tr("- 必须保留以下关键情节点："))
                 for plot in preserve.preserve_plot_points:
                     instructions.append(f"  * {plot}")
             
             if preserve.preserve_character_traits:
-                instructions.append("- 保持所有角色的性格特征和行为模式一致")
+                instructions.append(tr("- 保持所有角色的性格特征和行为模式一致"))
             
             instructions.append("")
         

@@ -1,3 +1,4 @@
+import { t } from '../i18n/runtime';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, Input, Button, Space, Typography, message, Spin, Modal, theme } from 'antd';
@@ -68,7 +69,7 @@ const Inspiration: React.FC = () => {
   const [messages, setMessages] = useState<Message[]>([
     {
       type: 'ai',
-      content: '你好！我是你的AI创作助手。让我们一起创作一部精彩的小说吧！\n\n请告诉我，你想写一本什么样的小说？',
+      content: t('你好！我是你的AI创作助手。让我们一起创作一部精彩的小说吧！\n\n请告诉我，你想写一本什么样的小说？'),
     }
   ]);
   const [inputValue, setInputValue] = useState('');
@@ -263,7 +264,7 @@ const Inspiration: React.FC = () => {
 
       const aiMessage: Message = {
         type: 'ai',
-        content: response.prompt || '请选择一个选项，或者输入你自己的：',
+        content: t(response.prompt || '请选择一个选项，或者输入你自己的：'),
         options: response.options || [],
         isMultiSelect: failedRequest.step === 'genre',
         canRefine: true,
@@ -351,7 +352,7 @@ const Inspiration: React.FC = () => {
       // 添加新的AI消息
       const aiMessage: Message = {
         type: 'ai',
-        content: response.prompt || `根据您的反馈，我重新生成了一些${step === 'title' ? '书名' : step === 'description' ? '简介' : step === 'theme' ? '主题' : '类型'}选项：`,
+        content: t(response.prompt || '已根据您的反馈重新生成选项'),
         options: response.options || [],
         isMultiSelect: step === 'genre',
         canRefine: true,
@@ -416,8 +417,8 @@ const Inspiration: React.FC = () => {
           const errorMessage: Message = {
             type: 'ai',
             content: response.error
-              ? `生成书名时出错：${response.error}\n\n你可以选择：`
-              : `生成的选项格式不正确（至少需要3个有效选项）\n\n你可以选择：`,
+              ? t('生成书名时出错：{0}\n\n你可以选择：', [response.error])
+              : t('生成的选项格式不正确（至少需要3个有效选项）\n\n你可以选择：'),
             options: ['重新生成', '我自己输入书名'],
             failedRequest: requestData,
           };
@@ -428,7 +429,7 @@ const Inspiration: React.FC = () => {
 
         const aiMessage: Message = {
           type: 'ai',
-          content: response.prompt || '请选择一个书名，或者输入你自己的：',
+          content: t(response.prompt || '请选择一个书名，或者输入你自己的：'),
           options: response.options,
           canRefine: true,
           step: 'title'
@@ -489,7 +490,7 @@ const Inspiration: React.FC = () => {
     if (currentStep === 'perspective') {
       const userMessage: Message = {
         type: 'user',
-        content: option,
+        content: t(option),
       };
       setMessages(prev => [...prev, userMessage]);
 
@@ -499,13 +500,13 @@ const Inspiration: React.FC = () => {
       // 询问大纲模式
       const aiMessage: Message = {
         type: 'ai',
-        content: `很好！现在请选择你想要的大纲模式：
+        content: t(`很好！现在请选择你想要的大纲模式：
 
 📋 一对一模式：传统模式，一个大纲对应一个章节，适合结构清晰、章节独立的小说。
 
 📚 一对多模式：细化模式，一个大纲可以展开成多个章节，适合需要详细展开情节的小说。
 
-请选择：`,
+请选择：`),
         options: ['📋 一对一模式', '📚 一对多模式']
       };
       setMessages(prev => [...prev, aiMessage]);
@@ -516,7 +517,7 @@ const Inspiration: React.FC = () => {
     if (currentStep === 'outline_mode') {
       const userMessage: Message = {
         type: 'user',
-        content: option,
+        content: t(option),
       };
       setMessages(prev => [...prev, userMessage]);
 
@@ -533,18 +534,18 @@ const Inspiration: React.FC = () => {
 
       // 显示摘要
       const modeText = modeValue === 'one-to-one' ? '一对一模式' : '一对多模式';
-      const summary = `
+      const summary = t(`
 太棒了！你的小说设定已完成，请确认：
 
-📖 书名：${updatedData.title}
-📝 简介：${updatedData.description}
-🎯 主题：${updatedData.theme}
-🏷️ 类型：${updatedData.genre.join('、')}
-👁️ 视角：${updatedData.narrative_perspective}
-📋 大纲模式：${modeText}
+📖 书名：{0}
+📝 简介：{1}
+🎯 主题：{2}
+🏷️ 类型：{3}
+👁️ 视角：{4}
+📋 大纲模式：{5}
 
 请选择下一步操作：
-      `.trim();
+      `.trim(), [updatedData.title, updatedData.description, updatedData.theme, updatedData.genre.join(', '), t(updatedData.narrative_perspective || ''), t(modeText)]);
 
       const aiMessage: Message = {
         type: 'ai',
@@ -560,13 +561,13 @@ const Inspiration: React.FC = () => {
       if (option === '✅ 确认创建') {
         const userMessage: Message = {
           type: 'user',
-          content: '确认创建',
+          content: t('确认创建'),
         };
         setMessages(prev => [...prev, userMessage]);
 
         const aiMessage: Message = {
           type: 'ai',
-          content: '好的！正在为你创建项目，这可能需要几分钟时间...'
+          content: t('好的！正在为你创建项目，这可能需要几分钟时间...')
         };
         setMessages(prev => [...prev, aiMessage]);
 
@@ -597,7 +598,7 @@ const Inspiration: React.FC = () => {
 
     const userMessage: Message = {
       type: 'user',
-      content: option,
+      content: t(option),
     };
     setMessages(prev => [...prev, userMessage]);
     const sessionVersion = sessionVersionRef.current;
@@ -647,13 +648,13 @@ const Inspiration: React.FC = () => {
         // 直接进入大纲模式选择
         const aiMessage: Message = {
           type: 'ai',
-          content: `很好！现在请选择你想要的大纲模式：
+          content: t(`很好！现在请选择你想要的大纲模式：
 
 📋 一对一模式：传统模式，一个大纲对应一个章节，适合结构清晰、章节独立的小说。
 
 📚 一对多模式：细化模式，一个大纲可以展开成多个章节，适合需要详细展开情节的小说。
 
-请选择：`,
+请选择：`),
           options: ['📋 一对一模式', '📚 一对多模式']
         };
         setMessages(prev => [...prev, aiMessage]);
@@ -713,7 +714,7 @@ const Inspiration: React.FC = () => {
     try {
       const aiMessage: Message = {
         type: 'ai',
-        content: '很好！接下来，请选择小说的叙事视角：',
+        content: t('很好！接下来，请选择小说的叙事视角：'),
         options: ['第一人称', '第三人称', '全知视角']
       };
       setMessages(prev => [...prev, aiMessage]);
@@ -732,7 +733,7 @@ const Inspiration: React.FC = () => {
       // genre 步骤完成后，进入 perspective
       const aiMessage: Message = {
         type: 'ai',
-        content: '很好！接下来，请选择小说的叙事视角：',
+        content: t('很好！接下来，请选择小说的叙事视角：'),
         options: ['第一人称', '第三人称', '全知视角']
       };
       setMessages(prev => [...prev, aiMessage]);
@@ -753,8 +754,8 @@ const Inspiration: React.FC = () => {
         const errorMessage: Message = {
           type: 'ai',
           content: response.error
-            ? `生成简介时出错：${response.error}\n\n你可以选择：`
-            : `生成的选项格式不正确（至少需要3个有效选项）\n\n你可以选择：`,
+            ? t('生成简介时出错：{0}\n\n你可以选择：', [response.error])
+            : t('生成的选项格式不正确（至少需要3个有效选项）\n\n你可以选择：'),
           options: ['重新生成', '我自己输入'],
           failedRequest: requestData,
         };
@@ -765,7 +766,7 @@ const Inspiration: React.FC = () => {
 
       const aiMessage: Message = {
         type: 'ai',
-        content: response.prompt || '请选择一个简介，或者输入你自己的：',
+        content: t(response.prompt || '请选择一个简介，或者输入你自己的：'),
         options: response.options,
         canRefine: true,
         step: 'description'
@@ -791,8 +792,8 @@ const Inspiration: React.FC = () => {
         const errorMessage: Message = {
           type: 'ai',
           content: response.error
-            ? `生成主题时出错：${response.error}\n\n你可以选择：`
-            : `生成的选项格式不正确（至少需要3个有效选项）\n\n你可以选择：`,
+            ? t('生成主题时出错：{0}\n\n你可以选择：', [response.error])
+            : t('生成的选项格式不正确（至少需要3个有效选项）\n\n你可以选择：'),
           options: ['重新生成', '我自己输入'],
           failedRequest: requestData,
         };
@@ -803,7 +804,7 @@ const Inspiration: React.FC = () => {
 
       const aiMessage: Message = {
         type: 'ai',
-        content: response.prompt || '请选择一个主题，或者输入你自己的：',
+        content: t(response.prompt || '请选择一个主题，或者输入你自己的：'),
         options: response.options,
         canRefine: true,
         step: 'theme'
@@ -830,8 +831,8 @@ const Inspiration: React.FC = () => {
         const errorMessage: Message = {
           type: 'ai',
           content: response.error
-            ? `生成类型时出错：${response.error}\n\n你可以选择：`
-            : `生成的选项格式不正确（至少需要3个有效选项）\n\n你可以选择：`,
+            ? t('生成类型时出错：{0}\n\n你可以选择：', [response.error])
+            : t('生成的选项格式不正确（至少需要3个有效选项）\n\n你可以选择：'),
           options: ['重新生成', '我自己输入'],
           isMultiSelect: false,
           failedRequest: requestData,
@@ -843,7 +844,7 @@ const Inspiration: React.FC = () => {
 
       const aiMessage: Message = {
         type: 'ai',
-        content: response.prompt || '请选择类型标签（可多选）：',
+        content: t(response.prompt || '请选择类型标签（可多选）：'),
         options: response.options,
         isMultiSelect: true,
         canRefine: true,
@@ -867,7 +868,7 @@ const Inspiration: React.FC = () => {
     setMessages([
       {
         type: 'ai',
-        content: '好的，让我们重新开始！\n\n请告诉我，你想写一本什么样的小说？',
+        content: t('好的，让我们重新开始！\n\n请告诉我，你想写一本什么样的小说？'),
       }
     ]);
     setWizardData({});
@@ -989,7 +990,7 @@ const Inspiration: React.FC = () => {
                           }
                         }}
                       >
-                        {option}
+                        {t(option)}
                       </Card>
                     ))}
 
@@ -1209,7 +1210,7 @@ const Inspiration: React.FC = () => {
               onClick={() => {
                 modal.confirm({
                   title: '确认重新开始',
-                  content: '确定要重新开始吗？当前的对话进度将会丢失。',
+                  content: t('确定要重新开始吗？当前的对话进度将会丢失。'),
                   okText: '确认',
                   cancelText: '取消',
                   centered: true,

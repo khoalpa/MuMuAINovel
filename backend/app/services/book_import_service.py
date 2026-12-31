@@ -19,6 +19,8 @@ from app.api.common import verify_project_access
 from app.config import settings as app_settings
 from app.database import get_engine
 from app.logger import get_logger
+from app.services.json_helper import as_text
+from app.services.prompt_language import clip, localized, premise, tr
 from app.models.chapter import Chapter
 from app.models.character import Character
 from app.models.career import Career, CharacterCareer
@@ -44,7 +46,7 @@ from app.schemas.book_import import (
 )
 from app.services.ai_service import AIService, create_user_ai_service_with_mcp
 from app.services.prompt_service import PromptService
-from app.services.txt_parser_service import txt_parser_service
+from app.services.txt_parser_service import latin_heading, txt_parser_service
 
 logger = get_logger(__name__)
 
@@ -957,7 +959,7 @@ class BookImportService:
             return "未来科技时代"
         if any(k in genre for k in ("仙侠", "玄幻", "武侠", "历史", "古言")):
             return "古代架空时代"
-        return "现代都市（可在世界设定页调整）"
+        return tr("现代都市（可在世界设定页调整）")
 
     def _detect_location(self, text: str, genre: str) -> str:
         if any(k in text for k in ("星际", "宇宙", "舰队", "空间站", "机甲")):
@@ -973,7 +975,7 @@ class BookImportService:
 
         if "悬疑" in genre:
             return "现代城市与封闭场景并行"
-        return "以人物活动区域为核心的现实场景"
+        return tr("以人物活动区域为核心的现实场景")
 
     def _detect_atmosphere(self, text: str, genre: str, theme: str) -> str:
         if any(k in text for k in ("悬疑", "谜", "诡", "凶案", "惊悚", "追查")):
@@ -988,8 +990,8 @@ class BookImportService:
         if "言情" in genre:
             return "情感拉扯、细腻克制"
         if theme:
-            return f"{theme}导向、人物驱动"
-        return "人物驱动、冲突递进"
+            return tr("{0}导向、人物驱动", theme)
+        return tr("人物驱动、冲突递进")
 
     def _detect_world_rules(self, text: str, genre: str) -> str:
         if any(k in text for k in ("修仙", "玄幻", "灵气", "境界", "宗门", "飞升")) or any(k in genre for k in ("仙侠", "玄幻")):
@@ -1000,13 +1002,17 @@ class BookImportService:
             return "江湖门派秩序与恩怨规则并行，强者与名望影响话语权。"
         if any(k in text for k in ("王朝", "皇权", "朝堂", "礼法")) or any(k in genre for k in ("历史", "古言")):
             return "以礼法与权力秩序为基础，家国与阶层关系深刻影响人物命运。"
-        return "以现实逻辑为基础，结合剧情推进逐步补充特殊设定。"
+        return tr("以现实逻辑为基础，结合剧情推进逐步补充特殊设定。")
 
     def _strip_chapter_prefix(self, title: str) -> str:
         """移除章节标题前缀“第X章/节/回/卷”，保留真实标题。"""
         normalized = (title or "").strip()
         if not normalized:
             return normalized
+
+        numbered = latin_heading(normalized)
+        if numbered:
+            return numbered["title"].strip() or normalized
 
         stripped = re.sub(
             r"^第\s*[0-9零一二三四五六七八九十百千万两〇]+\s*[章节回卷]\s*[-—:：、.．）)】\]]*\s*",
@@ -1025,7 +1031,7 @@ class BookImportService:
         chapters_data: list[dict],
     ) -> BookImportPreviewResponse:
         suggestion = ProjectSuggestion(
-            title=Path(filename).stem[:200] or "拆书导入项目",
+            title=Path(filename).stem[:200] or tr("拆书导入项目"),
             description="由拆书功能自动生成，可在导入前修改",
             theme=None,
             genre=None,
@@ -1046,7 +1052,7 @@ class BookImportService:
 
         title_counter: Counter[str] = Counter()
         for idx, chapter in enumerate(selected_chapters_raw, start=1):
-            raw_title = (chapter.get("title") or f"第{idx}章").strip()[:200]
+            raw_title = (chapter.get("title") or tr("第{0}章", idx)).strip()[:200]
             title = self._strip_chapter_prefix(raw_title)[:200]
             content = (chapter.get("content") or "").strip()
             summary = self._build_summary(content)
@@ -1157,7 +1163,7 @@ class BookImportService:
 
         sampled_chapters = chapters[:3]
         sampled_text = "\n\n".join(
-            f"【第{idx + 1}章 {chapter.title}】\n{(chapter.content or '')[:2000]}"
+            tr("【第{0}章 {1}】\n{2}", idx + 1, chapter.title, clip(chapter.content, 2000))
             for idx, chapter in enumerate(sampled_chapters)
         ).strip()
 
@@ -1181,7 +1187,7 @@ class BookImportService:
                 template = await PromptService.get_template("BOOK_IMPORT_REVERSE_PROJECT_SUGGESTION", user_id, db)
                 prompt = PromptService.format_prompt(
                     template,
-                    title=suggestion.title or "拆书导入项目",
+                    title=suggestion.title or tr("拆书导入项目"),
                     sampled_text=sampled_text,
                 )
 
@@ -1313,7 +1319,7 @@ class BookImportService:
 
                     prompt = PromptService.format_prompt(
                         template,
-                        title=suggestion.title or "拆书导入项目",
+                        title=suggestion.title or tr("拆书导入项目"),
                         genre=suggestion.genre or "通用",
                         theme=suggestion.theme or "未设定",
                         narrative_perspective=suggestion.narrative_perspective or "第三人称",
@@ -1364,11 +1370,9 @@ class BookImportService:
         parts: list[str] = []
         for chapter in chapters:
             summary = (chapter.summary or "").strip()
-            excerpt = (chapter.content or "").strip()[:2200]
+            excerpt = clip((chapter.content or "").strip(), 2200)
             parts.append(
-                f"【第{chapter.chapter_number}章 {chapter.title}】\n"
-                f"章节摘要：{summary or '无'}\n"
-                f"正文节选：\n{excerpt or '无'}"
+                tr("【第{0}章 {1}】\n章节摘要：{2}\n正文节选：\n{3}", chapter.chapter_number, chapter.title, summary or tr("无"), excerpt or tr("无"))
             )
         return "\n\n".join(parts)
 
@@ -1429,8 +1433,8 @@ class BookImportService:
         if not key_points:
             key_points = list(fallback.get("key_points") or [])
 
-        emotion = str(raw.get("emotion") or fallback.get("emotion") or "剧情递进").strip() or "剧情递进"
-        goal = str(raw.get("goal") or fallback.get("goal") or "推进主线冲突").strip() or "推进主线冲突"
+        emotion = str(raw.get("emotion") or fallback.get("emotion") or tr("剧情递进")).strip() or tr("剧情递进")
+        goal = str(raw.get("goal") or fallback.get("goal") or tr("推进主线冲突")).strip() or tr("推进主线冲突")
 
         return {
             "chapter_number": chapter_number,
@@ -1446,23 +1450,23 @@ class BookImportService:
     def _build_fallback_outline_structure(self, chapter: BookImportChapter) -> dict[str, Any]:
         summary = (chapter.summary or self._build_summary(chapter.content or "")).strip()
         if not summary:
-            summary = "本章围绕主要人物与核心冲突推进剧情。"
+            summary = tr("本章围绕主要人物与核心冲突推进剧情。")
 
         return {
             "chapter_number": chapter.chapter_number,
             "title": chapter.title,
             "summary": summary[:1200],
             "scenes": [
-                "主角在当前处境中做出关键选择",
-                "冲突升级并形成新的悬念",
+                tr("主角在当前处境中做出关键选择"),
+                tr("冲突升级并形成新的悬念"),
             ],
             "characters": [],
             "key_points": [
-                "推进主线冲突",
-                "呈现角色动机与关系变化",
+                tr("推进主线冲突"),
+                tr("呈现角色动机与关系变化"),
             ],
-            "emotion": "紧张递进",
-            "goal": "承接前章并推动后续剧情发展",
+            "emotion": tr("紧张递进"),
+            "goal": tr("承接前章并推动后续剧情发展"),
         }
 
     def _build_fallback_project_suggestion(
@@ -1478,7 +1482,7 @@ class BookImportService:
         ).strip()
         fallback_description = (
             self._build_summary(fallback_description_source)
-            or "由拆书功能基于前3章自动提炼：该故事围绕核心人物与主要冲突展开，可在导入前继续修改。"
+            or tr("由拆书功能基于前3章自动提炼：该故事围绕核心人物与主要冲突展开，可在导入前继续修改。")
         )
 
         return ProjectSuggestion(
@@ -1501,7 +1505,7 @@ class BookImportService:
             return "权力与人性"
         if any(k in text for k in ("爱情", "喜欢", "恋爱", "婚约")):
             return "爱情与选择"
-        return "命运与选择"
+        return tr("命运与选择")
 
     def _detect_genre_from_text(self, text: str) -> str:
         if any(k in text for k in ("修仙", "宗门", "灵气", "飞升", "仙门")):
@@ -1516,12 +1520,17 @@ class BookImportService:
             return "都市"
         if any(k in text for k in ("恋爱", "言情", "心动", "告白")):
             return "言情"
-        return "通用"
+        return tr("通用")
 
     def _detect_narrative_perspective(self, text: str) -> str:
-        snippet = (text or "")[:6000]
-        first_person_hits = len(re.findall(r"[我咱俺]\S{0,2}", snippet))
-        third_person_hits = len(re.findall(r"[他她它]\S{0,2}", snippet))
+        snippet = clip(text, 6000)
+        first_person, third_person = localized(
+            (r"\b(?:tôi|tao|tớ)\b", r"\b(?:anh ta|anh ấy|cô ta|cô ấy|hắn|gã|nàng|ông ta|bà ta|họ)\b"),
+            (r"\b(?:I|my|me)\b", r"\b(?:he|she|his|her|they|their)\b"),
+            (r"[我咱俺]\S{0,2}", r"[他她它]\S{0,2}"),
+        )
+        first_person_hits = len(re.findall(first_person, snippet))
+        third_person_hits = len(re.findall(third_person, snippet))
 
         if first_person_hits >= 20 and first_person_hits > third_person_hits * 1.2:
             return "第一人称"
@@ -1703,7 +1712,7 @@ class BookImportService:
             template = await PromptService.get_template("WORLD_BUILDING", user_id, db)
             prompt = PromptService.format_prompt(
                 template,
-                title=project.title or "拆书导入项目",
+                title=project.title or tr("拆书导入项目"),
                 genre=project.genre or "通用",
                 theme=project.theme or "未设定",
                 description=project.description or "暂无简介",
@@ -1819,13 +1828,13 @@ class BookImportService:
                 project_id=project.id,
                 name=(item.get("name") or f"未命名{'主' if career_type == 'main' else '副'}职业{idx + 1}")[:100],
                 type=career_type,
-                description=item.get("description"),
-                category=item.get("category"),
+                description=as_text(item.get("description")),
+                category=as_text(item.get("category")),
                 stages=json.dumps(stages, ensure_ascii=False),
                 max_stage=max_stage,
-                requirements=item.get("requirements"),
-                special_abilities=item.get("special_abilities"),
-                worldview_rules=item.get("worldview_rules"),
+                requirements=as_text(item.get("requirements")),
+                special_abilities=as_text(item.get("special_abilities")),
+                worldview_rules=as_text(item.get("worldview_rules")),
                 attribute_bonuses=attr_bonuses_json,
                 source="ai",
             )
@@ -1885,7 +1894,7 @@ class BookImportService:
 
         await _notify("👥 正在准备角色生成提示词...", 0.15)
         template = await PromptService.get_template("CHARACTERS_BATCH_GENERATION", user_id, db)
-        requirements = (
+        requirements = tr(
             "请生成能够支撑前期剧情推进的关键角色与组织，"
             "角色和组织都要与世界观、职业体系一致。"
             "如果包含组织，数量不超过2个。"
@@ -1893,14 +1902,14 @@ class BookImportService:
         )
 
         if main_careers or sub_careers:
-            careers_context = "\n\n【职业分配要求】\n"
-            careers_context += "请为每个非组织角色返回 career_assignment 字段："
-            careers_context += '{"main_career":"主职业名称","main_stage":2,"sub_careers":[{"career":"副职业名称","stage":1}]}'
-            careers_context += "\n职业名称必须从以下列表中选择：\n"
+            careers_context = tr("\n\n【职业分配要求】\n")
+            careers_context += tr("请为每个非组织角色返回 career_assignment 字段：")
+            careers_context += tr('{"main_career":"主职业名称","main_stage":2,"sub_careers":[{"career":"副职业名称","stage":1}]}')
+            careers_context += tr("\n职业名称必须从以下列表中选择：\n")
             if main_careers:
-                careers_context += "- 可用主职业：" + "、".join([c.name for c in main_careers]) + "\n"
+                careers_context += tr("- 可用主职业：{0}\n", tr("、").join([c.name for c in main_careers]))
             if sub_careers:
-                careers_context += "- 可用副职业：" + "、".join([c.name for c in sub_careers]) + "\n"
+                careers_context += tr("- 可用副职业：{0}\n", tr("、").join([c.name for c in sub_careers]))
             requirements += careers_context
 
         prompt = PromptService.format_prompt(
@@ -1912,7 +1921,7 @@ class BookImportService:
             rules=project.world_rules or "未设定",
             theme=project.theme or "未设定",
             genre=project.genre or "未设定",
-            requirements=requirements,
+            requirements=premise(project.description) + requirements,
         )
 
         await _notify("👥 AI正在生成角色与组织...", 0.25)

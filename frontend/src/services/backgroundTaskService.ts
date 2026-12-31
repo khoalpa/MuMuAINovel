@@ -1,3 +1,4 @@
+import { apiFetch } from '../i18n/apiFetch';
 /**
  * 后台任务服务 - 轮询任务进度，替代SSE
  */
@@ -65,7 +66,7 @@ interface ActiveBatchTaskResponse {
  * 查询任务状态
  */
 export async function getTaskStatus(taskId: string): Promise<TaskStatus> {
-  const response = await fetch(`${API_BASE}/${taskId}`);
+  const response = await apiFetch(`${API_BASE}/${taskId}`);
   if (!response.ok) {
     throw new Error(`查询任务状态失败: ${response.statusText}`);
   }
@@ -82,7 +83,7 @@ export async function getProjectTasks(
 ): Promise<TaskListResponse> {
   const params = new URLSearchParams({ project_id: projectId, limit: String(limit) });
   if (taskType) params.set('task_type', taskType);
-  const response = await fetch(`${API_BASE}?${params}`);
+  const response = await apiFetch(`${API_BASE}?${params}`);
   if (!response.ok) {
     throw new Error(`获取任务列表失败: ${response.statusText}`);
   }
@@ -93,7 +94,7 @@ export async function getProjectTasks(
  * 获取项目活跃的批量生成任务
  */
 export async function getActiveBatchTasks(projectId: string): Promise<BatchTaskStatus[]> {
-  const response = await fetch(`/api/chapters/project/${projectId}/batch-generate/active`);
+  const response = await apiFetch(`/api/chapters/project/${projectId}/batch-generate/active`);
   if (!response.ok) {
     throw new Error(`获取批量生成任务失败: ${response.statusText}`);
   }
@@ -105,7 +106,7 @@ export async function getActiveBatchTasks(projectId: string): Promise<BatchTaskS
  * 取消批量生成任务
  */
 export async function cancelBatchTask(batchId: string): Promise<void> {
-  const response = await fetch(`/api/chapters/batch-generate/${batchId}/cancel`, { method: 'POST' });
+  const response = await apiFetch(`/api/chapters/batch-generate/${batchId}/cancel`, { method: 'POST' });
   if (!response.ok) {
     const err = await response.json().catch(() => ({ detail: response.statusText }));
     throw new Error(`取消批量生成任务失败: ${err.detail || response.statusText}`);
@@ -116,7 +117,7 @@ export async function cancelBatchTask(batchId: string): Promise<void> {
  * 取消任务
  */
 export async function cancelTask(taskId: string): Promise<void> {
-  const response = await fetch(`${API_BASE}/${taskId}/cancel`, { method: 'POST' });
+  const response = await apiFetch(`${API_BASE}/${taskId}/cancel`, { method: 'POST' });
   if (!response.ok) {
     throw new Error(`取消任务失败: ${response.statusText}`);
   }
@@ -126,7 +127,7 @@ export async function cancelTask(taskId: string): Promise<void> {
  * 清理项目已结束的任务记录
  */
 export async function clearProjectTasks(projectId: string): Promise<{ deleted_count: number }> {
-  const response = await fetch(`${API_BASE}/project/${projectId}/clear`, { method: 'DELETE' });
+  const response = await apiFetch(`${API_BASE}/project/${projectId}/clear`, { method: 'DELETE' });
   if (!response.ok) {
     throw new Error(`清理任务记录失败: ${response.statusText}`);
   }
@@ -137,7 +138,7 @@ export async function clearProjectTasks(projectId: string): Promise<{ deleted_co
  * 删除任务记录
  */
 export async function deleteTask(taskId: string): Promise<void> {
-  const response = await fetch(`${API_BASE}/${taskId}`, { method: 'DELETE' });
+  const response = await apiFetch(`${API_BASE}/${taskId}`, { method: 'DELETE' });
   if (!response.ok) {
     throw new Error(`删除任务失败: ${response.statusText}`);
   }
@@ -228,7 +229,7 @@ export async function generateOutlineBackground(
   onError: TaskErrorCallback
 ): Promise<() => void> {
   // 1. 创建后台任务
-  const response = await fetch('/api/outlines/generate', {
+  const response = await apiFetch('/api/outlines/generate', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
@@ -269,7 +270,7 @@ export async function generateChapterBackground(
   onComplete: TaskCompleteCallback,
   onError: TaskErrorCallback
 ): Promise<() => void> {
-  const response = await fetch(`/api/chapters/${chapterId}/generate-background`, {
+  const response = await apiFetch(`/api/chapters/${chapterId}/generate-background`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(options),

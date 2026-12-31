@@ -67,7 +67,7 @@ async def analyze_chapter(
 
         # 创建AI服务
         ai_service = create_user_ai_service(
-            api_provider=runtime_config["api_provider"],
+            api_provider=runtime_config["raw_provider"],
             api_key=runtime_config["api_key"],
             api_base_url=runtime_config["api_base_url"],
             model_name=settings.llm_model,

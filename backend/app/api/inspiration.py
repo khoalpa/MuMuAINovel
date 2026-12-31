@@ -8,6 +8,7 @@ from app.database import get_db
 from app.services.ai_service import AIService
 from app.services.json_helper import loads_json
 from app.api.settings import get_user_ai_service
+from app.services.prompt_language import language, localized
 from app.services.prompt_service import PromptService
 from app.logger import get_logger
 
@@ -54,14 +55,14 @@ def validate_options_response(result: Dict[str, Any], step: str, max_retries: in
             return False, f"第{i+1}个选项不是字符串类型"
         if not option.strip():
             return False, f"第{i+1}个选项为空"
-        if len(option) > 500:
+        if len(option) > (500 if language.get() == "zh-CN" else 1400):
             return False, f"第{i+1}个选项过长（超过500字符）"
     
     # 根据不同步骤进行特定校验
     if step == "genre":
         # 类型标签应该比较短
         for i, option in enumerate(options):
-            if len(option) > 10:
+            if len(option) > (10 if language.get() == "zh-CN" else 60):
                 return False, f"类型标签【{option}】过长，应该在2-10字之间"
     
     return True, ""
@@ -142,7 +143,11 @@ async def generate_options(
             
             # 如果是重试，在提示词中强调格式要求
             if attempt > 0:
-                system_prompt += f"\n\n⚠️ 这是第{attempt + 1}次生成，请务必严格按照JSON格式返回，确保options数组包含6个有效选项！"
+                system_prompt += localized(
+                    "\nThử lại. Chỉ trả JSON hợp lệ có đúng 6 lựa chọn.",
+                    "\nRetry. Return only valid JSON with exactly 6 options.",
+                    f"\n\n⚠️ 这是第{attempt + 1}次生成，请务必严格按照JSON格式返回，确保options数组包含6个有效选项！",
+                )
             
             # 调用AI生成选项
             # 关键改进：使用递减的temperature以保持后续阶段与前文的一致性
@@ -317,11 +322,19 @@ async def refine_options(
 4. 确保返回6个有效选项
 """
             
-            system_prompt += feedback_instruction
+            system_prompt += localized(
+                f"\nGóp ý của người dùng: {feedback}\nLựa chọn trước: {previous_options}\nĐề xuất 6 lựa chọn mới thể hiện rõ góp ý và giữ nhất quán với bối cảnh.",
+                f"\nUser feedback: {feedback}\nPrevious options: {previous_options}\nGive 6 new options reflecting the feedback and consistent with the context.",
+                feedback_instruction,
+            )
             
             # 如果是重试，强调格式要求
             if attempt > 0:
-                system_prompt += f"\n\n⚠️ 这是第{attempt + 1}次生成，请务必严格按照JSON格式返回！"
+                system_prompt += localized(
+                    "\nThử lại. Chỉ trả JSON hợp lệ có đúng 6 lựa chọn.",
+                    "\nRetry. Return only valid JSON with exactly 6 options.",
+                    f"\n\n⚠️ 这是第{attempt + 1}次生成，请务必严格按照JSON格式返回！",
+                )
             
             # 调用AI生成选项
             temperature = TEMPERATURE_SETTINGS.get(step, 0.7)
@@ -441,13 +454,16 @@ async def quick_generate(
         
         existing_text = "\n".join(existing_info) if existing_info else "暂无信息"
         
+        if language.get() != "zh-CN":
+            existing_text = json.dumps({key: data[key] for key in ("title", "description", "theme", "genre") if data.get(key)}, ensure_ascii=False)
+
         # 获取自定义提示词模板
         system_template = await PromptService.get_template("INSPIRATION_QUICK_COMPLETE", user_id, db)
         
         # 格式化提示词
         prompts = {
             "system": PromptService.format_prompt(system_template, existing=existing_text),
-            "user": "请补全小说信息"
+            "user": localized("Hoàn thiện thông tin tiểu thuyết.", "Complete the novel details.", "请补全小说信息")
         }
         
         # 调用AI - 流式生成并累积文本

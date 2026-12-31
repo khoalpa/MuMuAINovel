@@ -21,6 +21,7 @@ from app.schemas.prompt_template import (
     PromptTemplatePreviewRequest
 )
 from app.services.prompt_service import PromptService
+from app.services.prompt_language import catalog
 from app.logger import get_logger
 
 logger = get_logger(__name__)
@@ -490,7 +491,10 @@ async def import_templates(
                 system_content = system_template["content"].strip()
                 
                 # 比对内容是否与系统默认一致
-                if imported_content == system_content:
+                # A stock template exported in another language is still a default.
+                defaults = {system_content, PromptService.default_chinese(template_key)}
+                defaults.update(catalog(locale).get(template_key) for locale in ("vi-VN", "en-US"))
+                if imported_content in defaults:
                     # 内容一致，删除自定义记录（如果有）
                     if existing:
                         await db.delete(existing)

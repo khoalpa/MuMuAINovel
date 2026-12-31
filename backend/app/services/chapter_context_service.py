@@ -5,6 +5,7 @@ from typing import Dict, Any, Optional, List
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 import json
+import re
 
 from app.models.chapter import Chapter
 from app.models.project import Project
@@ -15,9 +16,87 @@ from app.models.memory import StoryMemory, PlotAnalysis
 from app.models.foreshadow import Foreshadow
 from app.models.relationship import CharacterRelationship, Organization, OrganizationMember
 from app.logger import get_logger
+from app.services.prompt_language import clip, language, localized, tr
 from app.services.knowledge_service import knowledge_service
 
 logger = get_logger(__name__)
+
+
+def closing_passage(content: str, words: int = 80) -> str:
+    """衔接用的上一章正文：中文保留全文，越南语/英语只取结尾段落。
+
+    实测中，提示词末尾附上整章时，小模型会把上一章抄进新章（最多 80% 以上）；
+    取约 200 词仍会抄 7%–26%，约 75 词降到 3%–4%。前情由摘要提供。
+    """
+    if language.get() == "zh-CN":
+        return content
+    kept, count = [], 0
+    for paragraph in reversed([p.strip() for p in content.split("\n") if p.strip()]):
+        size = len(paragraph.split())
+        if kept and count + size > words:
+            break
+        kept.insert(0, paragraph)
+        count += size
+    if count > words:  # 结尾段本身过长：只留最后几句
+        sentences, kept, count = re.split(r'(?<=[.!?…"”])\s+', kept[0]), [], 0
+        for sentence in reversed(sentences):
+            size = len(sentence.split())
+            if kept and count + size > words:
+                break
+            kept.insert(0, sentence)
+            count += size
+        return " ".join(kept)
+    return "\n\n".join(kept)
+
+
+def describe_relationships(character_id: str, relationships: List[Any], names: Dict[str, str]) -> str:
+    """列出角色与他人的关系。
+
+    relationship_name 是"对方对发起者而言的身份"（如 Thu Hạ -> bà Thanh: "bà nội"）。越南语/英语的称呼
+    依赖这一方向，因此反向记录要注明是谁的视角；已有正向记录时不再重复。中文保持原有写法。
+    """
+    own = {r.character_to_id for r in relationships if r.character_from_id == character_id}
+    parts = []
+    for r in relationships:
+        outgoing = r.character_from_id == character_id
+        other = r.character_to_id if outgoing else r.character_from_id
+        name = names.get(other, tr("未知"))
+        label = r.relationship_name or tr("相关")
+        reverse = "" if outgoing else localized(f"theo {name}: {label}", f"as {name} sees it: {label}", "")
+        if not reverse:
+            parts.append(tr("与{0}：{1}", name, label))
+        elif other not in own:
+            parts.append(reverse)
+    return tr("；").join(dict.fromkeys(parts))
+
+
+def career_type_label(career_type: str) -> str:
+    return localized(
+        {"main": "chính", "sub": "phụ"}.get(career_type, career_type),
+        {"main": "primary", "sub": "secondary"}.get(career_type, career_type),
+        career_type,
+    )
+
+
+def match_characters(characters: List[Character], names: List[Any]) -> List[Character]:
+    """按名单筛选角色。
+
+    AI 常在姓名后附注说明（"Lê Thu Hạ (đã hiểu ra sự thật)"），或只写名不写姓
+    （"Thu Hạ"、"Morag"）。只有唯一匹配时才采用部分姓名。
+    """
+    known = {c.name for c in characters}
+    wanted = set()
+    for entry in names:
+        entry = str((entry.get("name") if isinstance(entry, dict) else entry) or "").strip()
+        name = entry if entry in known else re.split(r"\s*[(（:：]", entry, maxsplit=1)[0]
+        if name in known:
+            wanted.add(name)
+        elif name:
+            short = f" {name.lower()} "
+            partial = [n for n in known if short in f" {n.lower()} " or f" {n.lower()} " in short]
+            if len(partial) == 1:
+                wanted.add(partial[0])
+    return [c for c in characters if c.name in wanted]
 
 
 async def _get_knowledge_context(user_id: str, project_id: str, query: str, db: AsyncSession) -> Optional[str]:
@@ -48,17 +127,17 @@ STATUS_LABELS = {
 def _append_current_state_lines(info_lines: List[str], character: Character) -> None:
     """向角色上下文注入分析系统维护的最新状态。"""
     status = character.status or "active"
-    status_label = STATUS_LABELS.get(status, status)
-    status_line = f"  当前状态: {status_label}"
+    status_label = tr(STATUS_LABELS.get(status, status))
+    status_line = tr("  当前状态: {0}", status_label)
     if character.status_changed_chapter:
-        status_line += f"（第{character.status_changed_chapter}章变更）"
+        status_line += tr("（第{0}章变更）", character.status_changed_chapter)
     info_lines.append(status_line)
 
     if character.current_state:
-        current_state = character.current_state[:150] if len(character.current_state) > 150 else character.current_state
-        state_line = f"  当前心理/处境: {current_state}"
+        current_state = clip(character.current_state, 150)
+        state_line = tr("  当前心理/处境: {0}", current_state)
         if character.state_updated_chapter:
-            state_line += f"（第{character.state_updated_chapter}章更新）"
+            state_line += tr("（第{0}章更新）", character.state_updated_chapter)
         info_lines.append(state_line)
 
 
@@ -84,7 +163,7 @@ def _format_memory_query_section(label: str, values: List[str]) -> Optional[str]
     values = [value.strip() for value in values if value and value.strip()]
     if not values:
         return None
-    return f"{label}：{'；'.join(values)}"
+    return tr("{0}：{1}", label, tr("；").join(values))
 
 
 def _select_memories_with_fallback(
@@ -296,7 +375,7 @@ class OneToManyContextBuilder:
         narrative_perspective = (
             temp_narrative_perspective or
             project.narrative_perspective or
-            "第三人称"
+            tr("第三人称")
         )
         
         # 初始化上下文
@@ -406,21 +485,13 @@ class OneToManyContextBuilder:
             try:
                 plan = json.loads(chapter.expansion_plan)
                 # expansion_plan没有plot_summary这个键，
-                outline_content = f"""剧情摘要：{plan.get('plot_summary') or chapter.summary or '无'}
-
-关键事件：
-{chr(10).join(f'- {event}' for event in plan.get('key_events', []))}
-
-角色焦点：{', '.join(plan.get('character_focus', []))}
-情感基调：{plan.get('emotional_tone', '未设定')}
-叙事目标：{plan.get('narrative_goal', '未设定')}
-冲突类型：{plan.get('conflict_type', '未设定')}"""
+                outline_content = tr("剧情摘要：{0}\n\n关键事件：\n{1}\n\n角色焦点：{2}\n情感基调：{3}\n叙事目标：{4}\n冲突类型：{5}", plan.get('plot_summary') or chapter.summary or tr("无"), chr(10).join(f'- {event}' for event in plan.get('key_events', [])), ', '.join(plan.get('character_focus', [])), plan.get('emotional_tone', tr("未设定")), plan.get('narrative_goal', tr("未设定")), plan.get('conflict_type', tr("未设定")))
                 return outline_content
             except json.JSONDecodeError:
                 pass
         
         # 回退到大纲内容
-        return outline.content if outline else chapter.summary or '暂无大纲'
+        return outline.content if outline else chapter.summary or tr("暂无大纲")
     
     async def _build_chapter_characters_1n(
         self,
@@ -439,7 +510,7 @@ class OneToManyContextBuilder:
         all_characters = characters_result.scalars().all()
         
         if not all_characters:
-            return "暂无角色信息", None
+            return tr("暂无角色信息"), None
         
         # 构建全局角色名称映射（用于关系查询）
         all_char_map = {c.id: c.name for c in all_characters}
@@ -456,10 +527,11 @@ class OneToManyContextBuilder:
         # 筛选角色
         characters = all_characters
         if filter_character_names:
-            characters = [c for c in all_characters if c.name in filter_character_names]
+            # 名单无法匹配时使用全部角色，避免整章缺少角色设定
+            characters = match_characters(all_characters, filter_character_names) or all_characters
         
         if not characters:
-            return "暂无相关角色", None
+            return tr("暂无相关角色"), None
         
         # 限制最多10个角色
         characters = characters[:10]
@@ -563,30 +635,30 @@ class OneToManyContextBuilder:
         # === 构建完整版角色信息 ===
         characters_info_parts = []
         for c in characters:
-            entity_type = '组织' if c.is_organization else '角色'
+            entity_type = tr("组织") if c.is_organization else tr("角色")
             role_type_map = {
-                'protagonist': '主角',
-                'antagonist': '反派',
-                'supporting': '配角'
+                'protagonist': tr("主角"),
+                'antagonist': tr("反派"),
+                'supporting': tr("配角")
             }
-            role_type = role_type_map.get(c.role_type, c.role_type or '配角')
+            role_type = role_type_map.get(c.role_type, c.role_type or tr("配角"))
             
-            info_lines = [f"【{c.name}】({entity_type}, {role_type})"]
+            info_lines = [tr("【{0}】({1}, {2})", c.name, entity_type, role_type)]
             
             # 详细属性
             if c.age:
-                info_lines.append(f"  年龄: {c.age}")
+                info_lines.append(tr("  年龄: {0}", c.age))
             if c.gender:
-                info_lines.append(f"  性别: {c.gender}")
+                info_lines.append(tr("  性别: {0}", c.gender))
             if c.appearance:
-                appearance_preview = c.appearance[:100] if len(c.appearance) > 100 else c.appearance
-                info_lines.append(f"  外貌: {appearance_preview}")
+                appearance_preview = clip(c.appearance, 100)
+                info_lines.append(tr("  外貌: {0}", appearance_preview))
             if c.personality:
-                personality_preview = c.personality[:100] if len(c.personality) > 100 else c.personality
-                info_lines.append(f"  性格: {personality_preview}")
+                personality_preview = clip(c.personality, 100)
+                info_lines.append(tr("  性格: {0}", personality_preview))
             if c.background:
-                background_preview = c.background[:150] if len(c.background) > 150 else c.background
-                info_lines.append(f"  背景: {background_preview}")
+                background_preview = clip(c.background, 150)
+                info_lines.append(tr("  背景: {0}", background_preview))
             _append_current_state_lines(info_lines, c)
             
             # 职业信息
@@ -598,66 +670,58 @@ class OneToManyContextBuilder:
                         if career:
                             try:
                                 stages = json.loads(career.stages) if isinstance(career.stages, str) else career.stages
-                                stage_name = f'第{cc.current_stage}阶'
+                                stage_name = tr("第{0}阶", cc.current_stage)
                                 for stage in (stages or []):
                                     if stage.get('level') == cc.current_stage:
                                         stage_name = stage.get('name', stage_name)
                                         break
                             except (json.JSONDecodeError, AttributeError, TypeError):
-                                stage_name = f'第{cc.current_stage}阶'
-                            info_lines.append(f"  主职业: {career.name} ({cc.current_stage}/{career.max_stage}阶 - {stage_name})")
+                                stage_name = tr("第{0}阶", cc.current_stage)
+                            info_lines.append(tr("  主职业: {0} ({1}/{2}阶 - {3})", career.name, cc.current_stage, career.max_stage, stage_name))
                 if career_rel['sub']:
                     for cc in career_rel['sub']:
                         career = careers_map.get(cc.career_id)
                         if career:
                             try:
                                 stages = json.loads(career.stages) if isinstance(career.stages, str) else career.stages
-                                stage_name = f'第{cc.current_stage}阶'
+                                stage_name = tr("第{0}阶", cc.current_stage)
                                 for stage in (stages or []):
                                     if stage.get('level') == cc.current_stage:
                                         stage_name = stage.get('name', stage_name)
                                         break
                             except (json.JSONDecodeError, AttributeError, TypeError):
-                                stage_name = f'第{cc.current_stage}阶'
-                            info_lines.append(f"  副职业: {career.name} ({cc.current_stage}/{career.max_stage}阶 - {stage_name})")
+                                stage_name = tr("第{0}阶", cc.current_stage)
+                            info_lines.append(tr("  副职业: {0} ({1}/{2}阶 - {3})", career.name, cc.current_stage, career.max_stage, stage_name))
             elif not c.is_organization and c.main_career_id:
                 career = careers_map.get(c.main_career_id)
                 if career:
                     stage = c.main_career_stage or 1
-                    info_lines.append(f"  主职业: {career.name}（第{stage}阶段）")
+                    info_lines.append(tr("  主职业: {0}（第{1}阶段）", career.name, stage))
             
             # 角色关系
             if not c.is_organization and c.id in char_rels_map:
                 rels = char_rels_map[c.id]
                 if rels:
-                    rel_parts = []
-                    for r in rels:
-                        if r.character_from_id == c.id:
-                            target_name = all_char_map.get(r.character_to_id, "未知")
-                        else:
-                            target_name = all_char_map.get(r.character_from_id, "未知")
-                        rel_name = r.relationship_name or "相关"
-                        rel_parts.append(f"与{target_name}：{rel_name}")
-                    info_lines.append(f"  关系网络: {'；'.join(rel_parts)}")
+                    info_lines.append(tr("  关系网络: {0}", describe_relationships(c.id, rels, all_char_map)))
             
             # 组织归属
             if not c.is_organization and c.id in org_memberships_map:
                 memberships = org_memberships_map[c.id]
                 if memberships:
-                    org_parts = [f"{org_name}（{m.position}）" for m, org_name in memberships[:2]]
-                    info_lines.append(f"  组织归属: {'、'.join(org_parts)}")
+                    org_parts = [tr("{0}（{1}）", org_name, m.position) for m, org_name in memberships[:2]]
+                    info_lines.append(tr("  组织归属: {0}", tr("、").join(org_parts)))
             
             # 组织特有信息
             if c.is_organization:
                 if c.organization_type:
-                    info_lines.append(f"  组织类型: {c.organization_type}")
+                    info_lines.append(tr("  组织类型: {0}", c.organization_type))
                 if c.organization_purpose:
-                    info_lines.append(f"  组织目的: {c.organization_purpose[:100]}")
+                    info_lines.append(tr("  组织目的: {0}", clip(c.organization_purpose, 100)))
                 if c.id in org_members_map:
                     members = org_members_map[c.id]
                     if members:
-                        member_parts = [f"{name}（{m.position}）" for m, name in members[:5]]
-                        info_lines.append(f"  组织成员: {'、'.join(member_parts)}")
+                        member_parts = [tr("{0}（{1}）", name, m.position) for m, name in members[:5]]
+                        info_lines.append(tr("  组织成员: {0}", tr("、").join(member_parts)))
             
             characters_info_parts.append("\n".join(info_lines))
         
@@ -668,24 +732,24 @@ class OneToManyContextBuilder:
         careers_info_parts = []
         if careers_map:
             for career_id, career in careers_map.items():
-                career_lines = [f"{career.name} ({career.type}职业)"]
+                career_lines = [tr("{0} ({1}职业)", career.name, career_type_label(career.type))]
                 if career.description:
-                    career_lines.append(f"  描述: {career.description}")
+                    career_lines.append(tr("  描述: {0}", career.description))
                 if career.category:
-                    career_lines.append(f"  分类: {career.category}")
+                    career_lines.append(tr("  分类: {0}", career.category))
                 try:
                     stages = json.loads(career.stages) if isinstance(career.stages, str) else career.stages
                     if stages:
-                        career_lines.append(f"  阶段体系: (共{career.max_stage}阶)")
+                        career_lines.append(tr("  阶段体系: (共{0}阶)", career.max_stage))
                         for stage in stages:
                             level = stage.get('level', '?')
-                            name = stage.get('name', '未命名')
+                            name = stage.get('name', tr("未命名"))
                             desc = stage.get('description', '')
-                            career_lines.append(f"    {level}阶-{name}: {desc}")
+                            career_lines.append(tr("    {0}阶-{1}: {2}", level, name, desc))
                 except (json.JSONDecodeError, AttributeError, TypeError):
-                    career_lines.append(f"  阶段体系: 共{career.max_stage}阶")
+                    career_lines.append(tr("  阶段体系: 共{0}阶", career.max_stage))
                 if career.special_abilities:
-                    career_lines.append(f"  特殊能力: {career.special_abilities}")
+                    career_lines.append(tr("  特殊能力: {0}", career.special_abilities))
                 careers_info_parts.append("\n".join(career_lines))
         
         careers_result_str = None
@@ -738,12 +802,12 @@ class OneToManyContextBuilder:
                     for chapter_id, plot_points, character_states in analysis_result.all()
                 }
             
-            lines = ["【最近章节规划】"]
+            lines = [tr("【最近章节规划】")]
             for ch_id, ch_num, ch_title, expansion_plan, summary in recent_chapters:
                 real_summary = summary_map.get(ch_id)
                 analysis = analysis_map.get(ch_id)
                 if real_summary:
-                    line = f"第{ch_num}章《{ch_title}》：{real_summary[:180]}"
+                    line = tr("第{0}章《{1}》：{2}", ch_num, ch_title, clip(real_summary, 180))
                     if analysis and analysis.get("plot_points"):
                         points = []
                         for point in analysis["plot_points"][:3]:
@@ -753,23 +817,23 @@ class OneToManyContextBuilder:
                                 points.append(str(point))
                         points = [p for p in points if p]
                         if points:
-                            line += f"（真实情节点：{'；'.join(points)}）"
+                            line += tr("（真实情节点：{0}）", tr("；").join(points))
                     lines.append(line)
                 elif expansion_plan:
                     try:
                         plan = json.loads(expansion_plan)
                         plot_summary = plan.get('plot_summary', '')
                         key_events = plan.get('key_events', [])
-                        events_str = '；'.join(key_events[:3]) if key_events else ''
-                        line = f"第{ch_num}章《{ch_title}》：{plot_summary}"
+                        events_str = tr("；").join(key_events[:3]) if key_events else ''
+                        line = tr("第{0}章《{1}》：{2}", ch_num, ch_title, plot_summary)
                         if events_str:
-                            line += f"（关键事件：{events_str}）"
+                            line += tr("（关键事件：{0}）", events_str)
                         lines.append(line)
                     except json.JSONDecodeError:
                         if summary:
-                            lines.append(f"第{ch_num}章《{ch_title}》：{summary[:100]}")
+                            lines.append(tr("第{0}章《{1}》：{2}", ch_num, ch_title, clip(summary, 100)))
                 elif summary:
-                    lines.append(f"第{ch_num}章《{ch_title}》：{summary[:100]}")
+                    lines.append(tr("第{0}章《{1}》：{2}", ch_num, ch_title, clip(summary, 100)))
             
             if len(lines) <= 1:
                 return None
@@ -815,11 +879,11 @@ class OneToManyContextBuilder:
             if not filtered_memories:
                 return None
             
-            memory_lines = ["【相关记忆】"]
+            memory_lines = [tr("【相关记忆】")]
             for mem in filtered_memories[:self.MEMORY_CONTEXT_LIMIT]:
                 similarity = mem.get('similarity', 0)
-                content = mem.get('content', '')[:100]
-                memory_lines.append(f"- (相关度:{similarity:.2f}) {content}")
+                content = clip(mem.get('content', ''), 100)
+                memory_lines.append(tr("- (相关度:{0:.2f}) {1}", similarity, content))
             
             return "\n".join(memory_lines) if len(memory_lines) > 1 else None
             
@@ -838,19 +902,19 @@ class OneToManyContextBuilder:
             try:
                 plan = json.loads(chapter.expansion_plan)
                 sections.extend(filter(None, [
-                    _format_memory_query_section("人物", _stringify_list_items(plan.get("character_focus"), limit=8)),
-                    _format_memory_query_section("关键事件", _stringify_list_items(plan.get("key_events"), limit=6)),
-                    _format_memory_query_section("叙事目标", _stringify_list_items(plan.get("narrative_goal"), limit=1)),
-                    _format_memory_query_section("冲突", _stringify_list_items(plan.get("conflict_type"), limit=1)),
-                    _format_memory_query_section("情绪", _stringify_list_items(plan.get("emotional_tone"), limit=1)),
+                    _format_memory_query_section(tr("人物"), _stringify_list_items(plan.get("character_focus"), limit=8)),
+                    _format_memory_query_section(tr("关键事件"), _stringify_list_items(plan.get("key_events"), limit=6)),
+                    _format_memory_query_section(tr("叙事目标"), _stringify_list_items(plan.get("narrative_goal"), limit=1)),
+                    _format_memory_query_section(tr("冲突"), _stringify_list_items(plan.get("conflict_type"), limit=1)),
+                    _format_memory_query_section(tr("情绪"), _stringify_list_items(plan.get("emotional_tone"), limit=1)),
                 ]))
             except json.JSONDecodeError:
                 logger.warning(f"  ⚠️ [1-N] expansion_plan解析失败，使用章节大纲兜底: chapter={chapter.id}")
 
         if sections:
-            return "\n".join(sections)[:800]
+            return clip("\n".join(sections), 800)
 
-        return chapter_outline[:500].replace('\n', ' ')
+        return clip(chapter_outline, 500).replace('\n', ' ')
     
     async def _get_last_ending_enhanced(
         self,
@@ -885,7 +949,7 @@ class OneToManyContextBuilder:
         if prev_chapter.content:
             content = prev_chapter.content.strip()
             if max_length is None or len(content) <= max_length:
-                result_info['ending_text'] = content
+                result_info['ending_text'] = closing_passage(content)
             else:
                 result_info['ending_text'] = content[-max_length:]
         
@@ -900,13 +964,13 @@ class OneToManyContextBuilder:
         summary_mem = summary_result.scalar_one_or_none()
         
         if summary_mem:
-            result_info['summary'] = summary_mem[:300]
+            result_info['summary'] = clip(summary_mem, 300)
         elif prev_chapter.summary:
-            result_info['summary'] = prev_chapter.summary[:300]
+            result_info['summary'] = clip(prev_chapter.summary, 300)
         elif prev_chapter.expansion_plan:
             try:
                 plan = json.loads(prev_chapter.expansion_plan)
-                result_info['summary'] = plan.get('plot_summary', '')[:300]
+                result_info['summary'] = clip(plan.get('plot_summary', ''), 300)
             except json.JSONDecodeError:
                 pass
         
@@ -953,10 +1017,7 @@ class OneToManyContextBuilder:
         if not style_content:
             return ""
         
-        if len(style_content) <= self.STYLE_MAX_LENGTH:
-            return style_content
-        
-        return style_content[:self.STYLE_MAX_LENGTH] + "..."
+        return clip(style_content, self.STYLE_MAX_LENGTH, "...")
     
     async def _get_relevant_memories(
         self,
@@ -999,11 +1060,11 @@ class OneToManyContextBuilder:
         if not relevant:
             return None
         
-        lines = ["【相关记忆】"]
+        lines = [tr("【相关记忆】")]
         current_length = 0
         
         for mem in relevant:
-            content = mem.get('content', '')[:80]
+            content = clip(mem.get('content', ''), 80)
             text = f"- {content}"
             if current_length + len(text) > max_length:
                 break
@@ -1040,13 +1101,13 @@ class OneToManyContextBuilder:
             )
             
             if must_resolve:
-                lines.append("【🎯 本章必须回收的伏笔】")
+                lines.append(tr("【🎯 本章必须回收的伏笔】"))
                 for f in must_resolve:
                     lines.append(f"- {f.title}")
-                    lines.append(f"  埋入章节：第{f.plant_chapter_number}章")
-                    lines.append(f"  伏笔内容：{f.content[:100]}{'...' if len(f.content) > 100 else ''}")
+                    lines.append(tr("  埋入章节：第{0}章", f.plant_chapter_number))
+                    lines.append(tr("  伏笔内容：{0}", clip(f.content, 100, "...")))
                     if f.resolution_notes:
-                        lines.append(f"  回收提示：{f.resolution_notes}")
+                        lines.append(tr("  回收提示：{0}", f.resolution_notes))
                     lines.append("")
             
             # 2. 超期未回收的伏笔
@@ -1057,12 +1118,12 @@ class OneToManyContextBuilder:
             )
             
             if overdue:
-                lines.append("【⚠️ 超期待回收伏笔】")
+                lines.append(tr("【⚠️ 超期待回收伏笔】"))
                 for f in overdue[:3]:  # 最多显示3个
                     overdue_chapters = chapter_number - (f.target_resolve_chapter_number or 0)
-                    lines.append(f"- {f.title} [已超期{overdue_chapters}章]")
-                    lines.append(f"  埋入章节：第{f.plant_chapter_number}章，原计划第{f.target_resolve_chapter_number}章回收")
-                    lines.append(f"  伏笔内容：{f.content[:80]}...")
+                    lines.append(tr("- {0} [已超期{1}章]", f.title, overdue_chapters))
+                    lines.append(tr("  埋入章节：第{0}章，原计划第{1}章回收", f.plant_chapter_number, f.target_resolve_chapter_number))
+                    lines.append(tr("  伏笔内容：{0}...", clip(f.content, 80)))
                     lines.append("")
             
             # 3. 即将到期的伏笔（未来3章内）
@@ -1078,10 +1139,10 @@ class OneToManyContextBuilder:
                                if (f.target_resolve_chapter_number or 0) > chapter_number]
             
             if upcoming_filtered:
-                lines.append("【📋 即将到期的伏笔（仅供参考）】")
+                lines.append(tr("【📋 即将到期的伏笔（仅供参考）】"))
                 for f in upcoming_filtered[:3]:  # 最多显示3个
                     remaining = (f.target_resolve_chapter_number or 0) - chapter_number
-                    lines.append(f"- {f.title}（计划第{f.target_resolve_chapter_number}章回收，还有{remaining}章）")
+                    lines.append(tr("- {0}（计划第{1}章回收，还有{2}章）", f.title, f.target_resolve_chapter_number, remaining))
                 lines.append("")
             
             return "\n".join(lines) if lines else None
@@ -1240,7 +1301,7 @@ class OneToOneContextBuilder:
             
             if prev_chapter and prev_chapter.content:
                 content = prev_chapter.content.strip()
-                context.continuation_point = content
+                context.continuation_point = closing_passage(content)
                 logger.info(f"  ✅ P1-上一章完整正文: {len(context.continuation_point)}字符")
                 
                 # 获取上一章摘要（优先从记忆系统获取，其次使用章节摘要）
@@ -1254,10 +1315,10 @@ class OneToOneContextBuilder:
                 summary_mem = summary_result.scalar_one_or_none()
                 
                 if summary_mem:
-                    context.previous_chapter_summary = summary_mem[:300]
+                    context.previous_chapter_summary = clip(summary_mem, 300)
                     logger.info(f"  ✅ P1-上一章摘要(记忆): {len(context.previous_chapter_summary)}字符")
                 elif prev_chapter.summary:
-                    context.previous_chapter_summary = prev_chapter.summary[:300]
+                    context.previous_chapter_summary = clip(prev_chapter.summary, 300)
                     logger.info(f"  ✅ P1-上一章摘要(章节): {len(context.previous_chapter_summary)}字符")
                 else:
                     context.previous_chapter_summary = None
@@ -1291,9 +1352,8 @@ class OneToOneContextBuilder:
             characters_result = await db.execute(
                 select(Character)
                 .where(Character.project_id == project.id)
-                .where(Character.name.in_(character_names))
             )
-            characters = characters_result.scalars().all()
+            characters = match_characters(characters_result.scalars().all(), character_names)
             
             if characters:
                 # 构建包含职业信息的角色上下文和职业详情
@@ -1308,11 +1368,11 @@ class OneToOneContextBuilder:
                 logger.info(f"  ✅ P1-角色信息: {len(context.chapter_characters)}字符")
                 logger.info(f"  ✅ P1-职业信息: {len(context.chapter_careers or '')}字符")
             else:
-                context.chapter_characters = "暂无角色信息"
+                context.chapter_characters = tr("暂无角色信息")
                 context.chapter_careers = None
                 logger.info(f"  ⚠️ P1-角色信息: 筛选后无匹配角色")
         else:
-            context.chapter_characters = "暂无角色信息"
+            context.chapter_characters = tr("暂无角色信息")
             context.chapter_careers = None
             logger.info(f"  ⚠️ P1-角色信息: 无")
         
@@ -1350,11 +1410,11 @@ class OneToOneContextBuilder:
                 )
                 
                 if filtered_memories:
-                    memory_lines = ["【相关记忆】"]
+                    memory_lines = [tr("【相关记忆】")]
                     for mem in filtered_memories[:self.MEMORY_CONTEXT_LIMIT]:
                         similarity = mem.get('similarity', 0)
-                        content = mem.get('content', '')[:100]
-                        memory_lines.append(f"- (相关度:{similarity:.2f}) {content}")
+                        content = clip(mem.get('content', ''), 100)
+                        memory_lines.append(tr("- (相关度:{0:.2f}) {1}", similarity, content))
                     
                     context.relevant_memories = "\n".join(memory_lines)
                     logger.info(f"  ✅ P2-相关记忆: {len(filtered_memories)}条 (相关度>0.6, 共搜索{len(relevant_memories)}条)")
@@ -1444,13 +1504,13 @@ class OneToOneContextBuilder:
                     for chapter_id, plot_points in analysis_result.all()
                 }
 
-            lines = [f"【最近{len(recent_chapters)}章剧情摘要】"]
+            lines = [tr("【最近{0}章剧情摘要】", len(recent_chapters))]
             for ch_id, ch_num, ch_title, summary in recent_chapters:
                 real_summary = summary_map.get(ch_id) or summary
                 if real_summary:
-                    line = f"第{ch_num}章《{ch_title}》：{real_summary[:180]}"
+                    line = tr("第{0}章《{1}》：{2}", ch_num, ch_title, clip(real_summary, 180))
                 else:
-                    line = f"第{ch_num}章《{ch_title}》"
+                    line = tr("第{0}章《{1}》", ch_num, ch_title)
 
                 plot_points = analysis_map.get(ch_id) or []
                 points = []
@@ -1461,7 +1521,7 @@ class OneToOneContextBuilder:
                         points.append(str(point))
                 points = [p for p in points if p]
                 if points:
-                    line += f"（关键情节点：{'；'.join(points)}）"
+                    line += tr("（关键情节点：{0}）", tr("；").join(points))
                 lines.append(line)
 
             return "\n".join(lines) if len(lines) > 1 else None
@@ -1495,23 +1555,23 @@ class OneToOneContextBuilder:
                         character_names.append(item.strip())
 
                 sections.extend(filter(None, [
-                    _format_memory_query_section("人物", character_names[:8]),
-                    _format_memory_query_section("组织", organization_names[:5]),
-                    _format_memory_query_section("关键事件", _stringify_list_items(structure.get("key_points"), limit=6)),
-                    _format_memory_query_section("叙事目标", _stringify_list_items(structure.get("goal"), limit=1)),
-                    _format_memory_query_section("场景", _stringify_list_items(structure.get("scenes"), limit=2)),
-                    _format_memory_query_section("情绪", _stringify_list_items(structure.get("emotion"), limit=1)),
+                    _format_memory_query_section(tr("人物"), character_names[:8]),
+                    _format_memory_query_section(tr("组织"), organization_names[:5]),
+                    _format_memory_query_section(tr("关键事件"), _stringify_list_items(structure.get("key_points"), limit=6)),
+                    _format_memory_query_section(tr("叙事目标"), _stringify_list_items(structure.get("goal"), limit=1)),
+                    _format_memory_query_section(tr("场景"), _stringify_list_items(structure.get("scenes"), limit=2)),
+                    _format_memory_query_section(tr("情绪"), _stringify_list_items(structure.get("emotion"), limit=1)),
                 ]))
 
                 if not sections and structure.get("summary"):
-                    sections.append(f"概要：{str(structure['summary'])[:200]}")
+                    sections.append(tr("概要：{0}", clip(str(structure['summary']), 200)))
             except json.JSONDecodeError:
                 logger.warning(f"  ⚠️ [1-1] outline.structure解析失败，使用章节大纲兜底: outline={outline.id}")
 
         if sections:
-            return "\n".join(sections)[:900]
+            return clip("\n".join(sections), 900)
 
-        return chapter_outline[:500].replace('\n', ' ')
+        return clip(chapter_outline, 500).replace('\n', ' ')
     
     def _build_outline_from_structure(
         self,
@@ -1526,29 +1586,29 @@ class OneToOneContextBuilder:
                 outline_parts = []
                 
                 if structure.get('summary'):
-                    outline_parts.append(f"【章节概要】\n{structure['summary']}")
+                    outline_parts.append(tr("【章节概要】\n{0}", structure['summary']))
                 
                 if structure.get('scenes'):
                     scenes_text = "\n".join([f"- {scene}" for scene in structure['scenes']])
-                    outline_parts.append(f"【场景设定】\n{scenes_text}")
+                    outline_parts.append(tr("【场景设定】\n{0}", scenes_text))
                 
                 if structure.get('key_points'):
                     points_text = "\n".join([f"- {point}" for point in structure['key_points']])
-                    outline_parts.append(f"【情节要点】\n{points_text}")
+                    outline_parts.append(tr("【情节要点】\n{0}", points_text))
                 
                 if structure.get('emotion'):
-                    outline_parts.append(f"【情感基调】\n{structure['emotion']}")
+                    outline_parts.append(tr("【情感基调】\n{0}", structure['emotion']))
                 
                 if structure.get('goal'):
-                    outline_parts.append(f"【叙事目标】\n{structure['goal']}")
+                    outline_parts.append(tr("【叙事目标】\n{0}", structure['goal']))
                 
                 return "\n\n".join(outline_parts)
                 
             except json.JSONDecodeError as e:
                 logger.error(f"  ❌ 解析outline.structure失败: {e}")
-                return outline.content if outline else "暂无大纲"
+                return outline.content if outline else tr("暂无大纲")
         else:
-            return outline.content if outline else "暂无大纲"
+            return outline.content if outline else tr("暂无大纲")
     
     async def _build_characters_and_careers(
         self,
@@ -1572,11 +1632,11 @@ class OneToOneContextBuilder:
             tuple: (角色信息字符串, 职业信息字符串)
         """
         if not characters:
-            return '暂无角色信息', None
+            return tr("暂无角色信息"), None
         
         # 如果提供了筛选名单，只保留匹配的角色
         if filter_character_names:
-            filtered_characters = [c for c in characters if c.name in filter_character_names]
+            filtered_characters = match_characters(characters, filter_character_names)
             if not filtered_characters:
                 logger.warning(f"筛选后无匹配角色，使用全部角色。筛选名单: {filter_character_names}")
                 filtered_characters = characters
@@ -1587,7 +1647,7 @@ class OneToOneContextBuilder:
         # 获取角色ID列表
         character_ids = [c.id for c in characters]
         if not character_ids:
-            return '暂无角色信息', None
+            return tr("暂无角色信息"), None
         
         # 重新查询角色的完整数据（确保获取所有字段）
         full_characters_result = await db.execute(
@@ -1635,31 +1695,31 @@ class OneToOneContextBuilder:
                 continue
             
             # === 角色基本信息 ===
-            entity_type = '组织' if c.is_organization else '角色'
+            entity_type = tr("组织") if c.is_organization else tr("角色")
             role_type_map = {
-                'protagonist': '主角',
-                'antagonist': '反派',
-                'supporting': '配角'
+                'protagonist': tr("主角"),
+                'antagonist': tr("反派"),
+                'supporting': tr("配角")
             }
-            role_type = role_type_map.get(c.role_type, c.role_type or '配角')
+            role_type = role_type_map.get(c.role_type, c.role_type or tr("配角"))
             
             # 构建基本信息行
-            info_lines = [f"【{c.name}】({entity_type}, {role_type})"]
+            info_lines = [tr("【{0}】({1}, {2})", c.name, entity_type, role_type)]
             
             # === 角色详细属性 ===
             if c.age:
-                info_lines.append(f"  年龄: {c.age}")
+                info_lines.append(tr("  年龄: {0}", c.age))
             if c.gender:
-                info_lines.append(f"  性别: {c.gender}")
+                info_lines.append(tr("  性别: {0}", c.gender))
             if c.appearance:
-                appearance_preview = c.appearance[:100] if len(c.appearance) > 100 else c.appearance
-                info_lines.append(f"  外貌: {appearance_preview}")
+                appearance_preview = clip(c.appearance, 100)
+                info_lines.append(tr("  外貌: {0}", appearance_preview))
             if c.personality:
-                personality_preview = c.personality[:100] if len(c.personality) > 100 else c.personality
-                info_lines.append(f"  性格: {personality_preview}")
+                personality_preview = clip(c.personality, 100)
+                info_lines.append(tr("  性格: {0}", personality_preview))
             if c.background:
-                background_preview = c.background[:150] if len(c.background) > 150 else c.background
-                info_lines.append(f"  背景: {background_preview}")
+                background_preview = clip(c.background, 150)
+                info_lines.append(tr("  背景: {0}", background_preview))
             
             # === 职业信息（完整数据）===
             if char_id in char_career_relations:
@@ -1679,18 +1739,18 @@ class OneToOneContextBuilder:
                                         current_stage_info = stage
                                         break
                                 
-                                stage_name = current_stage_info.get('name', f'第{cc.current_stage}阶') if current_stage_info else f'第{cc.current_stage}阶'
+                                stage_name = current_stage_info.get('name', tr("第{0}阶", cc.current_stage)) if current_stage_info else tr("第{0}阶", cc.current_stage)
                             except (json.JSONDecodeError, AttributeError, TypeError) as e:
                                 logger.warning(f"解析职业阶段信息失败: {e}")
-                                stage_name = f'第{cc.current_stage}阶'
+                                stage_name = tr("第{0}阶", cc.current_stage)
                                 stage_desc = ''
                             
                             # 构建主职业信息（只显示引用，详细信息在下面的"本章职业"部分）
-                            info_lines.append(f"  主职业: {career.name} ({cc.current_stage}/{career.max_stage}阶 - {stage_name})")
+                            info_lines.append(tr("  主职业: {0} ({1}/{2}阶 - {3})", career.name, cc.current_stage, career.max_stage, stage_name))
                 
                 # 副职业
                 if career_relations['sub']:
-                    info_lines.append(f"  副职业:")
+                    info_lines.append(tr("  副职业:"))
                     for cc in career_relations['sub']:
                         career = careers_map.get(cc.career_id)
                         if career:
@@ -1702,12 +1762,12 @@ class OneToOneContextBuilder:
                                     if stage.get('level') == cc.current_stage:
                                         current_stage_info = stage
                                         break
-                                stage_name = current_stage_info.get('name', f'第{cc.current_stage}阶') if current_stage_info else f'第{cc.current_stage}阶'
+                                stage_name = current_stage_info.get('name', tr("第{0}阶", cc.current_stage)) if current_stage_info else tr("第{0}阶", cc.current_stage)
                             except (json.JSONDecodeError, AttributeError, TypeError):
-                                stage_name = f'第{cc.current_stage}阶'
+                                stage_name = tr("第{0}阶", cc.current_stage)
                             
                             # 副职业也只显示引用
-                            info_lines.append(f"    - {career.name} ({cc.current_stage}/{career.max_stage}阶 - {stage_name})")
+                            info_lines.append(tr("    - {0} ({1}/{2}阶 - {3})", career.name, cc.current_stage, career.max_stage, stage_name))
             
             # === 角色关系信息 ===
             if not c.is_organization:
@@ -1733,22 +1793,14 @@ class OneToOneContextBuilder:
                             select(Character.id, Character.name).where(Character.id.in_(related_ids))
                         )
                         name_map = {row.id: row.name for row in names_result}
-                        rel_parts = []
-                        for r in rels:
-                            if r.character_from_id == c.id:
-                                target_name = name_map.get(r.character_to_id, "未知")
-                            else:
-                                target_name = name_map.get(r.character_from_id, "未知")
-                            rel_name = r.relationship_name or "相关"
-                            rel_parts.append(f"与{target_name}：{rel_name}")
-                        info_lines.append(f"  关系网络: {'；'.join(rel_parts)}")
+                        info_lines.append(tr("  关系网络: {0}", describe_relationships(c.id, rels, name_map)))
             
             # === 组织特有信息 ===
             if c.is_organization:
                 if c.organization_type:
-                    info_lines.append(f"  组织类型: {c.organization_type}")
+                    info_lines.append(tr("  组织类型: {0}", c.organization_type))
                 if c.organization_purpose:
-                    info_lines.append(f"  组织目的: {c.organization_purpose[:100]}")
+                    info_lines.append(tr("  组织目的: {0}", clip(c.organization_purpose, 100)))
                 # 从 OrganizationMember 表动态查询组织成员
                 org_result = await db.execute(
                     select(Organization).where(Organization.character_id == c.id)
@@ -1762,8 +1814,8 @@ class OneToOneContextBuilder:
                     )
                     members = members_result.all()
                     if members:
-                        member_parts = [f"{name}（{m.position}）" for m, name in members]
-                        info_lines.append(f"  组织成员: {'、'.join(member_parts)[:100]}")
+                        member_parts = [tr("{0}（{1}）", name, m.position) for m, name in members]
+                        info_lines.append(tr("  组织成员: {0}", clip(tr("、").join(member_parts), 100)))
             
             # 组合完整信息
             full_info = "\n".join(info_lines)
@@ -1776,41 +1828,41 @@ class OneToOneContextBuilder:
         careers_info_parts = []
         if careers_map:
             for career_id, career in careers_map.items():
-                career_lines = [f"{career.name} ({career.type}职业)"]
+                career_lines = [tr("{0} ({1}职业)", career.name, career_type_label(career.type))]
                 
                 # 职业描述
                 if career.description:
-                    career_lines.append(f"  描述: {career.description}")
+                    career_lines.append(tr("  描述: {0}", career.description))
                 
                 # 职业分类
                 if career.category:
-                    career_lines.append(f"  分类: {career.category}")
+                    career_lines.append(tr("  分类: {0}", career.category))
                 
                 # 阶段体系
                 try:
                     stages = json.loads(career.stages) if isinstance(career.stages, str) else career.stages
                     if stages:
-                        career_lines.append(f"  阶段体系: (共{career.max_stage}阶)")
+                        career_lines.append(tr("  阶段体系: (共{0}阶)", career.max_stage))
                         for stage in stages:  # 显示所有阶段
                             level = stage.get('level', '?')
-                            name = stage.get('name', '未命名')
+                            name = stage.get('name', tr("未命名"))
                             desc = stage.get('description', '')
-                            career_lines.append(f"    {level}阶-{name}: {desc}")
+                            career_lines.append(tr("    {0}阶-{1}: {2}", level, name, desc))
                 except (json.JSONDecodeError, AttributeError, TypeError) as e:
                     logger.warning(f"解析职业阶段失败: {e}")
-                    career_lines.append(f"  阶段体系: 共{career.max_stage}阶")
+                    career_lines.append(tr("  阶段体系: 共{0}阶", career.max_stage))
                 
                 # 职业要求
                 if career.requirements:
-                    career_lines.append(f"  职业要求: {career.requirements}")
+                    career_lines.append(tr("  职业要求: {0}", career.requirements))
                 
                 # 特殊能力
                 if career.special_abilities:
-                    career_lines.append(f"  特殊能力: {career.special_abilities}")
+                    career_lines.append(tr("  特殊能力: {0}", career.special_abilities))
                 
                 # 世界观规则
                 if career.worldview_rules:
-                    career_lines.append(f"  世界观规则: {career.worldview_rules}")
+                    career_lines.append(tr("  世界观规则: {0}", career.worldview_rules))
                 
                 # 属性加成
                 if career.attribute_bonuses:
@@ -1818,7 +1870,7 @@ class OneToOneContextBuilder:
                         bonuses = json.loads(career.attribute_bonuses) if isinstance(career.attribute_bonuses, str) else career.attribute_bonuses
                         if bonuses:
                             bonus_str = ", ".join([f"{k}:{v}" for k, v in bonuses.items()])
-                            career_lines.append(f"  属性加成: {bonus_str}")
+                            career_lines.append(tr("  属性加成: {0}", bonus_str))
                     except (json.JSONDecodeError, AttributeError, TypeError):
                         pass
                 
@@ -1861,13 +1913,13 @@ class OneToOneContextBuilder:
             )
             
             if must_resolve:
-                lines.append("【🎯 本章必须回收的伏笔】")
+                lines.append(tr("【🎯 本章必须回收的伏笔】"))
                 for f in must_resolve:
                     lines.append(f"- {f.title}")
-                    lines.append(f"  埋入章节：第{f.plant_chapter_number}章")
-                    lines.append(f"  伏笔内容：{f.content[:100]}{'...' if len(f.content) > 100 else ''}")
+                    lines.append(tr("  埋入章节：第{0}章", f.plant_chapter_number))
+                    lines.append(tr("  伏笔内容：{0}", clip(f.content, 100, "...")))
                     if f.resolution_notes:
-                        lines.append(f"  回收提示：{f.resolution_notes}")
+                        lines.append(tr("  回收提示：{0}", f.resolution_notes))
                     lines.append("")
             
             # 2. 超期未回收的伏笔
@@ -1878,12 +1930,12 @@ class OneToOneContextBuilder:
             )
             
             if overdue:
-                lines.append("【⚠️ 超期待回收伏笔】")
+                lines.append(tr("【⚠️ 超期待回收伏笔】"))
                 for f in overdue[:3]:  # 最多显示3个
                     overdue_chapters = chapter_number - (f.target_resolve_chapter_number or 0)
-                    lines.append(f"- {f.title} [已超期{overdue_chapters}章]")
-                    lines.append(f"  埋入章节：第{f.plant_chapter_number}章，原计划第{f.target_resolve_chapter_number}章回收")
-                    lines.append(f"  伏笔内容：{f.content[:80]}...")
+                    lines.append(tr("- {0} [已超期{1}章]", f.title, overdue_chapters))
+                    lines.append(tr("  埋入章节：第{0}章，原计划第{1}章回收", f.plant_chapter_number, f.target_resolve_chapter_number))
+                    lines.append(tr("  伏笔内容：{0}...", clip(f.content, 80)))
                     lines.append("")
             
             # 3. 即将到期的伏笔（未来3章内）
@@ -1899,10 +1951,10 @@ class OneToOneContextBuilder:
                                if (f.target_resolve_chapter_number or 0) > chapter_number]
             
             if upcoming_filtered:
-                lines.append("【📋 即将到期的伏笔（仅供参考）】")
+                lines.append(tr("【📋 即将到期的伏笔（仅供参考）】"))
                 for f in upcoming_filtered[:3]:  # 最多显示3个
                     remaining = (f.target_resolve_chapter_number or 0) - chapter_number
-                    lines.append(f"- {f.title}（计划第{f.target_resolve_chapter_number}章回收，还有{remaining}章）")
+                    lines.append(tr("- {0}（计划第{1}章回收，还有{2}章）", f.title, f.target_resolve_chapter_number, remaining))
                 lines.append("")
             
             return "\n".join(lines) if lines else None

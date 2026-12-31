@@ -1,3 +1,4 @@
+import { displayText } from '../i18n/runtime';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Button,
@@ -196,7 +197,7 @@ export default function KnowledgeBasePage() {
             <DatabaseOutlined style={{ fontSize: 26, color: token.colorPrimary, flexShrink: 0 }} />
             <div style={{ minWidth: 0 }}>
               <Title level={2} style={{ margin: 0, lineHeight: 1.2 }}>
-                {base?.name || '本地知识库'}
+                {displayText(base?.name) || '本地知识库'}
               </Title>
               <Text type="secondary">
                 上传项目参考资料，AI 会在章节创作和检索时使用这些内容。
@@ -220,7 +221,7 @@ export default function KnowledgeBasePage() {
                 <Statistic title="文本块" value={base.chunk_count} suffix="块" />
               </Col>
               <Col xs={24} sm={8}>
-                <Statistic title="索引方式" value="本地向量" valueStyle={{ fontSize: 20, color: token.colorPrimary }} />
+                <Statistic title="索引方式" value={displayText("本地向量")} valueStyle={{ fontSize: 20, color: token.colorPrimary }} />
               </Col>
             </Row>
           </Card>

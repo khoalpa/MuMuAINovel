@@ -319,7 +319,7 @@ const ChapterReader: React.FC = () => {
               上一章
             </Button>
             <span style={{ fontSize: 16, fontWeight: 600 }}>
-              第{chapter.chapter_number}章: {chapter.title}
+              {`第${chapter.chapter_number}章: ${chapter.title}`}
             </span>
             <Button
               icon={<RightOutlined />}
@@ -372,7 +372,7 @@ const ChapterReader: React.FC = () => {
 
         {!analyzing && hasAnnotations && annotationsData && (
           <div style={{ marginTop: 12, fontSize: 12, color: token.colorTextTertiary }}>
-            共有 {annotationsData.summary.total_annotations} 个标注：
+            {`共有 ${annotationsData.summary.total_annotations} 个标注：`}
             {annotationsData.summary.hooks > 0 && ` 🎣${annotationsData.summary.hooks}个钩子`}
             {annotationsData.summary.foreshadows > 0 &&
               ` 🌟${annotationsData.summary.foreshadows}个伏笔`}

@@ -1216,10 +1216,10 @@ export default function SettingsPage() {
                           description={
                             <div style={{ fontSize: isMobile ? '12px' : '14px' }}>
                               <p style={{ margin: '8px 0' }}>
-                                当前显示的是从服务器 <code>.env</code> 文件读取的默认配置。
+                                当前显示的是服务器 .env 文件中的默认配置。
                               </p>
                               <p style={{ margin: '8px 0 0 0' }}>
-                                点击"保存设置"后，配置将保存到数据库并同步更新到 <code>.env</code> 文件。
+                                点击"保存设置"后，配置将保存到数据库并同步更新到 .env 文件。
                               </p>
                             </div>
                           }

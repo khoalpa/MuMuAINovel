@@ -1,3 +1,5 @@
+import { getLanguage } from '../i18n/runtime';
+import { apiFetch } from '../i18n/apiFetch';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export interface SSEMessage {
   type: 'progress' | 'chunk' | 'result' | 'error' | 'done';
@@ -35,7 +37,9 @@ export class SSEClient {
   connect(): Promise<any> {
     return new Promise((resolve, reject) => {
       try {
-        this.eventSource = new EventSource(this.url);
+        const url = new URL(this.url, window.location.href);
+        url.searchParams.set('ui_language', getLanguage());
+        this.eventSource = new EventSource(url);
 
         this.eventSource.onmessage = (event) => {
           try {
@@ -157,7 +161,7 @@ export class SSEPostClient {
           this.options.signal.addEventListener('abort', this.externalAbortHandler, { once: true });
         }
 
-        const response = await fetch(this.url, {
+        const response = await apiFetch(this.url, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',

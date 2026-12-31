@@ -1,3 +1,4 @@
+import { apiFetch } from '../i18n/apiFetch';
 import { useState, useEffect, useRef } from 'react';
 import { Modal, Spin, Alert, Tabs, Card, Tag, List, Empty, Statistic, Row, Col, Button, theme } from 'antd';
 import {
@@ -82,7 +83,7 @@ export default function ChapterAnalysis({ chapterId, visible, onClose }: Chapter
     generation = requestGenerationRef.current,
   ) => {
     try {
-      const chapterResponse = await fetch(`/api/chapters/${requestedChapterId}`);
+      const chapterResponse = await apiFetch(`/api/chapters/${requestedChapterId}`);
       if (chapterResponse.ok) {
         const chapterData = await chapterResponse.json();
         if (requestGenerationRef.current !== generation) return;
@@ -109,7 +110,7 @@ export default function ChapterAnalysis({ chapterId, visible, onClose }: Chapter
       // 🔧 使用独立的章节加载函数
       await loadChapterInfo(requestedChapterId, generation);
 
-      const response = await fetch(`/api/chapters/${requestedChapterId}/analysis/status`);
+      const response = await apiFetch(`/api/chapters/${requestedChapterId}/analysis/status`);
       if (requestGenerationRef.current !== generation) return;
 
       if (response.status === 404) {
@@ -154,7 +155,7 @@ export default function ChapterAnalysis({ chapterId, visible, onClose }: Chapter
     generation = requestGenerationRef.current,
   ) => {
     try {
-      const response = await fetch(`/api/chapters/${requestedChapterId}/analysis`);
+      const response = await apiFetch(`/api/chapters/${requestedChapterId}/analysis`);
       if (!response.ok) {
         throw new Error('获取分析结果失败');
       }
@@ -179,7 +180,7 @@ export default function ChapterAnalysis({ chapterId, visible, onClose }: Chapter
       }
 
       try {
-        const response = await fetch(`/api/chapters/${requestedChapterId}/analysis/status`);
+        const response = await apiFetch(`/api/chapters/${requestedChapterId}/analysis/status`);
         if (requestGenerationRef.current !== generation) return;
         if (!response.ok) throw new Error('获取分析状态失败');
 
@@ -218,7 +219,7 @@ export default function ChapterAnalysis({ chapterId, visible, onClose }: Chapter
       // 🔧 触发分析前先刷新章节内容，确保分析的是最新内容
       await loadChapterInfo();
 
-      const response = await fetch(`/api/chapters/${chapterId}/analyze`, {
+      const response = await apiFetch(`/api/chapters/${chapterId}/analyze`, {
         method: 'POST'
       });
 
@@ -873,7 +874,7 @@ export default function ChapterAnalysis({ chapterId, visible, onClose }: Chapter
 
             // 重新加载章节内容
             try {
-              const chapterResponse = await fetch(`/api/chapters/${chapterId}`);
+              const chapterResponse = await apiFetch(`/api/chapters/${chapterId}`);
               if (chapterResponse.ok) {
                 const chapterData = await chapterResponse.json();
                 setChapterInfo({

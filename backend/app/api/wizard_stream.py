@@ -16,7 +16,8 @@ from app.models.relationship import CharacterRelationship, Organization, Organiz
 from app.models.writing_style import WritingStyle
 from app.models.project_default_style import ProjectDefaultStyle
 from app.services.ai_service import AIService
-from app.services.json_helper import loads_json
+from app.services.json_helper import as_text, loads_json
+from app.services.prompt_language import clip, localized, premise, tr
 from app.services.prompt_service import prompt_service, PromptService
 from app.services.plot_expansion_service import PlotExpansionService
 from app.logger import get_logger, safe_preview
@@ -462,13 +463,13 @@ async def career_system_generator(
                                 project_id=project.id,
                                 name=career_info.get("name", f"未命名主职业{idx+1}"),
                                 type="main",
-                                description=career_info.get("description"),
-                                category=career_info.get("category"),
+                                description=as_text(career_info.get("description")),
+                                category=as_text(career_info.get("category")),
                                 stages=stages_json,
                                 max_stage=career_info.get("max_stage", 10),
-                                requirements=career_info.get("requirements"),
-                                special_abilities=career_info.get("special_abilities"),
-                                worldview_rules=career_info.get("worldview_rules"),
+                                requirements=as_text(career_info.get("requirements")),
+                                special_abilities=as_text(career_info.get("special_abilities")),
+                                worldview_rules=as_text(career_info.get("worldview_rules")),
                                 attribute_bonuses=attribute_bonuses_json,
                                 source="ai"
                             )
@@ -492,13 +493,13 @@ async def career_system_generator(
                                 project_id=project.id,
                                 name=career_info.get("name", f"未命名副职业{idx+1}"),
                                 type="sub",
-                                description=career_info.get("description"),
-                                category=career_info.get("category"),
+                                description=as_text(career_info.get("description")),
+                                category=as_text(career_info.get("category")),
                                 stages=stages_json,
                                 max_stage=career_info.get("max_stage", 5),
-                                requirements=career_info.get("requirements"),
-                                special_abilities=career_info.get("special_abilities"),
-                                worldview_rules=career_info.get("worldview_rules"),
+                                requirements=as_text(career_info.get("requirements")),
+                                special_abilities=as_text(career_info.get("special_abilities")),
+                                worldview_rules=as_text(career_info.get("worldview_rules")),
                                 attribute_bonuses=attribute_bonuses_json,
                                 source="ai"
                             )
@@ -652,23 +653,25 @@ async def characters_generator(
         # 构建职业上下文
         careers_context = ""
         if main_careers or sub_careers:
-            careers_context = "\n\n【职业体系】\n"
+            careers_context = tr("\n\n【职业体系】\n")
             if main_careers:
-                careers_context += "主职业：\n"
+                careers_context += tr("主职业：\n")
                 for career in main_careers:
-                    careers_context += f"- {career.name}: {career.description or '暂无描述'}\n"
+                    careers_context += f"- {career.name}: {career.description or tr('暂无描述')}\n"
             if sub_careers:
-                careers_context += "\n副职业：\n"
+                careers_context += tr("\n副职业：\n")
                 for career in sub_careers:
-                    careers_context += f"- {career.name}: {career.description or '暂无描述'}\n"
+                    careers_context += f"- {career.name}: {career.description or tr('暂无描述')}\n"
             
-            careers_context += "\n请为每个角色分配职业：\n"
-            careers_context += "- 每个角色必须有1个主职业（从上述主职业中选择）\n"
-            careers_context += "- 每个角色可以有0-2个副职业（从上述副职业中选择，可选）\n"
-            careers_context += "- 主职业初始阶段建议为1-3\n"
-            careers_context += "- 副职业初始阶段建议为1-2\n"
-            careers_context += "- 请在返回的JSON中包含 career_assignment 字段：\n"
-            careers_context += '  {"main_career": "职业名称", "main_stage": 2, "sub_careers": [{"career": "副职业名称", "stage": 1}]}\n'
+            careers_context += tr(
+                "\n请为每个角色分配职业：\n"
+                "- 每个角色必须有1个主职业（从上述主职业中选择）\n"
+                "- 每个角色可以有0-2个副职业（从上述副职业中选择，可选）\n"
+                "- 主职业初始阶段建议为1-3\n"
+                "- 副职业初始阶段建议为1-2\n"
+                "- 请在返回的JSON中包含 career_assignment 字段：\n"
+            )
+            careers_context += tr('  {"main_career": "职业名称", "main_stage": 2, "sub_careers": [{"career": "副职业名称", "stage": 1}]}\n')
             logger.info(f"✅ 加载了{len(main_careers)}个主职业和{len(sub_careers)}个副职业")
         else:
             logger.warning("⚠️ 项目没有职业体系，跳过职业分配")
@@ -713,23 +716,23 @@ async def characters_generator(
                     # 构建批次要求 - 包含已生成角色信息保持连贯
                     existing_chars_context = ""
                     if all_characters:
-                        existing_chars_context = "\n\n【已生成的角色】:\n"
+                        existing_chars_context = tr("\n\n【已生成的角色】:\n")
                         for char in all_characters:
-                            existing_chars_context += f"- {char.get('name')}: {char.get('role_type', '未知')}, {char.get('personality', '暂无')[:50]}...\n"
-                        existing_chars_context += "\n请确保新角色与已有角色形成合理的关系网络和互动。\n"
+                            existing_chars_context += f"- {char.get('name')}: {char.get('role_type') or tr('未知')}, {clip(char.get('personality') or tr('暂无'), 50, '...')}\n"
+                        existing_chars_context += tr("\n请确保新角色与已有角色形成合理的关系网络和互动。\n")
                     
                     # 构建精确的批次要求,明确告诉AI要生成的数量
                     if batch_idx == 0:
                         if current_batch_size == 1:
-                            batch_requirements = f"{requirements}\n请生成1个主角(protagonist)"
+                            batch_requirements = requirements + tr("\n请生成1个主角(protagonist)")
                         else:
-                            batch_requirements = f"{requirements}\n请精确生成{current_batch_size}个角色:1个主角(protagonist)和{current_batch_size-1}个核心配角(supporting)"
+                            batch_requirements = requirements + tr("\n请精确生成{0}个角色:1个主角(protagonist)和{1}个核心配角(supporting)", current_batch_size, current_batch_size - 1)
                     else:
-                        batch_requirements = f"{requirements}\n请精确生成{current_batch_size}个角色{existing_chars_context}"
+                        batch_requirements = requirements + tr("\n请精确生成{0}个角色{1}", current_batch_size, existing_chars_context)
                         if batch_idx == total_batches - 1:
-                            batch_requirements += "\n可以包含组织或反派(antagonist)"
+                            batch_requirements += tr("\n可以包含组织或反派(antagonist)")
                         else:
-                            batch_requirements += "\n主要是配角(supporting)和反派(antagonist)"
+                            batch_requirements += tr("\n主要是配角(supporting)和反派(antagonist)")
                     
                     # 获取自定义提示词模板
                     template = await PromptService.get_template("CHARACTERS_BATCH_GENERATION", user_id, db)
@@ -743,7 +746,7 @@ async def characters_generator(
                         rules=world_context.get("rules", ""),
                         theme=theme or project.theme or "",
                         genre=genre or project.genre or "",
-                        requirements=batch_requirements + careers_context  # 添加职业上下文
+                        requirements=premise(project.description) + batch_requirements + careers_context  # 添加职业上下文
                     )
                     
                     knowledge_context = await knowledge_service.get_generation_context(
@@ -947,7 +950,7 @@ async def characters_generator(
                     continue
                 
                 try:
-                    career_assignment = char_data.get("career_assignment", {})
+                    career_assignment = char_data.get("career_assignment") or {}
                     
                     # 分配主职业
                     main_career_name = career_assignment.get("main_career")
@@ -961,7 +964,7 @@ async def characters_generator(
                             character_id=character.id,
                             career_id=main_career.id,
                             career_type="main",
-                            current_stage=min(main_career_stage, main_career.max_stage),
+                            current_stage=max(1, min(main_career_stage or 1, main_career.max_stage)),
                             stage_progress=0
                         )
                         db.add(char_career)
@@ -977,7 +980,7 @@ async def characters_generator(
                             logger.warning(f"  ⚠️ 主职业不存在：{character.name} -> {main_career_name}")
                     
                     # 分配副职业
-                    sub_career_assignments = career_assignment.get("sub_careers", [])
+                    sub_career_assignments = career_assignment.get("sub_careers") or []
                     sub_career_list = []
                     
                     for sub_assign in sub_career_assignments[:2]:  # 最多2个副职业
@@ -992,7 +995,7 @@ async def characters_generator(
                                 character_id=character.id,
                                 career_id=sub_career.id,
                                 career_type="sub",
-                                current_stage=min(sub_career_stage, sub_career.max_stage),
+                                current_stage=max(1, min(sub_career_stage or 1, sub_career.max_stage)),
                                 stage_progress=0
                             )
                             db.add(char_career)
@@ -1316,7 +1319,7 @@ async def outline_generator(
         characters = result.scalars().all()
         
         characters_info = "\n".join([
-            f"- {char.name} ({'组织' if char.is_organization else '角色'}, {char.role_type}): {char.personality[:100] if char.personality else '暂无描述'}"
+            f"- {char.name} ({tr('组织') if char.is_organization else tr('角色')}, {char.role_type}): {clip(char.personality, 100) if char.personality else tr('暂无描述')}"
             for char in characters
         ])
         
@@ -1331,6 +1334,11 @@ async def outline_generator(
         outline_requirements += "5. 不要在JSON字符串值中使用中文引号（""''），请使用【】或《》标记\n"
         
         # 获取自定义提示词模板
+        outline_requirements = localized(
+            f"{requirements}\nViết {outline_count} mục mở đầu của một truyện dài. Giới thiệu nhân vật và thế giới, đặt xung đột chính, tạo sức hút và gieo manh mối. Ở mục cuối, bí ẩn và xung đột chính vẫn chưa được giải quyết; dừng ở một rắc rối mới.",
+            f"{requirements}\nWrite the {outline_count} opening entries of a long novel. Introduce the cast and world, establish conflict, hook the reader and plant clues. In the last entry the central mystery and conflict are still unresolved; stop on a new complication.",
+            outline_requirements,
+        )
         template = await PromptService.get_template("OUTLINE_CREATE", user_id, db)
         outline_prompt = PromptService.format_prompt(
             template,
@@ -1346,7 +1354,7 @@ async def outline_generator(
             rules=project.world_rules or "未设定",
             characters_info=characters_info or "暂无角色信息",
             mcp_references="",
-            requirements=outline_requirements
+            requirements=premise(project.description) + outline_requirements
         )
         
         # 流式生成大纲
@@ -1408,7 +1416,7 @@ async def outline_generator(
         for index, outline_item in enumerate(outline_data[:outline_count], 1):
             outline = Outline(
                 project_id=project_id,
-                title=outline_item.get("title", f"第{index}节"),
+                title=outline_item.get("title", tr("第{0}节", index)),
                 content=outline_item.get("summary") or outline_item.get("content") or "",
                 structure=json.dumps(outline_item, ensure_ascii=False),
                 order_index=index

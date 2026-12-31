@@ -142,7 +142,7 @@ def _build_ai_service_from_config(
         config.get('api_base_url'),
     )
     return create_user_ai_service_with_mcp(
-        api_provider=resolved_config["api_provider"],
+        api_provider=resolved_config["raw_provider"],  # AIService 需要原始标识来识别 Ollama
         api_key=resolved_config["api_key"],
         api_base_url=resolved_config["api_base_url"],
         model_name=config.get('llm_model') or app_settings.default_model,
@@ -251,7 +251,7 @@ async def get_user_ai_service(
     # 传递 user_id 和 db_session，使得 AIService 能够自动加载用户配置的MCP工具
     resolved_settings = resolve_runtime_ai_config(settings.api_provider, settings.api_key, settings.api_base_url)
     return create_user_ai_service_with_mcp(
-        api_provider=resolved_settings["api_provider"],
+        api_provider=resolved_settings["raw_provider"],  # AIService 需要原始标识来识别 Ollama
         api_key=resolved_settings["api_key"],
         api_base_url=resolved_settings["api_base_url"],
         model_name=settings.llm_model,
@@ -317,7 +317,7 @@ async def get_user_ai_service_from_db_by_usage(
 
     resolved_settings = resolve_runtime_ai_config(settings.api_provider, settings.api_key, settings.api_base_url)
     return create_user_ai_service_with_mcp(
-        api_provider=resolved_settings["api_provider"],
+        api_provider=resolved_settings["raw_provider"],  # AIService 需要原始标识来识别 Ollama
         api_key=resolved_settings["api_key"],
         api_base_url=resolved_settings["api_base_url"],
         model_name=settings.llm_model,

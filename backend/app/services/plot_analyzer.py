@@ -2,9 +2,10 @@
 from typing import Dict, Any, List, Optional, Callable, Awaitable
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.services.ai_service import AIService
-from app.services.json_helper import loads_json
+from app.services.json_helper import loads_json, numbers
 from app.services.prompt_service import prompt_service, PromptService
 from app.logger import get_logger, safe_preview
+from app.services.prompt_language import clip, text_length, tr
 import json
 import re
 import asyncio
@@ -14,6 +15,18 @@ logger = get_logger(__name__)
 # 重试回调类型定义
 OnRetryCallback = Callable[[int, int, int, str], Awaitable[None]]
 # 参数: (当前重试次数, 最大重试次数, 等待时间秒数, 错误原因)
+
+
+NUMERIC_FIELDS = frozenset({
+    "strength", "subtlety", "level", "intensity", "importance", "resolution_progress",
+    "dialogue_ratio", "description_ratio", "pacing", "engagement", "coherence", "overall",
+    "reference_chapter", "estimated_resolve_chapter", "main_career_stage_change", "stage_change",
+    "power_change",
+})
+
+
+_PLAIN_PUNCTUATION = str.maketrans("’‘“”«»—–\u00a0", "''\"\"\"\"-- ")
+_IGNORED_PUNCTUATION = set("，。！？、；：（）《》【】*\"'“”‘’")
 
 
 class PlotAnalyzer:
@@ -63,7 +76,7 @@ class PlotAnalyzer:
         logger.info(f"🔍 开始分析第{chapter_number}章: {title}")
         
         # 如果内容过长,截取前8000字(避免超token)
-        analysis_content = content[:8000] if len(content) > 8000 else content
+        analysis_content = clip(content, 8000)
         
         # 获取自定义提示词模板
         try:
@@ -71,10 +84,10 @@ class PlotAnalyzer:
                 template = await PromptService.get_template("PLOT_ANALYSIS", user_id, db)
             else:
                 # 降级到系统默认模板
-                template = PromptService.PLOT_ANALYSIS
+                template = PromptService.default_template("PLOT_ANALYSIS")
         except Exception as e:
             logger.warning(f"⚠️ 获取提示词模板失败，使用默认模板: {str(e)}")
-            template = PromptService.PLOT_ANALYSIS
+            template = PromptService.default_template("PLOT_ANALYSIS")
         
         # 格式化已有伏笔列表
         foreshadows_text = self._format_existing_foreshadows(existing_foreshadows)
@@ -84,10 +97,10 @@ class PlotAnalyzer:
             template,
             chapter_number=chapter_number,
             title=title,
-            word_count=word_count,
+            word_count=text_length(content),
             content=analysis_content,
             existing_foreshadows=foreshadows_text,
-            characters_info=characters_info if characters_info else "（暂无角色信息）"
+            characters_info=characters_info if characters_info else "暂无角色信息"
         )
         
         last_error = None
@@ -210,7 +223,7 @@ class PlotAnalyzer:
             格式化的文本
         """
         if not foreshadows:
-            return "（暂无已埋入的伏笔）"
+            return tr("（暂无已埋入的伏笔）")
         
         # 分类伏笔
         must_resolve = [fs for fs in foreshadows if fs.get('resolve_status') == 'must_resolve_now']
@@ -222,48 +235,48 @@ class PlotAnalyzer:
         # === 第1层：本章必须回收的伏笔（最详细）===
         if must_resolve:
             lines.append("=" * 40)
-            lines.append("【🎯 本章必须回收的伏笔】")
+            lines.append(tr("【🎯 本章必须回收的伏笔】"))
             lines.append("=" * 40)
             for i, fs in enumerate(must_resolve, 1):
                 fs_id = fs.get('id', 'unknown')
-                fs_title = fs.get('title', '未命名伏笔')
+                fs_title = fs.get('title', tr("未命名伏笔"))
                 fs_content = fs.get('content', '')[:200]
                 plant_chapter = fs.get('plant_chapter_number', '?')
                 hint_text = fs.get('hint_text', '')
                 
-                lines.append(f"{i}. 【ID: {fs_id}】{fs_title}")
-                lines.append(f"   埋入章节：第{plant_chapter}章")
-                lines.append(f"   伏笔内容：{fs_content}{'...' if len(fs.get('content', '')) > 200 else ''}")
+                lines.append(tr("{0}. 【ID: {1}】{2}", i, fs_id, fs_title))
+                lines.append(tr("   埋入章节：第{0}章", plant_chapter))
+                lines.append(tr("   伏笔内容：{0}{1}", fs_content, '...' if len(fs.get('content', '')) > 200 else ''))
                 if hint_text:
-                    lines.append(f"   埋入暗示：{hint_text[:100]}")
-                lines.append(f"   ⚠️ 回收时 reference_foreshadow_id 填写: {fs_id}")
+                    lines.append(tr("   埋入暗示：{0}", clip(hint_text, 100)))
+                lines.append(tr("   ⚠️ 回收时 reference_foreshadow_id 填写: {0}", fs_id))
                 lines.append("")
         
         # === 第2层：超期伏笔 ===
         if overdue:
-            lines.append("【⚠️ 超期未回收伏笔 - 如章节内容回收了请标记】")
+            lines.append(tr("【⚠️ 超期未回收伏笔 - 如章节内容回收了请标记】"))
             for fs in overdue[:5]:
                 fs_id = fs.get('id', 'unknown')
                 fs_title = fs.get('title', '')
                 plant_chapter = fs.get('plant_chapter_number', '?')
-                lines.append(f"- 【ID: {fs_id}】{fs_title}（第{plant_chapter}章埋入）")
+                lines.append(tr("- 【ID: {0}】{1}（第{2}章埋入）", fs_id, fs_title, plant_chapter))
             lines.append("")
         
         # === 第3层：其他已埋入伏笔（精简）===
         if others:
-            lines.append("【📋 其他已埋入伏笔 - 如章节内容自然回收了请标记】")
+            lines.append(tr("【📋 其他已埋入伏笔 - 如章节内容自然回收了请标记】"))
             for fs in others[:10]:
                 fs_id = fs.get('id', 'unknown')
                 fs_title = fs.get('title', '')
                 plant_chapter = fs.get('plant_chapter_number', '?')
-                lines.append(f"- 【ID: {fs_id}】{fs_title}（第{plant_chapter}章埋入）")
+                lines.append(tr("- 【ID: {0}】{1}（第{2}章埋入）", fs_id, fs_title, plant_chapter))
             if len(others) > 10:
-                lines.append(f"  ... 还有{len(others) - 10}个伏笔未列出")
+                lines.append(tr("  ... 还有{0}个伏笔未列出", len(others) - 10))
             lines.append("")
         
         # 操作指引
-        lines.append("提示：如果章节内容回收了上述任一伏笔，请在 foreshadows 数组中")
-        lines.append("添加 type='resolved' 的记录，并在 reference_foreshadow_id 填写对应ID。")
+        lines.append(tr("提示：如果章节内容回收了上述任一伏笔，请在 foreshadows 数组中"))
+        lines.append(tr("添加 type='resolved' 的记录，并在 reference_foreshadow_id 填写对应ID。"))
         
         return "\n".join(lines)
     
@@ -282,7 +295,7 @@ class PlotAnalyzer:
             cleaned = self.ai_service._clean_json_response(response)
             
             # 尝试解析JSON
-            result = loads_json(cleaned)
+            result = numbers(loads_json(cleaned), NUMERIC_FIELDS)
             
             # 验证必要字段
             required_fields = ['hooks', 'plot_points', 'scores']
@@ -335,22 +348,22 @@ class PlotAnalyzer:
             # 或者从情节点组合生成摘要
             elif analysis.get('plot_points'):
                 plot_summaries = [p.get('content', '') for p in analysis.get('plot_points', [])[:3]]
-                chapter_summary = "；".join(plot_summaries)
+                chapter_summary = tr("；").join(plot_summaries)
             # 或者使用内容前300字
             elif chapter_content:
-                chapter_summary = chapter_content[:300] + ("..." if len(chapter_content) > 300 else "")
+                chapter_summary = clip(chapter_content, 300, "...")
             
             # 如果有摘要，添加到记忆中
             if chapter_summary:
                 memories.append({
                     'type': 'chapter_summary',
                     'content': chapter_summary,
-                    'title': f"第{chapter_number}章《{chapter_title}》摘要",
+                    'title': tr("第{0}章《{1}》摘要", chapter_number, chapter_title),
                     'metadata': {
                         'chapter_id': chapter_id,
                         'chapter_number': chapter_number,
                         'importance_score': 0.6,  # 中等重要性
-                        'tags': ['摘要', '章节概览', chapter_title],
+                        'tags': [tr('摘要'), tr('章节概览'), chapter_title],
                         'is_foreshadow': 0,
                         'text_position': 0,
                         'text_length': len(chapter_summary)
@@ -368,13 +381,13 @@ class PlotAnalyzer:
                     
                     memories.append({
                         'type': 'hook',
-                        'content': f"[{hook.get('type', '未知')}钩子] {hook.get('content', '')}",
-                        'title': f"{hook.get('type', '钩子')} - {hook.get('position', '')}",
+                        'content': tr("[{0}钩子] {1}", hook.get('type') or tr('未知'), hook.get('content', '')),
+                        'title': f"{hook.get('type') or tr('钩子')} - {hook.get('position', '')}",
                         'metadata': {
                             'chapter_id': chapter_id,
                             'chapter_number': chapter_number,
                             'importance_score': min(hook.get('strength', 5) / 10, 1.0),
-                            'tags': [hook.get('type', '钩子'), hook.get('position', '')],
+                            'tags': [hook.get('type') or tr('钩子'), hook.get('position', '')],
                             'is_foreshadow': 0,
                             'keyword': keyword,
                             'text_position': position,
@@ -395,12 +408,12 @@ class PlotAnalyzer:
                 memories.append({
                     'type': 'foreshadow',
                     'content': foreshadow.get('content', ''),
-                    'title': f"{'埋下伏笔' if is_planted else '回收伏笔'}",
+                    'title': tr('埋下伏笔') if is_planted else tr('回收伏笔'),
                     'metadata': {
                         'chapter_id': chapter_id,
                         'chapter_number': chapter_number,
                         'importance_score': min(foreshadow.get('strength', 5) / 10, 1.0),
-                        'tags': ['伏笔', foreshadow.get('type', 'planted')],
+                        'tags': [tr('伏笔'), foreshadow.get('type', 'planted')],
                         'is_foreshadow': 1 if is_planted else 2,
                         'reference_chapter': foreshadow.get('reference_chapter'),
                         'keyword': keyword,
@@ -421,13 +434,13 @@ class PlotAnalyzer:
                     
                     memories.append({
                         'type': 'plot_point',
-                        'content': f"{plot_point.get('content', '')}。影响: {plot_point.get('impact', '')}",
-                        'title': f"情节点 - {plot_point.get('type', '未知')}",
+                        'content': tr("{0}。影响: {1}", plot_point.get('content', ''), plot_point.get('impact', '')),
+                        'title': tr("情节点 - {0}", plot_point.get('type') or tr('未知')),
                         'metadata': {
                             'chapter_id': chapter_id,
                             'chapter_number': chapter_number,
                             'importance_score': plot_point.get('importance', 0.5),
-                            'tags': ['情节点', plot_point.get('type', '未知')],
+                            'tags': [tr('情节点'), plot_point.get('type') or tr('未知')],
                             'is_foreshadow': 0,
                             'keyword': keyword,
                             'text_position': position,
@@ -437,16 +450,16 @@ class PlotAnalyzer:
             
             # 4. 提取角色状态变化
             for i, char_state in enumerate(analysis.get('character_states', [])):
-                char_name = char_state.get('character_name', '未知角色')
+                char_name = char_state.get('character_name') or tr('未知角色')
                 memories.append({
                     'type': 'character_event',
-                    'content': f"{char_name}的状态变化: {char_state.get('state_before', '')} → {char_state.get('state_after', '')}。{char_state.get('psychological_change', '')}",
-                    'title': f"{char_name}的变化",
+                    'content': tr("{0}的状态变化: {1} → {2}。{3}", char_name, char_state.get('state_before', ''), char_state.get('state_after', ''), char_state.get('psychological_change', '')),
+                    'title': tr("{0}的变化", char_name),
                     'metadata': {
                         'chapter_id': chapter_id,
                         'chapter_number': chapter_number,
                         'importance_score': 0.7,
-                        'tags': ['角色', char_name, '状态变化'],
+                        'tags': [tr('角色'), char_name, tr('状态变化')],
                         'related_characters': [char_name],
                         'is_foreshadow': 0
                     }
@@ -467,13 +480,13 @@ class PlotAnalyzer:
                 
                 memories.append({
                     'type': 'plot_point',
-                    'content': f"重要冲突: {conflict.get('description', '')}。冲突各方: {', '.join(parties)}",
-                    'title': f"冲突 - 强度{conflict.get('level', 0)}",
+                    'content': tr("重要冲突: {0}。冲突各方: {1}", conflict.get('description', ''), ', '.join(parties)),
+                    'title': tr("冲突 - 强度{0}", conflict.get('level', 0)),
                     'metadata': {
                         'chapter_id': chapter_id,
                         'chapter_number': chapter_number,
                         'importance_score': min(conflict.get('level', 5) / 10, 1.0),
-                        'tags': ['冲突'] + types,
+                        'tags': [tr('冲突')] + types,
                         'is_foreshadow': 0
                     }
                 })
@@ -505,24 +518,32 @@ class PlotAnalyzer:
             if pos != -1:
                 return (pos, len(keyword))
             
-            # 2. 去除标点符号后匹配
-            import re
-            clean_keyword = re.sub(r'[，。！？、；：""''（）《》【】]', '', keyword)
-            clean_text = re.sub(r'[，。！？、；：""''（）《》【】]', '', full_text)
-            pos = clean_text.find(clean_keyword)
+            # 2. 忽略引号、破折号样式和大小写（模型常把弯引号改写成直引号），逐字替换，位置不变
+            plain_text = full_text.translate(_PLAIN_PUNCTUATION).lower()
+            plain_keyword = keyword.translate(_PLAIN_PUNCTUATION).lower().strip()
+            if plain_keyword and len(plain_text) == len(full_text):
+                pos = plain_text.find(plain_keyword)
+                if pos != -1:
+                    return (pos, len(plain_keyword))
+            
+            # 3. 去除标点符号后匹配，再映射回原文位置
+            kept = [i for i, char in enumerate(full_text) if char not in _IGNORED_PUNCTUATION]
+            clean_keyword = "".join(char for char in keyword if char not in _IGNORED_PUNCTUATION)
+            clean_text = "".join(full_text[i] for i in kept)
+            pos = clean_text.find(clean_keyword) if clean_keyword else -1
             
             if pos != -1:
-                # 反向映射到原文位置（简化处理）
-                return (pos, len(clean_keyword))
+                start = kept[pos]
+                return (start, kept[pos + len(clean_keyword) - 1] - start + 1)
             
-            # 3. 模糊匹配：查找关键词的前半部分
+            # 4. 模糊匹配：查找关键词的前半部分
             if len(keyword) > 10:
                 partial = keyword[:min(15, len(keyword))]
                 pos = full_text.find(partial)
                 if pos != -1:
                     return (pos, len(partial))
             
-            # 4. 未找到
+            # 5. 未找到
             logger.debug(f"未找到关键词位置: {keyword[:30]}...")
             return (-1, 0)
             

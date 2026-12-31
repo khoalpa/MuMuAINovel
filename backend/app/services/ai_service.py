@@ -9,6 +9,8 @@ from typing import Optional, AsyncGenerator, List, Dict, Any, Union
 
 from app.config import settings as app_settings
 from app.logger import get_logger
+from app.services.prompt_language import language, localized, tr, with_language
+from app.services.prose_guard import stop_loops
 from app.services.ai_config import AIClientConfig, default_config
 from app.services.ai_metrics import AICallMetrics, TokenUsage, ToolCallMetrics
 from app.services.ai_clients.openai_client import OpenAIClient
@@ -109,6 +111,7 @@ class AIService:
         self._tools_loaded = False
         
         self._openai_provider: Optional[OpenAIProvider] = None
+        self._prose_provider: Optional[OpenAIProvider] = None
         self._anthropic_provider: Optional[AnthropicProvider] = None
         self._gemini_provider: Optional[GeminiProvider] = None
         
@@ -123,13 +126,24 @@ class AIService:
             openai_base_url = app_settings.openai_base_url
 
         if openai_key:
-            # 关闭思考: vLLM 标准写法, 不支持该字段的 OpenAI 兼容服务端会忽略
-            openai_extra_body = (
-                {"chat_template_kwargs": {"enable_thinking": False}}
-                if disable_thinking else None
-            )
+            # 关闭思考: vLLM 标准写法, 不支持该字段的 OpenAI 兼容服务端会忽略；
+            # Ollama 会忽略 chat_template_kwargs，只识别 reasoning_effort
+            openai_extra_body = None
+            if disable_thinking:
+                openai_extra_body = (
+                    {"reasoning_effort": "none"} if self.raw_api_provider == "ollama"
+                    else {"chat_template_kwargs": {"enable_thinking": False}}
+                )
             client = OpenAIClient(openai_key, openai_base_url or "https://api.openai.com/v1", self.config, extra_body=openai_extra_body)
             self._openai_provider = OpenAIProvider(client)
+            # Local models such as qwen3 ship with repeat_penalty 1: in Vietnamese chapters they
+            # wrote the same scene over and over until max_tokens. Other services keep their own
+            # defaults, because some of their models reject this field.
+            if self.raw_api_provider == "ollama":
+                self._prose_provider = OpenAIProvider(OpenAIClient(
+                    openai_key, openai_base_url, self.config,
+                    extra_body={**(openai_extra_body or {}), "presence_penalty": 1.0},
+                ))
         
         # 初始化 Anthropic
         anthropic_key = api_key if self.api_provider == "anthropic" else app_settings.anthropic_api_key
@@ -347,10 +361,10 @@ class AIService:
                 # 更新提示词
                 if round_num == max_rounds - 1:
                     # 最后一轮，强制要求回答
-                    prompt = f"{original_prompt}\n\n{tool_context}\n\n⚠️ 重要：请基于以上工具查询结果，给出完整详细的最终答案。不要再调用工具。"
+                    prompt = f"{original_prompt}\n\n{tool_context}\n\n" + tr("⚠️ 重要：请基于以上工具查询结果，给出完整详细的最终答案。不要再调用工具。")
                     tool_choice = "none"
                 else:
-                    prompt = f"{original_prompt}\n\n{tool_context}\n\n请基于以上工具查询结果，继续完成任务。"
+                    prompt = f"{original_prompt}\n\n{tool_context}\n\n" + tr("请基于以上工具查询结果，继续完成任务。")
                     tool_choice = kwargs.get("tool_choice", "auto")
                 
                 # 继续调用AI
@@ -360,7 +374,7 @@ class AIService:
                     model=kwargs.get("model") or self.default_model,
                     temperature=kwargs.get("temperature") or self.default_temperature,
                     max_tokens=kwargs.get("max_tokens") or self.default_max_tokens,
-                    system_prompt=kwargs.get("system_prompt") or self.default_system_prompt,
+                    system_prompt=with_language(kwargs.get("system_prompt") or self.default_system_prompt),
                     tools=None if tool_choice == "none" else self._cached_tools,
                     tool_choice=tool_choice,
                 )
@@ -453,7 +467,7 @@ class AIService:
                 model=model or self.default_model,
                 temperature=temperature or self.default_temperature,
                 max_tokens=max_tokens or self.default_max_tokens,
-                system_prompt=system_prompt or self.default_system_prompt,
+                system_prompt=with_language(system_prompt or self.default_system_prompt),
                 tools=tools,
                 tool_choice=tool_choice,
             )
@@ -501,6 +515,7 @@ class AIService:
         tool_choice: Optional[str] = None,
         auto_mcp: bool = True,
         mcp_max_rounds: Optional[int] = None,
+        prose: bool = False,
     ) -> AsyncGenerator[str, None]:
         """
         流式生成文本（自动支持MCP工具）
@@ -517,6 +532,7 @@ class AIService:
             tool_choice: 工具选择策略（"auto"/"none"/"required"）
             auto_mcp: 是否自动加载MCP工具
             mcp_max_rounds: 最大工具调用轮数（None使用默认值3）
+            prose: 生成小说正文时为 True，越南语/英语下防止模型逐字重复已写内容
             
         Yields:
             生成的文本块
@@ -547,17 +563,22 @@ class AIService:
         try:
             # 流式生成（Provider 层处理工具调用）
             prov = self._get_provider(provider)
+            text_required = prose
+            prose = prose and language.get() != "zh-CN"
+            if prose and self._prose_provider and prov is self._openai_provider:
+                prov = self._prose_provider
             logger.debug(f"🔧 开始流式生成，provider={provider or self.api_provider}, tools_count={len(tools_to_use) if tools_to_use else 0}")
-            async for chunk in prov.generate_stream(
+            stream = prov.generate_stream(
                 prompt=prompt,
                 model=model or self.default_model,
                 temperature=temperature or self.default_temperature,
                 max_tokens=max_tokens or self.default_max_tokens,
-                system_prompt=system_prompt or self.default_system_prompt,
+                system_prompt=with_language(system_prompt or self.default_system_prompt, prose),
                 tools=tools_to_use,
                 tool_choice=tool_choice,
                 user_id=self.user_id,
-            ):
+            )
+            async for chunk in stop_loops(stream) if prose else stream:
                 if isinstance(chunk, dict):
                     if chunk.get("usage"):
                         latest_usage = TokenUsage.from_response({"usage": chunk.get("usage")})
@@ -570,6 +591,14 @@ class AIService:
                     metrics.chunk_count += 1
                     response_parts.append(chunk)
                 yield chunk
+
+            # 思考型模型可能把 max_tokens 全用在思考上而没有正文；不报错的话，空结果会覆盖原章节
+            if text_required and not "".join(response_parts).strip():
+                raise ValueError(localized(
+                    "Mô hình không trả về nội dung. Hãy thử lại, tăng số token tối đa hoặc tắt chế độ suy nghĩ của mô hình.",
+                    "The model returned no text. Try again, raise the maximum token count, or turn off the model's thinking mode.",
+                    "模型没有返回正文内容。请重试、调高最大 Token 数，或关闭模型的思考模式。",
+                ))
 
             metrics.finish(
                 success=True,
@@ -683,7 +712,7 @@ class AIService:
 
     @staticmethod
     def _add_json_hint(prompt: str, failed: str, attempt: int) -> str:
-        return f"{prompt}\n\n⚠️ 第{attempt}次重试，请返回纯JSON，不要markdown包裹。上次错误: {failed[:200]}..."
+        return prompt + "\n\n" + tr("⚠️ 第{0}次重试，请返回纯JSON，不要markdown包裹。上次错误: {1}...", attempt, failed[:200])
 
     @staticmethod
     def _clean_json_response(text: str) -> str:

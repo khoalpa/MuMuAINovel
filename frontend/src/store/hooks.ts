@@ -1,3 +1,4 @@
+import { apiFetch } from '../i18n/apiFetch';
 /**
  * Store Hooks - 提供数据获取和自动同步功能
  * 这些 hooks 封装了数据获取逻辑，并自动更新 store
@@ -293,7 +294,7 @@ export function useChapterSync() {
   ) => {
     try {
       // 使用fetch处理流式响应
-      const response = await fetch(`/api/chapters/${chapterId}/generate-stream`, {
+      const response = await apiFetch(`/api/chapters/${chapterId}/generate-stream`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -1,3 +1,4 @@
+import { t } from '../i18n/runtime';
 import { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
@@ -316,20 +317,18 @@ export default function Login() {
   };
 
   const loginTips = useMemo(() => {
-    const tips = [
-      '首次 LinuxDO 登录会自动创建账号。',
-    ];
+    const tips = linuxdoEnabled ? [t('首次 LinuxDO 登录会自动创建账号。')] : [];
 
     if (localAuthEnabled) {
-      tips.unshift('本地登录默认账号：admin / admin123');
+      tips.unshift(t('本地登录默认账号：admin / admin123'));
     }
 
     if (emailAuthEnabled) {
-      tips.push('邮箱注册用户支持通过邮箱验证码重置密码。');
+      tips.push(t('邮箱注册用户支持通过邮箱验证码重置密码。'));
     }
 
     return tips;
-  }, [emailAuthEnabled, localAuthEnabled]);
+  }, [emailAuthEnabled, localAuthEnabled, linuxdoEnabled]);
 
   const featureItems = [
     {

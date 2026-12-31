@@ -5,6 +5,8 @@ from sqlalchemy import select, or_, and_
 from app.models.character import Character
 from app.models.relationship import CharacterRelationship, Organization, OrganizationMember
 from app.logger import get_logger
+from app.services.prompt_language import language, tr
+import re
 import uuid
 
 logger = get_logger(__name__)
@@ -23,7 +25,59 @@ INTIMACY_ADJUSTMENTS = {
     "紧张": -5, "破裂": -25, "反目": -25, "嫉妒": -10,
     # 特殊变化
     "初识": 0, "相遇": 0, "结盟": +10, "分离": -5,
+    # Tiếng Việt
+    "cải thiện": +10, "bớt căng thẳng": +5, "bớt nghi ngờ": +10, "tin tưởng": +10, "tin cậy": +10,
+    "gần gũi": +15, "thân thiết": +15, "gắn bó": +15, "quý mến": +15, "rung động": +15,
+    "yêu thương": +20, "tha thứ": +15, "hòa giải": +20, "làm hòa": +20, "hàn gắn": +20,
+    "thấu hiểu": +10, "đồng cảm": +10, "tôn trọng": +10, "kính trọng": +10, "biết ơn": +10,
+    "cởi mở": +10, "ủng hộ": +10, "hợp tác": +5, "liên minh": +10,
+    "xấu đi": -10, "căng thẳng": -5, "dè chừng": -5, "cảnh giác": -5, "nghi ngờ": -10,
+    "ngờ vực": -10, "mâu thuẫn": -10, "thất vọng": -10, "ghen": -10, "lạnh nhạt": -15,
+    "xa cách": -15, "xung đột": -15, "không tin": -15, "không tin tưởng": -15,
+    "không còn tin tưởng": -15, "mất lòng tin": -15, "mất niềm tin": -15, "rạn nứt": -20,
+    "ghét": -20, "căm ghét": -25, "thù hận": -25, "thù địch": -25, "phản bội": -30,
+    "đoạn tuyệt": -30, "cắt đứt": -30, "chia tay": -5,
+    # English (word stems)
+    "improv": +10, "closer": +15, "warm": +10, "trust": +10, "respect": +10, "admir": +10,
+    "grateful": +10, "gratitude": +10, "friend": +10, "bond": +10, "affection": +15,
+    "forgiv": +15, "love": +20, "reconcil": +20, "cooperat": +5, "allied": +10, "alliance": +10,
+    "worse": -10, "tense": -5, "tension": -5, "wary": -5, "warier": -5, "cold": -10,
+    "strain": -10, "doubt": -10, "suspic": -10, "suspect": -10, "disappoint": -10, "jealous": -10,
+    "distant": -15, "conflict": -15, "resent": -15, "distrust": -15, "mistrust": -15,
+    "lost trust": -15, "loses trust": -15, "no longer trust": -15, "estrang": -20, "hate": -20,
+    "hatred": -25, "hostil": -25, "betray": -30, "cut ties": -30, "severed": -30,
 }
+
+# 忠诚度变化关键词映射
+LOYALTY_ADJUSTMENTS = {
+    "提升": +10, "增强": +10, "坚定": +15, "忠心": +15,
+    "动摇": -15, "怀疑": -10, "不满": -10, "降低": -10,
+    "背叛": -50, "叛变": -50, "反感": -20, "失望": -15,
+    # Tiếng Việt
+    "tăng": +10, "củng cố": +10, "kiên định": +15, "trung thành hơn": +15,
+    "lung lay": -15, "dao động": -15, "nghi ngờ": -10, "bất mãn": -10, "giảm": -10,
+    "phản bội": -50, "làm phản": -50, "chán ghét": -20, "thất vọng": -15,
+    # English (word stems)
+    "increas": +10, "strengthen": +10, "stronger": +10, "steadfast": +15,
+    "waver": -15, "shaken": -15, "doubt": -10, "suspic": -10, "discontent": -10,
+    "dissatisf": -10, "decreas": -10, "weaken": -10, "lower": -10,
+    "betray": -50, "defect": -50, "resent": -20, "disappoint": -15, "disillusion": -15,
+}
+
+# "từ xa cách sang gần gũi", "from distant to close", "A → B": chỉ xét trạng thái sau
+_BEFORE_STATE = re.compile(r"^.*(?:→|->)|\btừ\b.+?\b(?:sang|thành|đến)\b|\bfrom\b.+?\bto\b", re.S)
+
+
+def _keyword_delta(text: str, adjustments: Dict[str, int]) -> int:
+    """Sum the adjustments whose keyword appears, longest first, so that
+    "không tin tưởng" is not also counted as "tin tưởng"."""
+    text = _BEFORE_STATE.sub(" ", str(text).lower())
+    delta = 0
+    for keyword in sorted(adjustments, key=len, reverse=True):
+        text, found = re.subn(rf"(?<![a-zà-ỹ]){re.escape(keyword)}", " ", text)
+        if found:
+            delta += adjustments[keyword]
+    return delta
 
 
 class CharacterStateUpdateService:
@@ -203,9 +257,9 @@ class CharacterStateUpdateService:
         - 更新所有组织成员身份为 deceased/retired
         """
         STATUS_DESC = {
-            'deceased': '死亡',
-            'missing': '失踪',
-            'retired': '退场'
+            'deceased': tr('死亡'),
+            'missing': tr('失踪'),
+            'retired': tr('退场')
         }
         
         status_desc = STATUS_DESC.get(new_status, new_status)
@@ -219,9 +273,10 @@ class CharacterStateUpdateService:
         old_status = character.status or 'active'
         character.status = new_status
         character.status_changed_chapter = chapter_number
-        character.current_state = f"{status_desc}（第{chapter_number}章）"
+        character.current_state = tr("{0}（第{1}章）", status_desc, chapter_number)
         character.state_updated_chapter = chapter_number
         
+        chapter_tag = tr("[第{0}章]", chapter_number)
         event_desc = f"：{key_event[:50]}" if key_event else ""
         changes.append(f"💀 {character.name} {status_desc}{event_desc}")
         logger.info(f"  💀 {character.name} 状态: {old_status} → {new_status}")
@@ -242,7 +297,7 @@ class CharacterStateUpdateService:
         active_rels = rels_result.scalars().all()
         for rel in active_rels:
             rel.status = 'past'
-            rel.ended_at = f"第{chapter_number}章"
+            rel.ended_at = tr("第{0}章", chapter_number)
         if active_rels:
             logger.info(f"  📋 {character.name} {status_desc}，{len(active_rels)}条关系标记为past")
         
@@ -259,9 +314,9 @@ class CharacterStateUpdateService:
         active_members = members_result.scalars().all()
         for member in active_members:
             member.status = member_status
-            member.left_at = f"第{chapter_number}章"
+            member.left_at = tr("第{0}章", chapter_number)
             member.notes = (
-                f"{member.notes or ''}\n[第{chapter_number}章] 角色{status_desc}"
+                f"{member.notes or ''}\n{chapter_tag} {status_desc}"
             ).strip()
         if active_members:
             logger.info(f"  📋 {character.name} {status_desc}，{len(active_members)}个组织身份标记为{member_status}")
@@ -302,7 +357,7 @@ class CharacterStateUpdateService:
         character.current_state = state_after
         character.state_updated_chapter = chapter_number
 
-        state_before = char_state.get('state_before', '未知')
+        state_before = char_state.get('state_before', tr('未知'))
         psychological_change = char_state.get('psychological_change', '')
 
         change_desc = f"👤 {character.name} 心理状态: {state_before} → {state_after}"
@@ -385,9 +440,10 @@ class CharacterStateUpdateService:
                                 )
                             )
                         )
-                    )
+                    ).order_by((CharacterRelationship.character_from_id == character.id).desc())
                 )
-                existing_rel = existing_rel_result.scalar_one_or_none()
+                # A→B 与 B→A 可能同时存在，优先更新 A→B
+                existing_rel = existing_rel_result.scalars().first()
 
                 # 计算亲密度调整
                 intimacy_delta = CharacterStateUpdateService._calculate_intimacy_delta(change_desc)
@@ -395,10 +451,15 @@ class CharacterStateUpdateService:
                 if existing_rel:
                     # 更新已有关系
                     # 更新关系名称为最新的变化描述（以AI分析结果为准）
-                    existing_rel.relationship_name = change_desc
+                    # 越南语/英语：保留设定中的身份（"bà nội"），否则称呼依据会丢失
+                    role = (existing_rel.relationship_name or "").split(" (")[0]
+                    if language.get() != "zh-CN" and role and existing_rel.source != "analysis":
+                        existing_rel.relationship_name = f"{role} ({change_desc})"[:100]
+                    else:
+                        existing_rel.relationship_name = change_desc[:100]
                     
                     # 追加变更记录到描述
-                    chapter_note = f"[第{chapter_number}章] {change_desc}"
+                    chapter_note = f"{tr('[第{0}章]', chapter_number)} {change_desc}"
                     if existing_rel.description:
                         existing_rel.description = f"{existing_rel.description}\n{chapter_note}"
                     else:
@@ -431,10 +492,10 @@ class CharacterStateUpdateService:
                         character_from_id=character.id,
                         character_to_id=target_character.id,
                         relationship_type_id=None,  # 不强制关联预定义类型
-                        relationship_name=change_desc,  # 直接使用AI分析返回的描述
+                        relationship_name=change_desc[:100],  # 直接使用AI分析返回的描述
                         intimacy_level=initial_intimacy,
                         status="active",
-                        description=f"[第{chapter_number}章] {change_desc}",
+                        description=f"{tr('[第{0}章]', chapter_number)} {change_desc}",
                         source="analysis"
                     )
                     db.add(new_relationship)
@@ -482,13 +543,6 @@ class CharacterStateUpdateService:
         """
         updated_count = 0
         
-        # 忠诚度变化关键词映射
-        LOYALTY_ADJUSTMENTS = {
-            "提升": +10, "增强": +10, "坚定": +15, "忠心": +15,
-            "动摇": -15, "怀疑": -10, "不满": -10, "降低": -10,
-            "背叛": -50, "叛变": -50, "反感": -20, "失望": -15,
-        }
-        
         for org_change in organization_changes:
             try:
                 org_name = org_change.get('organization_name')
@@ -520,10 +574,7 @@ class CharacterStateUpdateService:
                 # 计算忠诚度变化
                 loyalty_delta = 0
                 if loyalty_change_desc:
-                    for keyword, adjustment in LOYALTY_ADJUSTMENTS.items():
-                        if keyword in loyalty_change_desc:
-                            loyalty_delta += adjustment
-                    loyalty_delta = max(-50, min(50, loyalty_delta))
+                    loyalty_delta = max(-50, min(50, _keyword_delta(loyalty_change_desc, LOYALTY_ADJUSTMENTS)))
                 
                 if change_type == 'joined':
                     # 加入组织
@@ -535,7 +586,7 @@ class CharacterStateUpdateService:
                             if new_position:
                                 existing_member.position = new_position
                             existing_member.notes = (
-                                f"{existing_member.notes or ''}\n[第{chapter_number}章] 重新加入: {description}"
+                                f"{existing_member.notes or ''}\n{tr('[第{0}章]', chapter_number)} {tr('重新加入')}: {description}"
                             ).strip()
                             updated_count += 1
                             changes.append(f"🏛️ {character.name} 重新加入 {org_name}")
@@ -546,13 +597,13 @@ class CharacterStateUpdateService:
                             id=str(uuid.uuid4()),
                             organization_id=organization.id,
                             character_id=character.id,
-                            position=new_position or '成员',
+                            position=(new_position or tr('成员'))[:100],
                             rank=0,
                             loyalty=max(0, min(100, 50 + loyalty_delta)),
                             status='active',
-                            joined_at=f"第{chapter_number}章",
+                            joined_at=tr("第{0}章", chapter_number),
                             source='analysis',
-                            notes=f"[第{chapter_number}章] {description}" if description else None
+                            notes=f"{tr('[第{0}章]', chapter_number)} {description}" if description else None
                         )
                         db.add(new_member)
                         organization.member_count = (organization.member_count or 0) + 1
@@ -569,11 +620,11 @@ class CharacterStateUpdateService:
                             'betrayed': 'expelled'
                         }
                         existing_member.status = status_map.get(change_type, 'retired')
-                        existing_member.left_at = f"第{chapter_number}章"
+                        existing_member.left_at = tr("第{0}章", chapter_number)
                         if loyalty_delta != 0:
                             existing_member.loyalty = max(0, min(100, (existing_member.loyalty or 50) + loyalty_delta))
                         existing_member.notes = (
-                            f"{existing_member.notes or ''}\n[第{chapter_number}章] {change_type}: {description}"
+                            f"{existing_member.notes or ''}\n{tr('[第{0}章]', chapter_number)} {change_type}: {description}"
                         ).strip()
                         updated_count += 1
                         type_desc = {'left': '离开', 'expelled': '被开除', 'betrayed': '叛变'}
@@ -593,7 +644,7 @@ class CharacterStateUpdateService:
                             # 晋升默认提升忠诚度
                             existing_member.loyalty = max(0, min(100, (existing_member.loyalty or 50) + 5))
                         existing_member.notes = (
-                            f"{existing_member.notes or ''}\n[第{chapter_number}章] 晋升: {old_position} → {new_position or '更高职位'}: {description}"
+                            f"{existing_member.notes or ''}\n{tr('[第{0}章]', chapter_number)} {tr('晋升')}: {old_position} → {new_position or tr('更高职位')}: {description}"
                         ).strip()
                         updated_count += 1
                         changes.append(f"🏛️ {character.name} 在 {org_name} 晋升: {old_position} → {new_position or '更高职位'}")
@@ -614,7 +665,7 @@ class CharacterStateUpdateService:
                             # 降级默认降低忠诚度
                             existing_member.loyalty = max(0, min(100, (existing_member.loyalty or 50) - 5))
                         existing_member.notes = (
-                            f"{existing_member.notes or ''}\n[第{chapter_number}章] 降级: {old_position} → {new_position or '更低职位'}: {description}"
+                            f"{existing_member.notes or ''}\n{tr('[第{0}章]', chapter_number)} {tr('降级')}: {old_position} → {new_position or tr('更低职位')}: {description}"
                         ).strip()
                         updated_count += 1
                         changes.append(f"🏛️ {character.name} 在 {org_name} 降级: {old_position} → {new_position or '更低职位'}")
@@ -628,7 +679,7 @@ class CharacterStateUpdateService:
                         old_loyalty = existing_member.loyalty or 50
                         existing_member.loyalty = max(0, min(100, old_loyalty + loyalty_delta))
                         existing_member.notes = (
-                            f"{existing_member.notes or ''}\n[第{chapter_number}章] {change_type}: {description}"
+                            f"{existing_member.notes or ''}\n{tr('[第{0}章]', chapter_number)} {change_type}: {description}"
                         ).strip()
                         updated_count += 1
                         changes.append(
@@ -720,7 +771,7 @@ class CharacterStateUpdateService:
                     # 组织覆灭：级联处理
                     org_char.status = 'destroyed'
                     org_char.status_changed_chapter = chapter_number
-                    org_char.current_state = f"覆灭（第{chapter_number}章）"
+                    org_char.current_state = tr("{0}（第{1}章）", tr("覆灭"), chapter_number)
                     org_char.state_updated_chapter = chapter_number
                     organization.power_level = 0
                     
@@ -736,9 +787,9 @@ class CharacterStateUpdateService:
                     active_members = members_result.scalars().all()
                     for member in active_members:
                         member.status = 'retired'
-                        member.left_at = f"第{chapter_number}章"
+                        member.left_at = tr("第{0}章", chapter_number)
                         member.notes = (
-                            f"{member.notes or ''}\n[第{chapter_number}章] 组织覆灭"
+                            f"{member.notes or ''}\n{tr('[第{0}章]', chapter_number)} {tr('组织覆灭')}"
                         ).strip()
                     
                     key_event = org_state.get('key_event', '')
@@ -815,15 +866,5 @@ class CharacterStateUpdateService:
         Returns:
             亲密度调整值
         """
-        delta = 0
-        matched = False
-        for keyword, adjustment in INTIMACY_ADJUSTMENTS.items():
-            if keyword in change_desc:
-                delta += adjustment
-                matched = True
-
         # 限制单次调整幅度
-        if matched:
-            delta = max(-30, min(30, delta))
-
-        return delta
+        return max(-30, min(30, _keyword_delta(change_desc, INTIMACY_ADJUSTMENTS)))

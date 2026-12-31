@@ -6,6 +6,8 @@ from sqlalchemy import select, func, and_
 import json
 from typing import AsyncGenerator
 
+from app.services.prompt_language import language, localized
+from app.services.prompt_service import PromptService
 from app.database import get_db
 from app.utils.sse_response import SSEResponse, create_sse_response, WizardProgressTracker, wrap_stream_with_heartbeat, HEARTBEAT
 from app.models.career import Career, CharacterCareer
@@ -25,7 +27,7 @@ from app.schemas.career import (
     CareerStage
 )
 from app.services.ai_service import AIService
-from app.services.json_helper import loads_json
+from app.services.json_helper import as_text, loads_json
 from app.logger import get_logger, safe_preview
 from app.api.settings import get_user_ai_service
 from app.api.common import verify_project_access
@@ -308,6 +310,22 @@ async def generate_career_system(
 8. 只返回纯JSON，不要添加任何解释文字
 """
             
+            if language.get() != "zh-CN":
+                template = PromptService.default_template("CAREER_SYSTEM_GENERATION")
+                schema = template[template.index("{{"):]
+                context = {
+                    "title": project.title, "genre": project.genre, "theme": project.theme,
+                    "time_period": project.world_time_period, "location": project.world_location,
+                    "atmosphere": project.world_atmosphere, "rules": project.world_rules,
+                    "existing": [{"name": c.name, "category": c.category, "description": c.description} for c in existing_careers],
+                    "requirements": sanitized_user_requirements,
+                }
+                prompt = localized(
+                    f"Tạo thêm đúng {main_career_count} nghề chính và {sub_career_count} nghề phụ. Bổ sung vai trò còn thiếu, tránh trùng nghề hiện có. Tôn trọng quy tắc thế giới và yêu cầu người dùng. Mô tả các cấp liên tiếp từ 1 đến max_stage. Chỉ trả JSON theo mẫu, điền nội dung tiếng Việt.",
+                    f"Add exactly {main_career_count} primary and {sub_career_count} secondary careers. Fill gaps without duplicating existing roles. Respect world rules and user requirements. Describe consecutive stages from 1 to max_stage. Return only JSON following the example with English text.",
+                    "",
+                ) + "\n" + json.dumps(context, ensure_ascii=False) + "\n" + schema.format()
+
             yield await tracker.generating(0, max(3000, len(prompt) * 8), "调用AI生成新职业...")
             logger.info(f"🎯 开始为项目 {project_id} 生成新职业（增量式，已有{len(existing_careers)}个职业）")
             
@@ -376,13 +394,13 @@ async def generate_career_system(
                         project_id=project_id,
                         name=career_info.get("name", f"未命名主职业{idx+1}"),
                         type="main",
-                        description=career_info.get("description"),
-                        category=career_info.get("category"),
+                        description=as_text(career_info.get("description")),
+                        category=as_text(career_info.get("category")),
                         stages=stages_json,
                         max_stage=career_info.get("max_stage", 10),
-                        requirements=career_info.get("requirements"),
-                        special_abilities=career_info.get("special_abilities"),
-                        worldview_rules=career_info.get("worldview_rules"),
+                        requirements=as_text(career_info.get("requirements")),
+                        special_abilities=as_text(career_info.get("special_abilities")),
+                        worldview_rules=as_text(career_info.get("worldview_rules")),
                         attribute_bonuses=attribute_bonuses_json,
                         source="ai"
                     )
@@ -408,13 +426,13 @@ async def generate_career_system(
                         project_id=project_id,
                         name=career_info.get("name", f"未命名副职业{idx+1}"),
                         type="sub",
-                        description=career_info.get("description"),
-                        category=career_info.get("category"),
+                        description=as_text(career_info.get("description")),
+                        category=as_text(career_info.get("category")),
                         stages=stages_json,
                         max_stage=career_info.get("max_stage", 5),
-                        requirements=career_info.get("requirements"),
-                        special_abilities=career_info.get("special_abilities"),
-                        worldview_rules=career_info.get("worldview_rules"),
+                        requirements=as_text(career_info.get("requirements")),
+                        special_abilities=as_text(career_info.get("special_abilities")),
+                        worldview_rules=as_text(career_info.get("worldview_rules")),
                         attribute_bonuses=attribute_bonuses_json,
                         source="ai"
                     )

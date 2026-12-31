@@ -1,3 +1,4 @@
+import { displayText, displayTriggers } from '../i18n/runtime';
 import { useState, useEffect } from 'react';
 import { Button, Table, Modal, Form, Input, Tag, Space, message, Popconfirm, Card, theme, Empty, Badge, Tooltip, Select } from 'antd';
 import { PlusOutlined, EditOutlined, DeleteOutlined, ReloadOutlined, ThunderboltOutlined, FileTextOutlined } from '@ant-design/icons';
@@ -264,8 +265,8 @@ export default function SkillManage() {
       ellipsis: true,
       render: (text: string, record: SkillItem) => (
         <div style={{ minWidth: 0 }}>
-          <Tooltip title={text}>
-            <strong style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{text}</strong>
+          <Tooltip title={displayText(text)}>
+            <strong style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{displayText(text)}</strong>
           </Tooltip>
           <Tooltip title={record.name || record.template_key}>
             <span style={{ display: 'block', marginTop: 2, color: token.colorTextTertiary, fontSize: 11, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -288,7 +289,7 @@ export default function SkillManage() {
           'Skill·工具': 'purple',
           'Skill': 'default',
         };
-        return <Tag color={colorMap[cat] || 'default'}>{cat}</Tag>;
+        return <Tag color={colorMap[cat] || 'default'}>{displayText(cat)}</Tag>;
       },
     },
     {
@@ -298,7 +299,7 @@ export default function SkillManage() {
       width: 260,
       ellipsis: true,
       render: (text: string) => (
-        <Tooltip title={text}>
+        <Tooltip title={displayText(text)}>
           <span
             style={{
               display: 'block',
@@ -310,7 +311,7 @@ export default function SkillManage() {
               fontSize: 13,
             }}
           >
-            {text}
+            {displayText(text)}
           </span>
         </Tooltip>
       ),
@@ -322,10 +323,10 @@ export default function SkillManage() {
       width: 180,
       render: (triggers: string[]) => (
         <Space wrap size={4}>
-          {triggers.slice(0, 3).map((t, i) => (
+          {displayTriggers(triggers).slice(0, 3).map((t, i) => (
             <Tag key={i} style={{ fontSize: 11 }}>{t}</Tag>
           ))}
-          {triggers.length > 3 && <Tag>+{triggers.length - 3}</Tag>}
+          {displayTriggers(triggers).length > 3 && <Tag>+{displayTriggers(triggers).length - 3}</Tag>}
         </Space>
       ),
     },

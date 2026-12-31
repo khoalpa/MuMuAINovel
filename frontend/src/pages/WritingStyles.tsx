@@ -1,3 +1,4 @@
+import { displayText } from '../i18n/runtime';
 import { useState, useEffect, useCallback } from 'react';
 import {
   Button,
@@ -164,7 +165,7 @@ export default function WritingStyles() {
   };
 
   const getStyleTypeLabel = (styleType: string) => {
-    return styleType === 'preset' ? '预设' : '自定义';
+    return displayText(styleType === 'preset' ? '预设' : '自定义');
   };
 
   return (
@@ -273,7 +274,7 @@ export default function WritingStyles() {
                 >
                   <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
                     <Space style={{ marginBottom: 12 }} wrap>
-                      <Text strong style={{ fontSize: 16 }}>{style.name}</Text>
+                      <Text strong style={{ fontSize: 16 }}>{style.style_type === 'preset' ? displayText(style.name) : style.name}</Text>
                       <Tag color={getStyleTypeColor(style.style_type)}>
                         {getStyleTypeLabel(style.style_type)}
                       </Tag>
@@ -284,9 +285,9 @@ export default function WritingStyles() {
                       <Paragraph
                         type="secondary"
                         style={{ fontSize: 13, marginBottom: 12 }}
-                        ellipsis={{ rows: 2, tooltip: style.description }}
+                        ellipsis={{ rows: 2, tooltip: style.style_type === 'preset' ? displayText(style.description) : style.description }}
                       >
-                        {style.description}
+                        {style.style_type === 'preset' ? displayText(style.description) : style.description}
                       </Paragraph>
                     )}
                     
@@ -301,9 +302,9 @@ export default function WritingStyles() {
                         flex: 1,
                         minHeight: 60,
                       }}
-                      ellipsis={{ rows: 3, tooltip: style.prompt_content }}
+                      ellipsis={{ rows: 3, tooltip: style.style_type === 'preset' ? displayText(style.prompt_content) : style.prompt_content }}
                     >
-                      {style.prompt_content}
+                      {style.style_type === 'preset' ? displayText(style.prompt_content) : style.prompt_content}
                     </Paragraph>
                   </div>
                 </Card>

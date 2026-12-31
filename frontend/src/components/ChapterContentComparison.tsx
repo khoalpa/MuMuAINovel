@@ -1,3 +1,4 @@
+import { apiFetch } from '../i18n/apiFetch';
 import React, { useMemo, useState } from 'react';
 import { Modal, Button, Card, Statistic, Row, Col, message, theme } from 'antd';
 import { CheckOutlined, CloseOutlined, SwapOutlined } from '@ant-design/icons';
@@ -88,7 +89,7 @@ const ChapterContentComparison: React.FC<ChapterContentComparisonProps> = ({
   const handleApply = async () => {
     setApplying(true);
     try {
-      const response = await fetch(`/api/chapters/${chapterId}`, {
+      const response = await apiFetch(`/api/chapters/${chapterId}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -110,7 +111,7 @@ const ChapterContentComparison: React.FC<ChapterContentComparisonProps> = ({
       // 延迟触发章节分析，给父组件时间刷新
       setTimeout(async () => {
         try {
-          const analysisResponse = await fetch(`/api/chapters/${chapterId}/analyze`, {
+          const analysisResponse = await apiFetch(`/api/chapters/${chapterId}/analyze`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',

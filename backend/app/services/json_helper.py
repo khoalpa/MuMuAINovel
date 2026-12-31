@@ -562,6 +562,34 @@ def parse_json(text: str) -> Union[Dict, List]:
     raise json.JSONDecodeError("JSON解析失败（标准和json5均失败）", cleaned, 0)
 
 
+def numbers(value: Any, keys: frozenset) -> Any:
+    """Turn "7.5" or "7,5" into a number in the given fields, at any depth. Models often quote
+    scores and levels, which then fail comparisons and numeric database columns."""
+    if isinstance(value, list):
+        return [numbers(item, keys) for item in value]
+    if not isinstance(value, dict):
+        return value
+    result = {}
+    for key, item in value.items():
+        if key in keys and isinstance(item, str) and re.fullmatch(r"\s*[+-]?\d+([.,]\d+)?\s*", item):
+            item = item.replace(",", ".")
+            result[key] = float(item) if "." in item else int(item)
+        else:
+            result[key] = numbers(item, keys)
+    return result
+
+
+def as_text(value: Any) -> str | None:
+    """将模型误返回为数组/对象的文本字段合并为字符串，避免写入文本列时报错"""
+    if value is None or isinstance(value, str):
+        return value
+    if isinstance(value, dict):
+        return "\n".join(f"{key}: {as_text(item)}" for key, item in value.items())
+    if isinstance(value, (list, tuple)):
+        return "\n".join(filter(None, map(as_text, value)))
+    return str(value)
+
+
 def loads_json(text: str) -> Any:
     """
     json.loads 的容错替代品，可直接替换 json.loads()。

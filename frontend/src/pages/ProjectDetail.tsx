@@ -1,3 +1,4 @@
+import { formatCount, getLanguage } from '../i18n/runtime';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams, useNavigate, Outlet, Link, useLocation } from 'react-router-dom';
 import { Layout, Menu, Spin, Button, Drawer, Space, theme } from 'antd';
@@ -456,7 +457,7 @@ export default function ProjectDetail() {
                 { label: '大纲', value: outlines.length, unit: '条' },
                 { label: '角色', value: characters.length, unit: '个' },
                 { label: '章节', value: chapters.length, unit: '章' },
-                { label: '已写', value: currentProject.current_words, unit: '字' },
+                { label: '已写字数', value: currentProject.current_words, unit: '字' },
               ].map((item, index) => (
                 <div
                   key={index}
@@ -499,8 +500,8 @@ export default function ProjectDetail() {
                     lineHeight: 1,
                     fontFamily: 'Monaco, monospace'
                   }}>
-                    {item.value > 10000 ? (item.value / 10000).toFixed(1) + 'w' : item.value}
-                    <span style={{ fontSize: '10px', marginLeft: '2px', opacity: 0.8 }}>{item.unit}</span>
+                    {formatCount(item.value)}
+                    {getLanguage() === 'zh-CN' && <span style={{ fontSize: '10px', marginLeft: '2px', opacity: 0.8 }}>{item.unit}</span>}
                   </span>
                 </div>
               ))}

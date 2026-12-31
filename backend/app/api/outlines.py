@@ -35,6 +35,7 @@ from app.services.plot_expansion_service import PlotExpansionService
 from app.services.foreshadow_service import foreshadow_service
 from app.services.memory_service import memory_service
 from app.logger import get_logger
+from app.services.prompt_language import clip, premise, tr
 from app.api.settings import get_user_ai_service
 from app.utils.sse_response import SSEResponse, create_sse_response, WizardProgressTracker
 
@@ -45,14 +46,14 @@ logger = get_logger(__name__)
 def _build_chapters_brief(outlines: List[Outline], max_recent: int = 20) -> str:
     """构建章节概览字符串"""
     target = outlines[-max_recent:] if len(outlines) > max_recent else outlines
-    return "\n".join([f"第{o.order_index}章《{o.title}》" for o in target])
+    return "\n".join([tr("第{0}章《{1}》", o.order_index, o.title) for o in target])
 
 
 def _build_characters_info(characters: List[Character]) -> str:
     """构建角色信息字符串"""
     return "\n".join([
-        f"- {char.name} ({'组织' if char.is_organization else '角色'}, {char.role_type}): "
-        f"{char.personality[:100] if char.personality else '暂无描述'}"
+        f"- {char.name} ({tr('组织') if char.is_organization else tr('角色')}, {char.role_type}): "
+        f"{clip(char.personality, 100) if char.personality else tr('暂无描述')}"
         for char in characters
     ])
 
@@ -487,10 +488,10 @@ async def _build_outline_continue_context(
             context['stats']['recent_outlines_count'] = recent_count
             
             outline_texts = []
-            outline_texts.append(f"【最近{recent_count}章大纲详情】")
+            outline_texts.append(tr("【最近{0}章大纲详情】", recent_count))
             
             for outline in recent_outlines:
-                outline_text = f"\n第{outline.order_index}章《{outline.title}》"
+                outline_text = tr("\n第{0}章《{1}》", outline.order_index, outline.title)
                 
                 # 尝试解析structure字段
                 if outline.structure:
@@ -499,15 +500,15 @@ async def _build_outline_continue_context(
                         
                         # 提取各个字段（使用实际存储的字段名）
                         if structure_data.get('summary'):
-                            outline_text += f"\n  概要：{structure_data['summary']}"
+                            outline_text += tr("\n  概要：{0}", structure_data['summary'])
                         
                         # key_points 对应 关键事件
                         if structure_data.get('key_points'):
                             events = structure_data['key_points']
                             if isinstance(events, list):
-                                outline_text += f"\n  关键事件：{', '.join(events)}"
+                                outline_text += tr("\n  关键事件：{0}", ', '.join(events))
                             else:
-                                outline_text += f"\n  关键事件：{events}"
+                                outline_text += tr("\n  关键事件：{0}", events)
                         
                         # characters 对应 重点角色/组织（兼容新旧格式）
                         if structure_data.get('characters'):
@@ -527,32 +528,32 @@ async def _build_outline_continue_context(
                                     elif isinstance(c, str):
                                         char_names.append(c)
                                 if char_names:
-                                    outline_text += f"\n  重点角色：{', '.join(char_names)}"
+                                    outline_text += tr("\n  重点角色：{0}", ', '.join(char_names))
                                 if org_names:
-                                    outline_text += f"\n  涉及组织：{', '.join(org_names)}"
+                                    outline_text += tr("\n  涉及组织：{0}", ', '.join(org_names))
                             else:
-                                outline_text += f"\n  重点角色：{chars}"
+                                outline_text += tr("\n  重点角色：{0}", chars)
                         
                         # emotion 对应 情感基调
                         if structure_data.get('emotion'):
-                            outline_text += f"\n  情感基调：{structure_data['emotion']}"
+                            outline_text += tr("\n  情感基调：{0}", structure_data['emotion'])
                         
                         # goal 对应 叙事目标
                         if structure_data.get('goal'):
-                            outline_text += f"\n  叙事目标：{structure_data['goal']}"
+                            outline_text += tr("\n  叙事目标：{0}", structure_data['goal'])
                         
                         # scenes 场景信息（可选显示）
                         if structure_data.get('scenes'):
                             scenes = structure_data['scenes']
                             if isinstance(scenes, list) and scenes:
-                                outline_text += f"\n  场景：{', '.join(scenes)}"
+                                outline_text += tr("\n  场景：{0}", ', '.join(scenes))
                             
                     except json.JSONDecodeError:
                         # 如果解析失败，使用content字段
-                        outline_text += f"\n  内容：{outline.content}"
+                        outline_text += tr("\n  内容：{0}", outline.content)
                 else:
                     # 没有structure，使用content
-                    outline_text += f"\n  内容：{outline.content}"
+                    outline_text += tr("\n  内容：{0}", outline.content)
                 
                 outline_texts.append(outline_text)
             
@@ -564,22 +565,22 @@ async def _build_outline_continue_context(
             from app.models.career import Career, CharacterCareer
             
             char_texts = []
-            char_texts.append("【角色信息】")
+            char_texts.append(tr("【角色信息】"))
             
             for char in characters:
-                char_text = f"\n{char.name}（{'组织' if char.is_organization else '角色'}，{char.role_type}）"
+                char_text = tr("\n{0}（{1}，{2}）", char.name, tr("组织") if char.is_organization else tr("角色"), char.role_type)
                 
                 if char.personality:
-                    char_text += f"\n  性格特点：{char.personality}"
+                    char_text += tr("\n  性格特点：{0}", char.personality)
                 
                 if char.background:
-                    char_text += f"\n  背景故事：{char.background}"
+                    char_text += tr("\n  背景故事：{0}", char.background)
                 
                 if char.appearance:
-                    char_text += f"\n  外貌描述：{char.appearance}"
+                    char_text += tr("\n  外貌描述：{0}", char.appearance)
                 
                 if char.traits:
-                    char_text += f"\n  特征标签：{char.traits}"
+                    char_text += tr("\n  特征标签：{0}", char.traits)
                 
                 # 从 character_relationships 表查询关系
                 from sqlalchemy import or_
@@ -608,19 +609,19 @@ async def _build_outline_continue_context(
                         rel_parts = []
                         for r in rels:
                             if r.character_from_id == char.id:
-                                target_name = name_map.get(r.character_to_id, "未知")
+                                target_name = name_map.get(r.character_to_id, tr("未知"))
                             else:
-                                target_name = name_map.get(r.character_from_id, "未知")
-                            rel_name = r.relationship_name or "相关"
-                            rel_parts.append(f"与{target_name}：{rel_name}")
-                        char_text += f"\n  关系网络：{'；'.join(rel_parts)}"
+                                target_name = name_map.get(r.character_from_id, tr("未知"))
+                            rel_name = r.relationship_name or tr("相关")
+                            rel_parts.append(tr("与{0}：{1}", target_name, rel_name))
+                        char_text += tr("\n  关系网络：{0}", tr("；").join(rel_parts))
                 
                 # 组织特有字段
                 if char.is_organization:
                     if char.organization_type:
-                        char_text += f"\n  组织类型：{char.organization_type}"
+                        char_text += tr("\n  组织类型：{0}", char.organization_type)
                     if char.organization_purpose:
-                        char_text += f"\n  组织宗旨：{char.organization_purpose}"
+                        char_text += tr("\n  组织宗旨：{0}", char.organization_purpose)
                     # 从 OrganizationMember 表动态查询组织成员
                     org_result = await db.execute(
                         select(Organization).where(Organization.character_id == char.id)
@@ -634,8 +635,8 @@ async def _build_outline_continue_context(
                         )
                         members = members_result.all()
                         if members:
-                            member_parts = [f"{name}（{m.position}）" for m, name in members]
-                            char_text += f"\n  组织成员：{'、'.join(member_parts)}"
+                            member_parts = [tr("{0}（{1}）", name, m.position) for m, name in members]
+                            char_text += tr("\n  组织成员：{0}", tr("、").join(member_parts))
                 
                 # 查询角色的职业信息
                 if not char.is_organization:
@@ -649,11 +650,11 @@ async def _build_outline_continue_context(
                         
                         if career_data:
                             career, char_career = career_data
-                            char_text += f"\n  职业：{career.name}"
+                            char_text += tr("\n  职业：{0}", career.name)
                             if char_career.current_stage:
-                                char_text += f"（{char_career.current_stage}阶段）"
+                                char_text += tr("（{0}阶段）", char_career.current_stage)
                             if char_career.career_type:
-                                char_text += f"\n  职业类型：{char_career.career_type}"
+                                char_text += tr("\n  职业类型：{0}", char_career.career_type)
                     except Exception as e:
                         logger.warning(f"查询角色 {char.name} 的职业信息失败: {str(e)}")
                 
@@ -662,7 +663,7 @@ async def _build_outline_continue_context(
             context['characters_info'] = "\n".join(char_texts)
             logger.info(f"  ✅ 角色信息：{len(characters)}个角色")
         else:
-            context['characters_info'] = "【角色信息】\n暂无角色信息"
+            context['characters_info'] = tr("【角色信息】\n暂无角色信息")
         
         # 4. 用户输入
         user_input_parts = [
@@ -859,7 +860,7 @@ def _normalize_outline_data(outline_data: list, expected_count: int, start_index
             raise JSONParseError(f"第{idx + 1}项不是有效对象", json.dumps(outline_data, ensure_ascii=False, default=str))
 
         chapter_number = start_index + idx
-        title = str(chapter_data.get("title") or f"第{chapter_number}章").strip()
+        title = str(chapter_data.get("title") or tr("第{0}章", chapter_number)).strip()
         summary = str(chapter_data.get("summary") or chapter_data.get("content") or "").strip()
         if not summary:
             raise JSONParseError(f"第{chapter_number}章缺少 summary/content", json.dumps(chapter_data, ensure_ascii=False, default=str))
@@ -989,7 +990,7 @@ async def _save_outlines(
         order_idx = chapter_data.get("chapter_number", start_index + idx)
         
         # 🔧 修复：从structure中提取title和summary/content保存到数据库
-        chapter_title = chapter_data.get("title", f"第{order_idx}章")
+        chapter_title = chapter_data.get("title", tr("第{0}章", order_idx))
         chapter_content = chapter_data.get("summary") or chapter_data.get("content") or ""
         
         outline = Outline(
@@ -1012,11 +1013,11 @@ async def _save_outlines(
             # 🔧 从structure中提取title和summary用于创建章节
             try:
                 structure_data = json.loads(outline.structure) if outline.structure else {}
-                chapter_title = structure_data.get("title", f"第{outline.order_index}章")
+                chapter_title = structure_data.get("title", tr("第{0}章", outline.order_index))
                 chapter_summary = structure_data.get("summary") or structure_data.get("content", "")
             except json.JSONDecodeError:
                 logger.warning(f"解析大纲 {outline.id} 的structure失败，使用默认值")
-                chapter_title = f"第{outline.order_index}章"
+                chapter_title = tr("第{0}章", outline.order_index)
                 chapter_summary = ""
             
             # 为每个大纲创建对应的章节
@@ -1095,7 +1096,7 @@ async def new_outline_generator(
             atmosphere=project.world_atmosphere or "未设定",
             rules=project.world_rules or "未设定",
             characters_info=characters_info or "暂无角色信息",
-            requirements=data.get("requirements") or "",
+            requirements=premise(project.description) + (data.get("requirements") or ""),
             mcp_references=""
         )
         knowledge_context = await knowledge_service.get_generation_context(
@@ -1183,7 +1184,7 @@ async def new_outline_generator(
                 chunk_count = 0
                 
                 # 在prompt中添加格式强调
-                retry_prompt = prompt + "\n\n【重要提醒】请确保返回完整的JSON数组，不要截断。每个章节对象必须包含完整的title、summary等字段。"
+                retry_prompt = prompt + tr("\n\n【重要提醒】请确保返回完整的JSON数组，不要截断。每个章节对象必须包含完整的title、summary等字段。")
                 
                 async for chunk in user_ai_service.generate_text_stream(
                     prompt=retry_prompt,
@@ -1451,9 +1452,9 @@ async def continue_outline_generator(
         
         # 情节阶段指导
         stage_instructions = {
-            "development": "继续展开情节，深化角色关系，推进主线冲突",
-            "climax": "进入故事高潮，矛盾激化，关键冲突爆发",
-            "ending": "解决主要冲突，收束伏笔，给出结局"
+            "development": tr("继续展开情节，深化角色关系，推进主线冲突"),
+            "climax": tr("进入故事高潮，矛盾激化，关键冲突爆发"),
+            "ending": tr("解决主要冲突，收束伏笔，给出结局")
         }
         stage_instruction = stage_instructions.get(data.get("plot_stage", "development"), "")
         
@@ -1537,7 +1538,7 @@ async def continue_outline_generator(
                         resolved = foreshadow_stats.get('resolved', 0)
                         partial = foreshadow_stats.get('partially_resolved', 0)
                         pending = foreshadow_stats.get('pending', 0)
-                        foreshadow_reminders_text += f"\n【📊 伏笔统计】已埋设:{planted} 已回收:{resolved} 部分回收:{partial} 待埋入:{pending}"
+                        foreshadow_reminders_text += tr("\n【📊 伏笔统计】已埋设:{0} 已回收:{1} 部分回收:{2} 待埋入:{3}", planted, resolved, partial, pending)
             except Exception as e:
                 logger.warning(f"⚠️ 获取大纲续写伏笔提醒失败: {str(e)}")
 
@@ -1566,7 +1567,7 @@ async def continue_outline_generator(
                 current_chapter_count=len(latest_outlines),
                 plot_stage_instruction=stage_instruction,
                 story_direction=data.get("story_direction", "自然延续"),
-                requirements=data.get("requirements", ""),
+                requirements=premise(project.description) + (data.get("requirements") or ""),
                 mcp_references=""
             )
             knowledge_context = await knowledge_service.get_generation_context(
@@ -1653,7 +1654,7 @@ async def continue_outline_generator(
                     chunk_count = 0
                     
                     # 在prompt中添加格式强调
-                    retry_prompt = prompt + "\n\n【重要提醒】请确保返回完整的JSON数组，不要截断。每个章节对象必须包含完整的title、summary等字段。"
+                    retry_prompt = prompt + tr("\n\n【重要提醒】请确保返回完整的JSON数组，不要截断。每个章节对象必须包含完整的title、summary等字段。")
                     
                     async for chunk in user_ai_service.generate_text_stream(
                         prompt=retry_prompt,
@@ -1927,7 +1928,7 @@ async def _run_new_outline_bg(
         atmosphere=project.world_atmosphere or "未设定",
         rules=project.world_rules or "未设定",
         characters_info=characters_info or "暂无角色信息",
-        requirements=data.get("requirements") or "",
+        requirements=premise(project.description) + (data.get("requirements") or ""),
         mcp_references=""
     )
     knowledge_context = await knowledge_service.get_generation_context(
@@ -1987,7 +1988,7 @@ async def _run_new_outline_bg(
             await tracker.retry(retry_count, max_retries, "JSON解析失败")
             tracker.reset_generating_progress()
             accumulated_text = ""
-            retry_prompt = prompt + "\n\n【重要提醒】请确保返回完整的JSON数组。"
+            retry_prompt = prompt + tr("\n\n【重要提醒】请确保返回完整的JSON数组，不要截断。每个章节对象必须包含完整的title、summary等字段。")
             async for chunk in user_ai_service.generate_text_stream(
                 prompt=retry_prompt, provider=provider_param, model=model_param, auto_mcp=data.get("enable_mcp", True)
             ):
@@ -2105,9 +2106,9 @@ async def _run_continue_outline_bg(
     current_start_chapter = last_chapter_number + 1
 
     stage_instructions = {
-        "development": "继续展开情节，深化角色关系",
-        "climax": "进入故事高潮，矛盾激化",
-        "ending": "解决主要冲突，给出结局"
+        "development": tr("继续展开情节，深化角色关系，推进主线冲突"),
+        "climax": tr("进入故事高潮，矛盾激化，关键冲突爆发"),
+        "ending": tr("解决主要冲突，收束伏笔，给出结局")
     }
     stage_instruction = stage_instructions.get(data.get("plot_stage", "development"), "")
 
@@ -2171,7 +2172,7 @@ async def _run_continue_outline_bg(
             current_chapter_count=len(latest_outlines),
             plot_stage_instruction=stage_instruction,
             story_direction=data.get("story_direction", "自然延续"),
-            requirements=data.get("requirements", ""),
+            requirements=premise(project.description) + (data.get("requirements") or ""),
             mcp_references=""
         )
 
@@ -2224,7 +2225,7 @@ async def _run_continue_outline_bg(
                 await tracker.retry(retry_count, max_retries, "JSON解析失败")
                 tracker.reset_generating_progress()
                 accumulated_text = ""
-                retry_prompt = prompt + "\n\n【重要提醒】请确保返回完整的JSON数组。"
+                retry_prompt = prompt + tr("\n\n【重要提醒】请确保返回完整的JSON数组，不要截断。每个章节对象必须包含完整的title、summary等字段。")
                 async for chunk in user_ai_service.generate_text_stream(
                     prompt=retry_prompt,
                     provider=data.get("provider"),

@@ -16,6 +16,7 @@ import re
 from typing import Any, List, Dict, Optional
 import yaml
 from app.logger import get_logger
+from app.services.prompt_language import localized_skill
 
 logger = get_logger(__name__)
 
@@ -249,7 +250,7 @@ def get_skill_by_trigger(user_input: str) -> Optional[Dict]:
     Returns:
         匹配到的 Skill 模板，未匹配返回 None
     """
-    skills = load_skills()
+    skills = localized_skills()
     user_input_lower = user_input.lower().strip()
     
     for skill in skills:
@@ -307,6 +308,10 @@ def get_all_skills_cached() -> List[Dict]:
     if _skills_cache is None:
         _skills_cache = load_skills()
     return _skills_cache
+
+def localized_skills() -> List[Dict]:
+    return [localized_skill(skill) for skill in get_all_skills_cached()]
+
 
 def refresh_skills_cache():
     """刷新 Skills 缓存"""

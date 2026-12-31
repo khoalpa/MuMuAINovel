@@ -1,3 +1,5 @@
+import { apiFetch } from '../i18n/apiFetch';
+import { displayText, displayTriggers } from '../i18n/runtime';
 import React, { useState, useEffect, useRef } from 'react';
 import { Card, Input, Button, Tag, List, Typography, Space, Spin, message, Tooltip, Tabs, theme } from 'antd';
 import { SendOutlined, RobotOutlined, UserOutlined, ThunderboltOutlined } from '@ant-design/icons';
@@ -81,7 +83,7 @@ const SkillChat: React.FC = () => {
 
     try {
       abortControllerRef.current = new AbortController();
-      const response = await fetch('/api/skills/chat', {
+      const response = await apiFetch('/api/skills/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -170,9 +172,9 @@ const SkillChat: React.FC = () => {
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 0', borderBottom: '1px solid #f0f0f0' }}>
           <Button size="small" onClick={() => { setSelectedSkill(null); setMessages([]); }}>← 返回</Button>
           <ThunderboltOutlined style={{ color: '#1890ff' }} />
-          <Text strong>{selectedSkill.template_name}</Text>
-          <Tag color={categoryColors[selectedSkill.category] || '#default'} style={{ marginLeft: 4 }}>{selectedSkill.category}</Tag>
-          <Tooltip title={selectedSkill.description} placement="bottom">
+          <Text strong>{displayText(selectedSkill.template_name)}</Text>
+          <Tag color={categoryColors[selectedSkill.category] || '#default'} style={{ marginLeft: 4 }}>{displayText(selectedSkill.category)}</Tag>
+          <Tooltip title={displayText(selectedSkill.description)} placement="bottom">
             <Text
               type="secondary"
               style={{
@@ -183,7 +185,7 @@ const SkillChat: React.FC = () => {
               }}
               ellipsis
             >
-              {selectedSkill.description}
+              {displayText(selectedSkill.description)}
             </Text>
           </Tooltip>
         </div>
@@ -193,8 +195,8 @@ const SkillChat: React.FC = () => {
           {messages.length === 0 && (
             <div style={{ textAlign: 'center', padding: '60px 20px', color: '#999' }}>
               <RobotOutlined style={{ fontSize: 48, marginBottom: 16 }} />
-              <div style={{ fontSize: 16, marginBottom: 8 }}>{'已选择「'}{selectedSkill.template_name}{'」'}</div>
-              <div>输入你的需求开始对话，或直接使用触发词：{selectedSkill.triggers.join('、')}</div>
+              <div style={{ fontSize: 16, marginBottom: 8 }}>{'已选择「'}{displayText(selectedSkill.template_name)}{'」'}</div>
+              <div>输入你的需求开始对话，或直接使用触发词：{displayTriggers(selectedSkill.triggers).join(', ')}</div>
             </div>
           )}
           {messages.map((msg, idx) => (
@@ -287,7 +289,7 @@ const SkillChat: React.FC = () => {
                   <ThunderboltOutlined />
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <Tooltip title={skill.template_name}>
+                  <Tooltip title={displayText(skill.template_name)}>
                     <Text
                       strong
                       style={{
@@ -299,19 +301,19 @@ const SkillChat: React.FC = () => {
                         whiteSpace: 'nowrap',
                       }}
                     >
-                      {skill.template_name}
+                      {displayText(skill.template_name)}
                     </Text>
                   </Tooltip>
                   <Tag
                     color={categoryColors[skill.category] || '#default'}
                     style={{ maxWidth: '100%', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
                   >
-                    {skill.category}
+                    {displayText(skill.category)}
                   </Tag>
                 </div>
               </div>
 
-              <Tooltip title={skill.description} placement="bottom">
+              <Tooltip title={displayText(skill.description)} placement="bottom">
                 <Paragraph
                   type="secondary"
                   ellipsis={{ rows: 3 }}
@@ -323,7 +325,7 @@ const SkillChat: React.FC = () => {
                     lineHeight: 1.65,
                   }}
                 >
-                  {skill.description}
+                  {displayText(skill.description)}
                 </Paragraph>
               </Tooltip>
 
@@ -336,7 +338,7 @@ const SkillChat: React.FC = () => {
                 }}
               >
                 <Space size={[4, 4]} wrap>
-                  {skill.triggers.slice(0, 3).map(t => (
+                  {displayTriggers(skill.triggers).slice(0, 3).map(t => (
                     <Tooltip key={t} title={t}>
                       <Tag
                         style={{
@@ -352,9 +354,9 @@ const SkillChat: React.FC = () => {
                       </Tag>
                     </Tooltip>
                   ))}
-                  {skill.triggers.length > 3 && (
-                    <Tooltip title={skill.triggers.slice(3).join('、')}>
-                      <Tag style={{ fontSize: 11, marginInlineEnd: 0 }}>+{skill.triggers.length - 3}</Tag>
+                  {displayTriggers(skill.triggers).length > 3 && (
+                    <Tooltip title={displayTriggers(skill.triggers).slice(3).join(', ')}>
+                      <Tag style={{ fontSize: 11, marginInlineEnd: 0 }}>+{displayTriggers(skill.triggers).length - 3}</Tag>
                     </Tooltip>
                   )}
                 </Space>
@@ -387,7 +389,7 @@ const SkillChat: React.FC = () => {
               key: category,
               label: (
                 <span>
-                  <Tag color={categoryColors[category] || '#default'}>{category}</Tag>
+                  <Tag color={categoryColors[category] || '#default'}>{displayText(category)}</Tag>
                   {groupedSkills[category].length} 个 Skill
                 </span>
               ),

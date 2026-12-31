@@ -2,11 +2,33 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from typing import Optional
 
 from app.logger import get_logger
+from app.services.prompt_language import tr
 
 logger = get_logger(__name__)
+
+_NUMBER_WORD = (
+    r"(?:một|mốt|hai|ba|bốn|tư|năm|lăm|sáu|bảy|tám|chín|mười|mươi|nhất|nhì|trăm|linh|lẻ"
+    r"|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen"
+    r"|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)"
+)
+# "Chương 1 Tên chương", "CHƯƠNG MỘT", "Hồi thứ nhất: …", "Chapter IV - …".
+# Written-out and Roman numbers need a separator, so prose such as "Hồi năm ấy" is not a heading.
+_LATIN_HEADING = re.compile(
+    r"^(?:(?:chương|chapter)\s*(?:thứ\s+)?\d+(?!\d)|hồi\s+(?:thứ\s+)?\d+(?=\s*(?:$|[-–—:.)]))"
+    rf"|(?:chương|hồi|chapter)\s+(?:thứ\s+)?(?:[ivxlc]+|{_NUMBER_WORD}(?:[\s-]+{_NUMBER_WORD})*)(?=\s*(?:$|[-–—:.)])))"
+    r"\s*[-–—:.)]*\s*(?P<title>.*)$",
+    re.IGNORECASE,
+)
+
+
+def latin_heading(line: str) -> Optional[re.Match]:
+    """Match a Vietnamese or English chapter heading; its "title" group has no chapter number."""
+    line = unicodedata.normalize("NFC", line.strip())
+    return _LATIN_HEADING.match(line) if len(line) <= 120 else None
 
 
 class TxtParserService:
@@ -56,12 +78,15 @@ class TxtParserService:
 
         lines = text.split("\n")
         heading_indexes: list[int] = []
+        # Vietnamese and English prose puts blank lines around every paragraph, so the weak rule
+        # would turn short lines into chapters. Skip it once numbered headings are present.
+        numbered = any(latin_heading(line) for line in lines)
 
         for idx, line in enumerate(lines):
             stripped = line.strip()
             if not stripped:
                 continue
-            if self._is_strong_heading(stripped) or self._is_weak_heading(lines, idx):
+            if self._is_strong_heading(stripped) or (not numbered and self._is_weak_heading(lines, idx)):
                 heading_indexes.append(idx)
 
         # 去重并排序
@@ -81,7 +106,7 @@ class TxtParserService:
             if len(preface) >= 200:
                 chapters.append(
                     {
-                        "title": "前言",
+                        "title": tr("前言"),
                         "content": preface,
                         "chapter_number": chapter_no,
                     }
@@ -90,7 +115,7 @@ class TxtParserService:
 
         for i, start_idx in enumerate(heading_indexes):
             end_idx = heading_indexes[i + 1] if i + 1 < len(heading_indexes) else len(lines)
-            title = lines[start_idx].strip()[:200] or f"第{chapter_no}章"
+            title = lines[start_idx].strip()[:200] or tr("第{0}章", chapter_no)
             body = "\n".join(lines[start_idx + 1 : end_idx]).strip()
             # 防止空标题/空正文完全丢失
             if not body and i + 1 < len(heading_indexes):
@@ -114,7 +139,7 @@ class TxtParserService:
         return self._fallback_split(text)
 
     def _is_strong_heading(self, line: str) -> bool:
-        return any(pattern.match(line) for pattern in self.STRONG_CHAPTER_PATTERNS)
+        return any(pattern.match(line) for pattern in self.STRONG_CHAPTER_PATTERNS) or bool(latin_heading(line))
 
     def _is_weak_heading(self, lines: list[str], idx: int) -> bool:
         """
@@ -156,7 +181,7 @@ class TxtParserService:
             if chunk:
                 chapters.append(
                     {
-                        "title": f"第{chapter_no}章",
+                        "title": tr("第{0}章", chapter_no),
                         "content": chunk,
                         "chapter_number": chapter_no,
                     }

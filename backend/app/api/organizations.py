@@ -28,6 +28,7 @@ from app.services.json_helper import loads_json
 from app.services.prompt_service import prompt_service, PromptService
 from app.services.knowledge_service import knowledge_service
 from app.logger import get_logger, safe_preview
+from app.services.prompt_language import tr
 from app.api.settings import get_user_ai_service
 from app.api.common import verify_project_access
 
@@ -451,35 +452,32 @@ async def generate_organization_stream(
             if existing_characters:
                 for c in existing_characters[:10]:
                     if c.is_organization:
-                        organization_list.append(f"- {c.name} [{c.organization_type or '组织'}]")
+                        organization_list.append(f"- {c.name} [{c.organization_type or tr('组织')}]")
                     else:
-                        character_list.append(f"- {c.name}（{c.role_type or '未知'}）")
+                        character_list.append(tr("- {0}（{1}）", c.name, c.role_type or tr("未知")))
                 
                 if character_list:
-                    existing_info += "\n已有角色：\n" + "\n".join(character_list)
+                    existing_info += tr("\n已有角色：\n") + "\n".join(character_list)
                 if organization_list:
-                    existing_info += "\n\n已有组织：\n" + "\n".join(organization_list)
+                    existing_info += tr("\n\n已有组织：\n") + "\n".join(organization_list)
             
             # 构建项目上下文
-            project_context = f"""
-项目信息：
-- 书名：{project.title}
-- 主题：{project.theme or '未设定'}
-- 类型：{project.genre or '未设定'}
-- 时间背景：{project.world_time_period or '未设定'}
-- 地理位置：{project.world_location or '未设定'}
-- 氛围基调：{project.world_atmosphere or '未设定'}
-- 世界规则：{project.world_rules or '未设定'}
-{existing_info}
-"""
+            project_context = tr(
+                "\n项目信息：\n- 书名：{0}\n- 主题：{1}\n- 类型：{2}\n- 时间背景：{3}\n- 地理位置：{4}\n- 氛围基调：{5}\n- 世界规则：{6}\n",
+                project.title,
+                *(tr(value or "未设定") for value in (
+                    project.theme, project.genre, project.world_time_period,
+                    project.world_location, project.world_atmosphere, project.world_rules,
+                )),
+            ) + f"{existing_info}\n"
             
-            user_input = f"""
-用户要求：
-- 组织名称：{gen_request.name or '请AI生成'}
-- 组织类型：{gen_request.organization_type or '请AI根据世界观决定'}
-- 背景设定：{gen_request.background or '无特殊要求'}
-- 其他要求：{gen_request.requirements or '无'}
-"""
+            user_input = tr(
+                "\n用户要求：\n- 组织名称：{0}\n- 组织类型：{1}\n- 背景设定：{2}\n- 其他要求：{3}\n",
+                gen_request.name or tr("请AI生成"),
+                gen_request.organization_type or tr("请AI根据世界观决定"),
+                gen_request.background or tr("无特殊要求"),
+                gen_request.requirements or tr("无"),
+            )
             
             yield await tracker.loading("项目上下文准备完成", 0.7)
             yield await tracker.preparing("构建AI提示词...")

@@ -1,5 +1,6 @@
 """后台任务管理服务 - 管理长时间运行的AI生成任务"""
 import asyncio
+from app.services.prompt_language import language
 from datetime import datetime
 from typing import Dict, Any, Optional, Callable, Awaitable
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -212,7 +213,12 @@ class BackgroundTaskService:
                         if await self._is_task_cancelled(task_id, user_id):
                             logger.info(f"🚫 [用户{user_id[:8]}] 跳过已取消的排队任务: {task_id[:8]}")
                             continue
-                        await task_func(task_id, args["user_id"], *args["extra_args"], **kwargs)
+                        # A single worker can outlive many language changes.
+                        token = language.set(task_item["language"])
+                        try:
+                            await task_func(task_id, args["user_id"], *args["extra_args"], **kwargs)
+                        finally:
+                            language.reset(token)
                     except Exception as e:
                         logger.error(f"❌ 后台任务 {task_id[:8]} 异常: {e}", exc_info=True)
                         # 确保任务状态更新为失败
@@ -390,6 +396,7 @@ class BackgroundTaskService:
 
         # 将任务放入该用户的队列
         await queue.put({
+            "language": language.get(),
             "task_id": task_id,
             "task_func": task_func,
             "args": {"user_id": user_id, "extra_args": args},

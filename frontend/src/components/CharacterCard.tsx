@@ -1,3 +1,4 @@
+import { displayText } from '../i18n/runtime';
 import { Card, Space, Tag, Typography, Popconfirm, theme } from 'antd';
 import { EditOutlined, DeleteOutlined, UserOutlined, BankOutlined, ExportOutlined } from '@ant-design/icons';
 import { characterCardStyles } from './CardStyles';
@@ -30,7 +31,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({ character, onEdit,
       'supporting': '配角',
       'antagonist': '反派',
     };
-    return roleLabels[roleType || ''] || '其他';
+    return displayText(roleLabels[roleType || ''] || '其他');
   };
 
   const isOrganization = character.is_organization;

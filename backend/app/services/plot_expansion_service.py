@@ -12,6 +12,7 @@ from app.services.ai_service import AIService
 from app.services.json_helper import loads_json
 from app.services.prompt_service import prompt_service, PromptService
 from app.logger import get_logger, safe_preview
+from app.services.prompt_language import clip, tr
 
 logger = get_logger(__name__)
 
@@ -101,8 +102,8 @@ class PlotExpansionService:
         )
         characters = characters_result.scalars().all()
         characters_info = "\n".join([
-            f"- {char.name} ({'组织' if char.is_organization else '角色'}, {char.role_type}): "
-            f"{char.personality[:100] if char.personality else '暂无描述'}"
+            f"- {char.name} ({tr('组织') if char.is_organization else tr('角色')}, {char.role_type}): "
+            f"{clip(char.personality, 100) if char.personality else tr('暂无描述')}"
             for char in characters
         ])
         
@@ -121,12 +122,12 @@ class PlotExpansionService:
             project_world_time_period=project.world_time_period or '未设定',
             project_world_location=project.world_location or '未设定',
             project_world_atmosphere=project.world_atmosphere or '未设定',
-            characters_info=characters_info or '暂无角色',
+            characters_info=characters_info or '暂无角色信息',
             outline_order_index=outline.order_index,
             outline_title=outline.title,
             outline_content=outline.content,
             context_info=context_info,
-            strategy_instruction=expansion_strategy,
+            strategy_instruction=self._strategy_instruction(expansion_strategy),
             target_chapter_count=target_chapter_count,
             scene_instruction="",  # 暂时为空
             scene_field=""  # 暂时为空
@@ -175,8 +176,8 @@ class PlotExpansionService:
         )
         characters = characters_result.scalars().all()
         characters_info = "\n".join([
-            f"- {char.name} ({'组织' if char.is_organization else '角色'}, {char.role_type}): "
-            f"{char.personality[:100] if char.personality else '暂无描述'}"
+            f"- {char.name} ({tr('组织') if char.is_organization else tr('角色')}, {char.role_type}): "
+            f"{clip(char.personality, 100) if char.personality else tr('暂无描述')}"
             for char in characters
         ])
         
@@ -206,35 +207,18 @@ class PlotExpansionService:
                 # 构建完整的已生成章节摘要（包含关键事件）
                 previous_summaries = []
                 for ch in all_chapter_plans:  # 显示所有已生成章节
-                    key_events_str = "、".join(ch.get('key_events', [])[:3]) if ch.get('key_events') else "无"
+                    key_events_str = tr("、").join(ch.get('key_events', [])[:3]) if ch.get('key_events') else tr("无")
                     previous_summaries.append(
-                        f"第{ch['sub_index']}节《{ch['title']}》:\n"
-                        f"  - 剧情：{ch.get('plot_summary', '')[:150]}\n"
-                        f"  - 关键事件：{key_events_str}\n"
-                        f"  - 结尾方式：{ch.get('ending_type', '未知')}"
+                        tr("第{0}节《{1}》:\n  - 剧情：{2}\n  - 关键事件：{3}\n  - 结尾方式：{4}", ch['sub_index'], ch['title'], clip(ch.get('plot_summary', ''), 150), key_events_str, ch.get('ending_type', tr("未知")))
                     )
                 
                 # 提取所有已使用的关键事件
                 all_used_events = []
                 for ch in all_chapter_plans:
                     all_used_events.extend(ch.get('key_events', []))
-                used_events_str = "、".join(all_used_events[-20:]) if all_used_events else "暂无"
+                used_events_str = tr("、").join(all_used_events[-20:]) if all_used_events else tr("暂无")
                 
-                previous_context = f"""
-【🔴 已生成章节完整信息（必须参考以确保差异化）】
-{chr(10).join(previous_summaries)}
-
-【🔴 已使用的关键事件（本批次不可重复使用）】
-{used_events_str}
-
-【🔴 差异化强制要求】
-⚠️ 当前是第{current_start_index}-{current_start_index + current_batch_size - 1}节（共{target_chapter_count}节中的第{batch_num + 1}批）
-⚠️ 每个新章节必须有完全不同的：
-   1. 开场场景（不同地点/时间/人物状态）
-   2. 核心事件（不与已生成章节的关键事件重复）
-   3. 结尾悬念（不同类型的钩子）
-⚠️ 新章节的key_events不得与上面【已使用的关键事件】中的任何事件相同或相似
-"""
+                previous_context = tr("\n【🔴 已生成章节完整信息（必须参考以确保差异化）】\n{0}\n\n【🔴 已使用的关键事件（本批次不可重复使用）】\n{1}\n\n【🔴 差异化强制要求】\n⚠️ 当前是第{2}-{3}节（共{4}节中的第{5}批）\n⚠️ 每个新章节必须有完全不同的：\n   1. 开场场景（不同地点/时间/人物状态）\n   2. 核心事件（不与已生成章节的关键事件重复）\n   3. 结尾悬念（不同类型的钩子）\n⚠️ 新章节的key_events不得与上面【已使用的关键事件】中的任何事件相同或相似\n", chr(10).join(previous_summaries), used_events_str, current_start_index, current_start_index + current_batch_size - 1, target_chapter_count, batch_num + 1)
             # 获取自定义提示词模板
             template = await PromptService.get_template("OUTLINE_EXPAND_MULTI", project.user_id, db)
             # 格式化提示词
@@ -247,13 +231,13 @@ class PlotExpansionService:
                 project_world_time_period=project.world_time_period or '未设定',
                 project_world_location=project.world_location or '未设定',
                 project_world_atmosphere=project.world_atmosphere or '未设定',
-                characters_info=characters_info or '暂无角色',
+                characters_info=characters_info or '暂无角色信息',
                 outline_order_index=outline.order_index,
                 outline_title=outline.title,
                 outline_content=outline.content,
                 context_info=context_info,
                 previous_context=previous_context,
-                strategy_instruction=expansion_strategy,
+                strategy_instruction=self._strategy_instruction(expansion_strategy),
                 start_index=current_start_index,
                 end_index=current_start_index + current_batch_size - 1,
                 target_chapter_count=current_batch_size,
@@ -457,7 +441,7 @@ class PlotExpansionService:
                 outline_id=outline_id,
                 chapter_number=start_chapter_number + idx,
                 sub_index=plan.get("sub_index", idx + 1),
-                title=plan.get("title", f"第{start_chapter_number + idx}章"),
+                title=plan.get("title", tr("第{0}章", start_chapter_number + idx)),
                 summary=plan.get("plot_summary", ""),
                 expansion_plan=expansion_plan_json,
                 status="draft"
@@ -481,6 +465,15 @@ class PlotExpansionService:
         
         return chapters
     
+    @staticmethod
+    def _strategy_instruction(strategy: str) -> str:
+        """将展开策略代码转换为模型可理解的写作指示"""
+        return {
+            "balanced": tr("均衡展开：各章节的篇幅、节奏和重要性大致相当，依次推进大纲事件"),
+            "climax": tr("高潮重点：前面章节快速铺垫，把更多章节留给冲突爆发和高潮"),
+            "detail": tr("细节丰富：放慢节奏，每章聚焦更少的事件，充分展开场景、心理和互动"),
+        }.get(strategy, strategy)
+
     async def _get_outline_context(
         self,
         outline: Outline,
@@ -514,11 +507,11 @@ class PlotExpansionService:
         
         context = ""
         if prev_outline:
-            context += f"【前一节】{prev_outline.title}: {prev_outline.content[:200]}...\n\n"
+            context += tr("【前一节】{0}: {1}...\n\n", prev_outline.title, clip(prev_outline.content, 200))
         if next_outline:
-            context += f"【后一节】{next_outline.title}: {next_outline.content[:200]}...\n"
+            context += tr("【后一节】{0}: {1}...\n", next_outline.title, clip(next_outline.content, 200))
         
-        return context if context else "（无前后文）"
+        return context if context else tr("（无前后文）")
     
     
     def _parse_expansion_response(

@@ -1,3 +1,4 @@
+import { formatCount as formatWordCount, getLanguage, t } from '../i18n/runtime';
 import { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Card, Button, Modal, message, Spin, Space, Tag, Typography, Upload, Checkbox, Tooltip, Drawer, Menu, theme, Badge } from 'antd';
@@ -42,20 +43,7 @@ const externalMenuItems = [
  * @param count 字数
  * @returns 格式化后的字符串，如 "1.2K", "3.5W", "1.2M"
  */
-const formatWordCount = (count: number): string => {
-  if (count < 1000) {
-    return count.toString();
-  } else if (count < 10000) {
-    // 1K - 9.9K
-    return (count / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
-  } else if (count < 1000000) {
-    // 1W - 99.9W (万)
-    return (count / 10000).toFixed(1).replace(/\.0$/, '') + 'W';
-  } else {
-    // 1M+ (百万)
-    return (count / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
-  }
-};
+
 
 type ProjectListView = 'projects' | 'settings' | 'system-settings' | 'mcp' | 'prompts' | 'book-import';
 
@@ -71,6 +59,14 @@ export default function ProjectList() {
   const navigate = useNavigate();
   const location = useLocation();
   const { projects, loading } = useStore();
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 768);
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 768px)');
+    const update = () => setIsMobile(query.matches);
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [announcementVisible, setAnnouncementVisible] = useState(false);
   const [collapsed, setCollapsed] = useState<boolean>(() => getStoredSidebarCollapsed());
@@ -163,7 +159,6 @@ export default function ProjectList() {
   }, [collapsed]);
 
   const handleDelete = (id: string) => {
-    const isMobile = window.innerWidth <= 768;
     modal.confirm({
       title: '确认删除',
       content: '删除项目将同时删除所有相关数据，此操作不可恢复。确定要删除吗？',
@@ -256,10 +251,11 @@ export default function ProjectList() {
     const diff = now.getTime() - date.getTime();
     const days = Math.floor(diff / (1000 * 60 * 60 * 24));
 
-    if (days === 0) return '今天';
-    if (days === 1) return '昨天';
-    if (days < 7) return `${days}天前`;
-    return date.toLocaleDateString('zh-CN');
+    const locale = getLanguage();
+    if (days >= 0 && days < 7) {
+      return new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(-days, 'day');
+    }
+    return date.toLocaleDateString(locale);
   };
 
   const totalWords = projects.reduce((sum, p) => sum + (p.current_words || 0), 0);
@@ -403,7 +399,7 @@ export default function ProjectList() {
     }
   };
 
-  const isMobile = window.innerWidth <= 768;
+
   const headerHeight = isMobile ? 56 : 70;
   const expandedSiderWidth = 220;
   const collapsedSiderWidth = 60;
@@ -463,7 +459,7 @@ export default function ProjectList() {
     },
     {
       type: 'group' as const,
-      label: '系统设置',
+      label: '设置与管理',
       children: [
         {
           key: 'settings',
@@ -707,7 +703,7 @@ export default function ProjectList() {
               textOverflow: 'ellipsis',
               paddingRight: 36
             }}>
-              {currentViewTitle}
+              {t(currentViewTitle)}
             </h2>
 
             <Badge dot={hasUnreadAnnouncements} offset={[-4, 4]}>
@@ -742,7 +738,7 @@ export default function ProjectList() {
               textOverflow: 'ellipsis',
               maxWidth: '45%'
             }}>
-              {currentViewTitle}
+              {t(currentViewTitle)}
             </h2>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 16, zIndex: 1 }}>
@@ -801,8 +797,8 @@ export default function ProjectList() {
                             {item.label}
                           </span>
                           <span style={{ fontSize: '15px', fontWeight: '600', color: token.colorWhite, lineHeight: 1, fontFamily: 'Monaco, monospace' }}>
-                            {item.label === '总字数' ? formatWordCount(item.value) : item.value}
-                            {item.unit && <span style={{ fontSize: '10px', marginLeft: '2px', opacity: 0.8 }}>{item.unit}</span>}
+                            {item.unit === '字' ? formatWordCount(item.value) : item.value}
+                            {getLanguage() === 'zh-CN' && item.unit && <span style={{ fontSize: '10px', marginLeft: '2px', opacity: 0.8 }}>{item.unit}</span>}
                           </span>
                         </div>
                       ))}

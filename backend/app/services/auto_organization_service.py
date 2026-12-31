@@ -11,6 +11,7 @@ from app.services.ai_service import AIService
 from app.services.prompt_service import PromptService
 from app.services.knowledge_service import knowledge_service
 from app.logger import get_logger
+from app.services.prompt_language import clip, tr
 
 logger = get_logger(__name__)
 
@@ -24,16 +25,16 @@ class AutoOrganizationService:
     def _build_character_summary(self, characters: List[Character]) -> str:
         """构建现有角色摘要信息"""
         if not characters:
-            return "暂无已有角色"
+            return tr("暂无已有角色")
         
         lines = []
         for char in characters:
             parts = [f"- {char.name}"]
             if char.role_type:
-                role_map = {"protagonist": "主角", "supporting": "配角", "antagonist": "反派"}
+                role_map = {"protagonist": tr("主角"), "supporting": tr("配角"), "antagonist": tr("反派")}
                 parts.append(f"({role_map.get(char.role_type, char.role_type)})")
             if char.personality:
-                parts.append(f"性格: {char.personality[:50]}")
+                parts.append(tr("性格: {0}", clip(char.personality, 50)))
             lines.append(" ".join(parts))
         
         return "\n".join(lines)
@@ -41,11 +42,11 @@ class AutoOrganizationService:
     def _build_organization_summary(self, organizations: List[Dict[str, Any]]) -> str:
         """构建现有组织摘要信息"""
         if not organizations:
-            return "暂无已有组织"
+            return tr("暂无已有组织")
         
         lines = []
         for org in organizations:
-            name = org.get("name", "未知") if isinstance(org, dict) else getattr(org, "name", "未知")
+            name = org.get("name", tr("未知")) if isinstance(org, dict) else getattr(org, "name", tr("未知"))
             lines.append(f"- {name}")
         
         return "\n".join(lines)
@@ -83,7 +84,7 @@ class AutoOrganizationService:
             rules=project.world_rules or "未设定",
             existing_organizations=existing_orgs_summary,
             existing_characters=existing_chars_summary,
-            plot_context="根据剧情需要引入的新组织",
+            plot_context=tr("根据剧情需要引入的新组织"),
             organization_specification=json.dumps(spec, ensure_ascii=False, indent=2),
             mcp_references=""  # 暂时不使用MCP增强
         )
@@ -107,14 +108,14 @@ class AutoOrganizationService:
                 auto_mcp=enable_mcp,
             )
             
-            org_name = organization_data.get('name', '未知')
+            org_name = organization_data.get('name', tr("未知"))
             logger.info(f"    ✅ 组织详情生成成功: {org_name}")
             logger.debug(f"       组织数据字段: {list(organization_data.keys())}")
             
             # 确保关键字段存在
             if 'name' not in organization_data or not organization_data['name']:
                 logger.warning(f"    ⚠️ AI返回的组织数据缺少name字段，使用规格中的信息")
-                organization_data['name'] = spec.get('name', f"新组织{spec.get('organization_description', '')[:10]}")
+                organization_data['name'] = spec.get('name', tr("新组织{0}", spec.get('organization_description', '')[:10]))
             
             return organization_data
             
@@ -133,7 +134,7 @@ class AutoOrganizationService:
         # 首先创建Character记录（is_organization=True）
         character = Character(
             project_id=project_id,
-            name=organization_data.get("name", "未命名组织"),
+            name=organization_data.get("name", tr("未命名组织")),
             is_organization=True,
             role_type=organization_data.get("role_type", "supporting"),
             personality=organization_data.get("personality", ""),  # 组织特性
@@ -291,7 +292,7 @@ class AutoOrganizationService:
                             all_organization_names.add(name)
                             if name not in organization_context:
                                 organization_context[name] = []
-                            organization_context[name].append(f"《{title}》: {summary[:200]}")
+                            organization_context[name].append(tr("《{0}》: {1}", title, clip(summary, 200)))
                         # 旧格式：纯字符串，无法区分类型，跳过
         
         if not all_organization_names:
@@ -378,8 +379,8 @@ class AutoOrganizationService:
                 
                 spec = {
                     "name": org_name,
-                    "organization_description": f"在大纲中出现的组织/势力，出现场景：\n{context_text}",
-                    "organization_type": "未知",
+                    "organization_description": tr("在大纲中出现的组织/势力，出现场景：\n{0}", context_text),
+                    "organization_type": tr("未知"),
                     "importance": "medium"
                 }
                 

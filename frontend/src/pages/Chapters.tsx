@@ -1,3 +1,5 @@
+import { apiFetch } from '../i18n/apiFetch';
+import { displayText } from '../i18n/runtime';
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { List, Button, Modal, Form, Input, Select, message, Empty, Space, Badge, Tag, Card, InputNumber, Alert, Radio, Descriptions, Collapse, Popconfirm, Pagination, theme } from 'antd';
 import { EditOutlined, FileTextOutlined, ThunderboltOutlined, LockOutlined, DownloadOutlined, SettingOutlined, FundOutlined, SyncOutlined, CheckCircleOutlined, CloseCircleOutlined, RocketOutlined, StopOutlined, InfoCircleOutlined, CaretRightOutlined, DeleteOutlined, BookOutlined, FormOutlined, PlusOutlined, ReadOutlined } from '@ant-design/icons';
@@ -489,7 +491,7 @@ export default function Chapters() {
   // 加载可用的 Skill 列表
   const loadAvailableSkills = async () => {
     try {
-      const response = await fetch('/api/skills/list');
+      const response = await apiFetch('/api/skills/list');
       if (response.ok) {
         const data = await response.json();
         if (Array.isArray(data)) {
@@ -504,14 +506,14 @@ export default function Chapters() {
   const loadAvailableModels = async () => {
     try {
       // 从设置API获取用户配置的模型列表
-      const settingsResponse = await fetch('/api/settings');
+      const settingsResponse = await apiFetch('/api/settings');
       if (settingsResponse.ok) {
         const settings = await settingsResponse.json();
         const { api_key, api_base_url, api_provider } = settings;
 
         if (api_base_url) {
           try {
-            const modelsResponse = await fetch(
+            const modelsResponse = await apiFetch(
               `/api/settings/models?api_key=${encodeURIComponent(api_key || '')}&api_base_url=${encodeURIComponent(api_base_url)}&provider=${api_provider}`
             );
             if (modelsResponse.ok) {
@@ -539,7 +541,7 @@ export default function Chapters() {
     if (!currentProject?.id) return;
 
     try {
-      const response = await fetch(`/api/chapters/project/${currentProject.id}/batch-generate/active`);
+      const response = await apiFetch(`/api/chapters/project/${currentProject.id}/batch-generate/active`);
       if (!response.ok) return;
 
       const data = await response.json();
@@ -1081,7 +1083,7 @@ export default function Chapters() {
       'writing': '创作中',
       'completed': '已完成',
     };
-    return texts[status] || status;
+    return displayText(texts[status] || status);
   };
 
   const handleExport = () => {
@@ -1212,7 +1214,7 @@ export default function Chapters() {
 
       console.log('[批量生成] 完整请求体:', JSON.stringify(requestBody, null, 2));
 
-      const response = await fetch(`/api/chapters/project/${currentProject.id}/batch-generate`, {
+      const response = await apiFetch(`/api/chapters/project/${currentProject.id}/batch-generate`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -1265,7 +1267,7 @@ export default function Chapters() {
 
     const poll = async () => {
       try {
-        const response = await fetch(`/api/chapters/batch-generate/${taskId}/status`);
+        const response = await apiFetch(`/api/chapters/batch-generate/${taskId}/status`);
         if (!response.ok) return;
 
         const status = await response.json();
@@ -1353,7 +1355,7 @@ export default function Chapters() {
     if (!batchTaskId) return;
 
     try {
-      const response = await fetch(`/api/chapters/batch-generate/${batchTaskId}/cancel`, {
+      const response = await apiFetch(`/api/chapters/batch-generate/${batchTaskId}/cancel`, {
         method: 'POST',
       });
 
@@ -1906,7 +1908,7 @@ export default function Chapters() {
     if (!editingPlanChapter) return;
 
     try {
-      const response = await fetch(`/api/chapters/${editingPlanChapter.id}/expansion-plan`, {
+      const response = await apiFetch(`/api/chapters/${editingPlanChapter.id}/expansion-plan`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -1943,7 +1945,7 @@ export default function Chapters() {
   // 阅读器切换章节
   const handleReaderChapterChange = async (chapterId: string) => {
     try {
-      const response = await fetch(`/api/chapters/${chapterId}`);
+      const response = await apiFetch(`/api/chapters/${chapterId}`);
       if (!response.ok) throw new Error('获取章节失败');
       const newChapter = await response.json();
       setReadingChapter(newChapter);
@@ -2144,7 +2146,7 @@ export default function Chapters() {
                         width: '100%'
                       }}>
                         <span style={{ fontSize: isMobile ? 14 : 16, fontWeight: 500, flexShrink: 0 }}>
-                          第{item.chapter_number}章：{item.title}
+                          {`第${item.chapter_number}章: ${item.title}`}
                         </span>
                         <Space wrap size={isMobile ? 4 : 8}>
                           <Tag color={getStatusColor(item.status)}>{getStatusText(item.status)}</Tag>
@@ -2349,7 +2351,7 @@ export default function Chapters() {
                               width: '100%'
                             }}>
                               <span style={{ fontSize: isMobile ? 14 : 16, fontWeight: 500, flexShrink: 0 }}>
-                                第{item.chapter_number}章：{item.title}
+                                {`第${item.chapter_number}章: ${item.title}`}
                               </span>
                               <Space wrap size={isMobile ? 4 : 8}>
                                 <Tag color={getStatusColor(item.status)}>{getStatusText(item.status)}</Tag>
