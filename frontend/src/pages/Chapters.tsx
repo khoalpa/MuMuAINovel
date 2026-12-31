@@ -1063,8 +1063,8 @@ export default function Chapters() {
       message.info("章节生成任务已提交，可在右下角任务面板查看进度");
       // 通知悬浮任务框刷新
       eventBus.emit('background-task-created');
-    } catch {
-      message.error("创建后台任务失败");
+    } catch (error) {
+      message.error(error instanceof Error ? `创建后台任务失败: ${error.message}` : '创建后台任务失败');
     }
   };
   const getStatusColor = (status: string) => {

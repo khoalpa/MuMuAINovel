@@ -108,10 +108,6 @@ export const PartialRegenerateModal: React.FC<PartialRegenerateModalProps> = ({
             setProgressMessage('生成完成');
             setHasGenerated(true);
           },
-          onError: (error) => {
-            console.error('SSE错误:', error);
-            message.error(error || '生成过程中发生错误');
-          },
           onComplete: () => {
             setIsGenerating(false);
             setHasGenerated(true);
@@ -121,7 +117,7 @@ export const PartialRegenerateModal: React.FC<PartialRegenerateModalProps> = ({
     } catch (error) {
       console.error('生成失败:', error);
       if ((error as Error).name !== 'AbortError') {
-        message.error('生成失败，请重试');
+        message.error(error instanceof Error ? `生成失败: ${error.message}` : '生成失败，请重试');
       }
       setIsGenerating(false);
     }

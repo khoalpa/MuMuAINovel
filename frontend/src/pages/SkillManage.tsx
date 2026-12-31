@@ -1,3 +1,4 @@
+import { apiFetch } from '../i18n/apiFetch';
 import { displayText, displayTriggers } from '../i18n/runtime';
 import { useState, useEffect } from 'react';
 import { Button, Table, Modal, Form, Input, Tag, Space, message, Popconfirm, Card, theme, Empty, Badge, Tooltip, Select } from 'antd';
@@ -67,7 +68,7 @@ export default function SkillManage() {
   const loadSkills = async () => {
     setLoading(true);
     try {
-      const response = await fetch('/api/skills/list');
+      const response = await apiFetch('/api/skills/list');
       if (response.ok) {
         const data = await response.json();
         setSkills(data);
@@ -86,7 +87,7 @@ export default function SkillManage() {
   // 打开编辑弹窗
   const handleEdit = async (skill: SkillItem) => {
     try {
-      const response = await fetch(`/api/skills/detail/${skill.template_key}`);
+      const response = await apiFetch(`/api/skills/detail/${skill.template_key}`);
       if (response.ok) {
         const detail: SkillDetail = await response.json();
         setEditingSkill(detail);
@@ -111,7 +112,7 @@ export default function SkillManage() {
   // 打开查看原始内容弹窗
   const handleViewRaw = async (skill: SkillItem) => {
     try {
-      const response = await fetch(`/api/skills/detail/${skill.template_key}`);
+      const response = await apiFetch(`/api/skills/detail/${skill.template_key}`);
       if (response.ok) {
         const detail: SkillDetail = await response.json();
         setViewingContent(detail.raw_content);
@@ -153,7 +154,7 @@ export default function SkillManage() {
         return;
       }
 
-      const response = await fetch(`/api/skills/update/${editingSkill.template_key}`, {
+      const response = await apiFetch(`/api/skills/update/${editingSkill.template_key}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -210,7 +211,7 @@ export default function SkillManage() {
         return;
       }
 
-      const response = await fetch('/api/skills/create', {
+      const response = await apiFetch('/api/skills/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -243,7 +244,7 @@ export default function SkillManage() {
   // 删除 Skill
   const handleDelete = async (skillKey: string) => {
     try {
-      const response = await fetch(`/api/skills/delete/${skillKey}`, { method: 'DELETE' });
+      const response = await apiFetch(`/api/skills/delete/${skillKey}`, { method: 'DELETE' });
       if (response.ok) {
         message.success('删除成功');
         loadSkills();

@@ -1,4 +1,4 @@
-import { apiFetch } from '../i18n/apiFetch';
+import { apiFetch, httpErrorText } from '../i18n/apiFetch';
 import { progressText } from '../i18n/progress';
 /**
  * Store Hooks - 提供数据获取和自动同步功能
@@ -310,7 +310,7 @@ export function useChapterSync() {
       });
 
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        throw new Error(await httpErrorText(response));
       }
 
       const reader = response.body?.getReader();

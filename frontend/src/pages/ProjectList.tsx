@@ -1,4 +1,5 @@
-import { formatCount as formatWordCount, getLanguage, t } from '../i18n/runtime';
+import { progressText } from '../i18n/progress';
+import { displayText, formatCount as formatWordCount, getLanguage, t } from '../i18n/runtime';
 import { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Card, Button, Modal, message, Spin, Space, Tag, Typography, Upload, Checkbox, Tooltip, Drawer, Menu, theme, Badge } from 'antd';
@@ -303,7 +304,7 @@ export default function ProjectList() {
           navigate(`/project/${result.project_id}`);
         }
       } else {
-        message.error(result.message || '导入失败');
+        message.error(progressText(result.message) || '导入失败');
       }
     } catch (error) {
       console.error('导入失败:', error);
@@ -985,7 +986,7 @@ export default function ProjectList() {
                 {validationResult.project_name && (
                   <div>
                     <Text type="secondary">项目名称：</Text>
-                    <Text strong>{validationResult.project_name}</Text>
+                    <Text strong>{displayText(validationResult.project_name)}</Text>
                   </div>
                 )}
                 {validationResult.statistics && (
@@ -1011,7 +1012,7 @@ export default function ProjectList() {
                    <div style={{ marginTop: 8 }}>
                      <Text type="warning" strong style={{ fontSize: 12 }}>提示：</Text>
                      <ul style={{ margin: '4px 0 0 0', paddingLeft: 20, color: token.colorWarning, fontSize: 12 }}>
-                       {validationResult.warnings.map((w: string, i: number) => <li key={i}>{w}</li>)}
+                       {validationResult.warnings.map((w: string, i: number) => <li key={i}>{progressText(w)}</li>)}
                      </ul>
                    </div>
                 )}
@@ -1019,7 +1020,7 @@ export default function ProjectList() {
                    <div>
                      <Text type="danger" strong>错误：</Text>
                      <ul style={{ margin: '4px 0 0 0', paddingLeft: 20, color: token.colorError, fontSize: 13 }}>
-                       {validationResult.errors.map((e: string, i: number) => <li key={i}>{e}</li>)}
+                       {validationResult.errors.map((e: string, i: number) => <li key={i}>{progressText(e)}</li>)}
                      </ul>
                    </div>
                 )}

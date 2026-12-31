@@ -6,7 +6,7 @@ import ts from 'typescript';
 
 const source = fs.readFileSync('src/utils/sseClient.ts', 'utf8').replace(/^import .*$/gm, '').replace(/^export /gm, '');
 const compiled = ts.transpile(source, { target: ts.ScriptTarget.ES2022 });
-const load = new Function('apiFetch', 'progressText', 'getLanguage', `${compiled}\nreturn { ssePost, SSEPostClient };`);
+const load = new Function('apiFetch', 'httpErrorText', 'progressText', 'getLanguage', `${compiled}\nreturn { ssePost, SSEPostClient };`);
 console.error = () => {};
 console.log = () => {};
 
@@ -32,7 +32,7 @@ function response(parts, end, status = 200) {
 
 async function run(fetcher, { throwing = false, signal, direct = false } = {}) {
   const calls = { error: [], complete: 0, result: 0 };
-  const { ssePost, SSEPostClient } = load(fetcher, text => text, () => 'vi-VN');
+  const { ssePost, SSEPostClient } = load(fetcher, async reply => `refused ${reply.status}`, text => text, () => 'vi-VN');
   const options = {
     signal,
     onResult: () => { calls.result++; },
@@ -81,7 +81,7 @@ for (const throwing of [false, true]) {
     await check('dropped half way', async () => response([progress, chunk], 'break'), fails(LOST));
     await check('empty stream', async () => response([], 'close'), fails(LOST));
     await check('server unreachable', async () => { throw new TypeError('Failed to fetch'); }, fails(LOST));
-    await check('HTTP error', async () => response([], 'close', 500), fails(/status: 500/));
+    await check('HTTP error', async () => response([], 'close', 500), fails(/^refused 500$/));
   }
 }
 

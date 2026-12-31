@@ -1,3 +1,4 @@
+import { progressText } from '../i18n/progress';
 import { Card, Button, Spin, Space, Tag, Typography, Alert, theme } from 'antd';
 import { BookOutlined, RocketOutlined, BulbOutlined, UploadOutlined, DownloadOutlined, LoadingOutlined, CalendarOutlined, DeleteOutlined, CheckCircleOutlined, EditOutlined, PauseCircleOutlined, PictureOutlined, SwapOutlined, ReloadOutlined } from '@ant-design/icons';
 import { useState } from 'react';
@@ -692,7 +693,7 @@ export default function BookshelfPage({
                           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, textAlign: 'center', minHeight: 0 }}>
                             <PictureOutlined style={{ fontSize: 36, color: token.colorTextTertiary }} />
                             <div style={{ color: token.colorError }}>封面生成失败</div>
-                            <div style={{ color: token.colorTextSecondary, fontSize: 12 }}>{project.cover_error || '请稍后重试'}</div>
+                            <div style={{ color: token.colorTextSecondary, fontSize: 12 }}>{progressText(project.cover_error) || '请稍后重试'}</div>
                             <Button
                               type="primary"
                               icon={<ReloadOutlined />}

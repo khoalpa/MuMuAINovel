@@ -1,3 +1,4 @@
+import { progressText } from '../i18n/progress';
 import { t } from '../i18n/runtime';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -243,7 +244,7 @@ const Inspiration: React.FC = () => {
       if (sessionVersion !== sessionVersionRef.current) return;
 
       if (response.error) {
-        message.error(response.error);
+        message.error(progressText(response.error));
         return;
       }
 
@@ -345,7 +346,7 @@ const Inspiration: React.FC = () => {
           : item));
         setFeedbackValue(feedback);
         setShowFeedbackInput(messageIndex);
-        message.error(response.error);
+        message.error(progressText(response.error));
         return;
       }
 
@@ -417,7 +418,7 @@ const Inspiration: React.FC = () => {
           const errorMessage: Message = {
             type: 'ai',
             content: response.error
-              ? t('生成书名时出错：{0}\n\n你可以选择：', [response.error])
+              ? t('生成书名时出错：{0}\n\n你可以选择：', [progressText(response.error)])
               : t('生成的选项格式不正确（至少需要3个有效选项）\n\n你可以选择：'),
             options: ['重新生成', '我自己输入书名'],
             failedRequest: requestData,
@@ -754,7 +755,7 @@ const Inspiration: React.FC = () => {
         const errorMessage: Message = {
           type: 'ai',
           content: response.error
-            ? t('生成简介时出错：{0}\n\n你可以选择：', [response.error])
+            ? t('生成简介时出错：{0}\n\n你可以选择：', [progressText(response.error)])
             : t('生成的选项格式不正确（至少需要3个有效选项）\n\n你可以选择：'),
           options: ['重新生成', '我自己输入'],
           failedRequest: requestData,
@@ -792,7 +793,7 @@ const Inspiration: React.FC = () => {
         const errorMessage: Message = {
           type: 'ai',
           content: response.error
-            ? t('生成主题时出错：{0}\n\n你可以选择：', [response.error])
+            ? t('生成主题时出错：{0}\n\n你可以选择：', [progressText(response.error)])
             : t('生成的选项格式不正确（至少需要3个有效选项）\n\n你可以选择：'),
           options: ['重新生成', '我自己输入'],
           failedRequest: requestData,
@@ -831,7 +832,7 @@ const Inspiration: React.FC = () => {
         const errorMessage: Message = {
           type: 'ai',
           content: response.error
-            ? t('生成类型时出错：{0}\n\n你可以选择：', [response.error])
+            ? t('生成类型时出错：{0}\n\n你可以选择：', [progressText(response.error)])
             : t('生成的选项格式不正确（至少需要3个有效选项）\n\n你可以选择：'),
           options: ['重新生成', '我自己输入'],
           isMultiSelect: false,

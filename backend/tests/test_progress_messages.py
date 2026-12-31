@@ -1,4 +1,4 @@
-"""Every progress or task message the server can send needs a Vietnamese and an English text.
+"""Every progress, task or error message the server can send needs a Vietnamese and an English text.
 
 The server keeps sending the Chinese message, because the client and stored tasks rely on it.
 frontend/src/i18n/progress.ts translates it when it is shown, using progress.json. This test
@@ -21,16 +21,14 @@ PLACEHOLDER = re.compile(r"\{(\d+)\}")
 STAGES = {"start", "loading", "preparing", "generating", "parsing", "saving", "complete",
           "warning", "retry", "error", "analyzing"}
 SENDERS = {"send_progress", "send_error", "progress_callback", "_set_task_state", "_update_task", "_notify",
-           "WizardProgressTracker", "TaskProgressTracker", "BackgroundTask", "StageConfig"}
-FIELDS = {"message", "status_message", "error_message", "step_label", "error", "reason"}
+           "WizardProgressTracker", "TaskProgressTracker", "BackgroundTask", "StageConfig", "MCPTestResult", "BookImportWarning"}
+FIELDS = {"message", "status_message", "error_message", "step_label", "error", "reason", "suggestions"}
 NAMES = {"msg", "messages", "status_message", "retry_suffix", "error_msg", "batch_error_message", "last_error",
          "error_reason"}
-# Files whose own exceptions end up as the error text of a running task.
-FLOWS = {"api/chapters.py", "api/outlines.py", "services/book_import_service.py", "services/plot_analyzer.py",
-         "services/plot_expansion_service.py", "services/chapter_regenerator.py", "services/ai_service.py",
-         "services/ai_clients/openai_client.py", "services/knowledge_service.py"}
+# Lists of problems a check reports: errors.append("...") or suggestions = ["..."].
+PROBLEMS = {"errors", "warnings", "suggestions"}
 # Functions whose result is inserted into a message.
-LABELS = {"_get_extract_mode_label"}
+LABELS = {"_get_extract_mode_label", "validate_options_response", "check_prerequisites", "check_previous_analysis_ready"}
 TRACKER_FILES = {"utils/sse_response.py", "services/background_task_service.py"}
 
 
@@ -92,21 +90,35 @@ def messages():
                 called = node.func.attr if method else getattr(node.func, "id", "")
                 owner = ast.unparse(node.func.value) if method else ""
                 staged = called in STAGES and ("tracker" in owner.lower() or owner == "self" and name in TRACKER_FILES)
-                if staged or called in SENDERS or called == "_StepFailure":
+                failed = any(item.arg == "success" and getattr(item.value, "value", None) is False for item in node.keywords)
+                if staged or failed or called in SENDERS or called == "_StepFailure":
                     for argument in node.args:
                         add(argument)
                     for keyword in node.keywords:
                         if keyword.arg in FIELDS:
                             add(keyword.value)
+                elif called == "HTTPException":
+                    for argument in node.args[1:2] + [item.value for item in node.keywords if item.arg == "detail"]:
+                        add(argument)
+                elif called == "append" and owner.split(".")[-1] in PROBLEMS:
+                    add(node.args[0])
             elif isinstance(node, ast.Dict):
                 fields = {key.value: value for key, value in zip(node.keys, node.values) if isinstance(key, ast.Constant)}
-                if "type" in fields or "stage" in fields:
+                succeeded = getattr(fields.get("success"), "value", None) is True
+                if {"type", "stage", "supported"} & set(fields) or "success" in fields and not succeeded:
                     for field in ("message", "error"):
                         if field in fields:
                             add(fields[field])
+                for field in ("detail", "error", "suggestions"):
+                    if field in fields and not isinstance(fields[field], ast.Dict):
+                        add(fields[field])
             elif isinstance(node, ast.Assign):
                 for target in node.targets:
                     if isinstance(target, ast.Attribute) and target.attr in ("status_message", "error_message"):
+                        add(node.value)
+                    elif isinstance(target, ast.Subscript) and getattr(target.slice, "value", "") in PROBLEMS:
+                        add(node.value)
+                    elif isinstance(target, ast.Name) and target.id in PROBLEMS:
                         add(node.value)
                     elif isinstance(target, ast.Name) and target.id in NAMES:
                         add(node.value)
@@ -117,11 +129,12 @@ def messages():
                 for argument, default in zip(reversed(node.args), reversed(node.defaults)):
                     if argument.arg in ("task_name", "reason"):
                         add(default)
-            elif isinstance(node, ast.FunctionDef) and node.name in LABELS:
+            elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name in LABELS:
                 for inner in ast.walk(node):
                     if isinstance(inner, ast.Return) and inner.value:
                         add(inner.value)
-            elif isinstance(node, ast.Raise) and name in FLOWS and isinstance(node.exc, ast.Call) and node.exc.args:
+            elif isinstance(node, ast.Raise) and isinstance(node.exc, ast.Call) and node.exc.args:
+                # A route or a task passes the text of an exception on as its own error.
                 if getattr(node.exc.func, "id", "") != "HTTPException":
                     add(node.exc.args[0])
         for node in appended:

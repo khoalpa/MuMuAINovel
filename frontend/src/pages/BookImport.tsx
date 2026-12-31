@@ -459,12 +459,6 @@ export default function BookImport() {
               });
             }, 100);
           },
-          onError: (error) => {
-            console.error('导入过程发生错误:', error);
-            setApplyError(`导入失败: ${error}`);
-            message.error(`导入失败: ${error}`);
-            setApplying(false);
-          },
           onComplete: () => {
             setApplyProgress(100);
             setApplyMessage('导入完成！');
@@ -473,8 +467,9 @@ export default function BookImport() {
       );
     } catch (error) {
       console.error('确认导入失败:', error);
-      setApplyError('确认导入失败，无法连接到服务器');
-      message.error('确认导入失败');
+      const reason = error instanceof Error ? error.message : '';
+      setApplyError(reason ? `导入失败: ${reason}` : '确认导入失败，无法连接到服务器');
+      message.error(reason ? `导入失败: ${reason}` : '确认导入失败');
       setApplying(false);
     }
   };
@@ -524,10 +519,6 @@ export default function BookImport() {
               }
             }
           },
-          onError: (error) => {
-            console.error('重试失败:', error);
-            message.error(`重试失败: ${error}`);
-          },
           onComplete: () => {
             setRetrying(false);
             setRetryProgress(100);
@@ -537,7 +528,7 @@ export default function BookImport() {
       );
     } catch (error) {
       console.error('重试请求失败:', error);
-      message.error('重试请求失败，无法连接到服务器');
+      message.error(error instanceof Error ? `重试失败: ${error.message}` : '重试请求失败，无法连接到服务器');
       setRetrying(false);
     }
   }, [taskId, failedSteps, navigate]);
@@ -875,7 +866,7 @@ export default function BookImport() {
                   description={
                     <ul style={{ margin: 0, paddingLeft: 20 }}>
                       {preview.warnings.map((w, idx) => (
-                        <li key={`${w.code}-${idx}`}>[{w.level}] {w.message}</li>
+                        <li key={`${w.code}-${idx}`}>[{w.level}] {progressText(w.message)}</li>
                       ))}
                     </ul>
                   }

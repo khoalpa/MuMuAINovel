@@ -1,9 +1,9 @@
-import { apiFetch } from '../i18n/apiFetch';
-import { progressText } from '../i18n/progress';
+import { apiFetch, httpErrorText } from '../i18n/apiFetch';
+import { localizeErrorBody, progressText } from '../i18n/progress';
 import { getLanguage, t } from '../i18n/runtime';
 import axios from 'axios';
-import { message } from 'antd';
 import { ssePost } from '../utils/sseClient';
+import { reportRequestError } from '../utils/errorToast';
 import type { SSEClientOptions } from '../utils/sseClient';
 import type {
   User,
@@ -164,8 +164,9 @@ api.interceptors.response.use(
       errorMessage = error.message || '请求失败';
     }
 
-    if (typeof errorMessage === 'string') errorMessage = t(errorMessage);
-    message.error(errorMessage);
+    if (typeof errorMessage === 'string') errorMessage = progressText(errorMessage);
+    const data = localizeErrorBody(error.response?.data);
+    reportRequestError(errorMessage, [data?.detail, data?.message, error.message]);
     console.error('API Error:', errorMessage, error);
 
     return Promise.reject(error);
@@ -1459,16 +1460,7 @@ export const projectAgentApi = {
       body: JSON.stringify(payload),
       signal,
     });
-    if (!response.ok) {
-      let detail = `请求失败 (${response.status})`;
-      try {
-        const body = await response.json();
-        detail = body.detail || detail;
-      } catch {
-        // 保留 HTTP 状态错误。
-      }
-      throw new Error(detail);
-    }
+    if (!response.ok) throw new Error(await httpErrorText(response));
     if (!response.body) throw new Error('无法读取木木创作助手响应流');
 
     const reader = response.body.getReader();

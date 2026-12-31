@@ -45,6 +45,7 @@ import type {
   AgentToolCall,
 } from '../../types';
 import MarkdownRenderer from '../MarkdownRenderer';
+import { connectionLostText } from '../../utils/sseClient';
 
 const { Text, Title } = Typography;
 const { TextArea } = Input;
@@ -346,7 +347,6 @@ export default function ProjectAgentPanel({
           ]);
           notifyToolResources(data.tool_call, data.resources || []);
         },
-        onError: error => message.error(error),
       }, controller.signal);
       await loadConversations();
       if (streamConversationId) await loadConversation(streamConversationId);
@@ -369,7 +369,8 @@ export default function ProjectAgentPanel({
             : item
         )));
       } else {
-        const detail = (error as Error).message || '木木创作助手请求失败';
+        // A dropped connection arrives as a TypeError with the browser's own English text.
+        const detail = error instanceof TypeError ? connectionLostText() : (error as Error).message || '木木创作助手请求失败';
         message.error(detail);
         setMessages(items => items.map(item => (
           (item.id === streamAssistantId || item.id === assistantId) && !item.content

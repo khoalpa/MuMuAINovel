@@ -238,8 +238,7 @@ export async function generateOutlineBackground(
 
   if (!response.ok) {
     const err = await response.json().catch(() => ({ detail: response.statusText }));
-    onError(err.detail || '创建任务失败', {} as TaskStatus);
-    return () => {};
+    throw new Error(err.detail || progressText('创建任务失败'));
   }
 
   const { task_id } = await response.json();
@@ -279,8 +278,7 @@ export async function generateChapterBackground(
 
   if (!response.ok) {
     const err = await response.json().catch(() => ({ detail: response.statusText }));
-    onError(err.detail || '创建章节生成任务失败', {} as TaskStatus);
-    return () => {};
+    throw new Error(err.detail || progressText('创建章节生成任务失败'));
   }
 
   const { task_id } = await response.json();

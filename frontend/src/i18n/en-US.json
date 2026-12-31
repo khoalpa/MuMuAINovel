@@ -1909,7 +1909,6 @@
   "请尽快在后续章节中回收这些伏笔，或调整计划回收章节": "Resolve these hints in upcoming chapters or adjust the planned chapter for each resolution",
   "请按顺序展开大纲": "Please expand the outline in order",
   "请描述您希望如何重写这段内容，例如：&#10;- 让描写更加生动细腻&#10;- 增加环境氛围描写&#10;- 加强角色心理活动&#10;- 改变叙事节奏，更加紧凑&#10;- 添加对话内容": "Describe how you want this passage rewritten. For example:\n- Add vivid details\n- Develop the atmosphere\n- Explore the characters’ thoughts\n- Tighten the pacing\n- Add dialogue",
-  "请求失败: {0}": "Request failed: {0}",
   "请求失败，请检查 AI 配置": "Request failed, please check AI configuration",
   "请确认新密码": "Please confirm new password",
   "请耐心等待，完成后将自动跳转。": "Please wait patiently, you will be automatically redirected after completion.",
@@ -2510,5 +2509,11 @@
   "世界观生成失败: {0}": "World building failed: {0}",
   "职业体系生成失败: {0}": "Career system generation failed: {0}",
   "角色生成失败: {0}": "Character generation failed: {0}",
-  "大纲生成失败: {0}": "Outline generation failed: {0}"
+  "大纲生成失败: {0}": "Outline generation failed: {0}",
+  "创建任务失败": "Could not create the task",
+  "创建后台任务失败: {0}": "Could not create the background task: {0}",
+  "创建章节生成任务失败": "Could not create the chapter task",
+  "请检查网络连接": "Check your network connection",
+  "请确认后端服务是否正常运行": "Check that the app's server is running",
+  "未知项目": "Untitled project"
 }

@@ -189,12 +189,6 @@ const ChapterRegenerationModal: React.FC<ChapterRegenerationModalProps> = ({
           },
           onComplete: () => {
             // SSE完成
-          },
-          onError: (error: string, code?: number) => {
-            console.error('SSE Error:', error, code);
-            setStatus('error');
-            setErrorMessage(error || '生成失败');
-            message.error('重新生成失败: ' + (error || '未知错误'));
           }
         }
       );
@@ -204,7 +198,7 @@ const ChapterRegenerationModal: React.FC<ChapterRegenerationModalProps> = ({
       setStatus('error');
       const err = error as Error;
       setErrorMessage(err.message || '提交失败');
-      message.error('操作失败: ' + (err.message || '未知错误'));
+      message.error('重新生成失败: ' + (err.message || '未知错误'));
     } finally {
       setLoading(false);
     }

@@ -1,3 +1,4 @@
+import { progressText } from '../i18n/progress';
 import { useCallback, useEffect, useState } from 'react';
 import dayjs, { Dayjs } from 'dayjs';
 import { Alert, Button, Card, Col, DatePicker, Form, Input, InputNumber, Modal, Popconfirm, Row, Select, Space, Spin, Switch, Table, Tag, Tabs, Typography, message, theme } from 'antd';
@@ -226,7 +227,7 @@ export default function SystemSettingsPage() {
       if (result.success) {
         message.success(result.message);
       } else {
-        message.error(result.message || 'SMTP 测试失败');
+        message.error(progressText(result.message) || 'SMTP 测试失败');
       }
     } catch (error) {
       console.error('测试 SMTP 配置失败:', error);

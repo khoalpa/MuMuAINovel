@@ -1,5 +1,6 @@
 import { apiFetch } from '../i18n/apiFetch';
 import { progressText } from '../i18n/progress';
+import { displayText } from '../i18n/runtime';
 ﻿import { useState, useEffect, useMemo } from 'react';
 import { Button, List, Modal, Form, Input, message, Empty, Space, Popconfirm, Card, Select, Radio, Tag, InputNumber, Tabs, Pagination, theme, Upload, Alert, Divider } from 'antd';
 import { EditOutlined, DeleteOutlined, ThunderboltOutlined, BranchesOutlined, AppstoreAddOutlined, CheckCircleOutlined, ExclamationCircleOutlined, PlusOutlined, FileTextOutlined, UploadOutlined, DownloadOutlined } from '@ant-design/icons';
@@ -590,7 +591,7 @@ export default function Outline() {
 
     } catch (error) {
       console.error('AI生成失败:', error);
-      message.error('AI生成失败');
+      message.error(error instanceof Error ? `生成失败: ${error.message}` : 'AI生成失败');
       setIsGenerating(false);
     }
   };
@@ -1619,7 +1620,7 @@ export default function Outline() {
                   <Space direction="vertical" size={4} style={{ width: '100%' }}>
                     <div>
                       文件格式版本：{importPreview.version || '未知'}
-                      {importPreview.source_project?.title && ` · 来源项目：${importPreview.source_project.title}`}
+                      {importPreview.source_project?.title && ` · 来源项目：${displayText(importPreview.source_project.title)}`}
                     </div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                       <Tag>共 {importPreview.statistics.total} 条</Tag>
@@ -1640,7 +1641,7 @@ export default function Outline() {
                   message="无法导入"
                   description={
                     <ul style={{ margin: 0, paddingLeft: 20 }}>
-                      {importPreview.errors.map((error, index) => <li key={`${index}-${error}`}>{error}</li>)}
+                      {importPreview.errors.map((error, index) => <li key={`${index}-${error}`}>{progressText(error)}</li>)}
                     </ul>
                   }
                 />
@@ -1653,7 +1654,7 @@ export default function Outline() {
                   message="注意事项"
                   description={
                     <ul style={{ margin: 0, paddingLeft: 20 }}>
-                      {importPreview.warnings.map((warning, index) => <li key={`${index}-${warning}`}>{warning}</li>)}
+                      {importPreview.warnings.map((warning, index) => <li key={`${index}-${warning}`}>{progressText(warning)}</li>)}
                     </ul>
                   }
                 />

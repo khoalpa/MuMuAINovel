@@ -1,4 +1,4 @@
-import { apiFetch } from '../i18n/apiFetch';
+import { apiFetch, httpErrorText } from '../i18n/apiFetch';
 import { progressText } from '../i18n/progress';
 import { connectionLostText } from '../utils/sseClient';
 import { useState, useEffect, useCallback } from 'react';
@@ -207,7 +207,7 @@ export default function Careers() {
 
             if (!response.ok || !response.body) {
                 setAiGenerating(false);
-                message.error(`请求失败: ${response.status}`);
+                message.error(await httpErrorText(response));
                 return;
             }
 

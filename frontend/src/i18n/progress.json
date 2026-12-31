@@ -1362,5 +1362,2349 @@
   "连接失败": {
     "vi-VN": "Kết nối thất bại",
     "en-US": "Connection failed"
+  },
+  "需要管理员权限": {
+    "vi-VN": "Cần quyền quản trị viên",
+    "en-US": "Administrator rights are required"
+  },
+  "URL不能为空": {
+    "vi-VN": "URL không được để trống",
+    "en-US": "The URL cannot be empty"
+  },
+  "仅支持 HTTP/HTTPS URL": {
+    "vi-VN": "Chỉ hỗ trợ URL HTTP/HTTPS",
+    "en-US": "Only HTTP/HTTPS URLs are supported"
+  },
+  "URL缺少主机名": {
+    "vi-VN": "URL thiếu tên máy chủ",
+    "en-US": "The URL has no host name"
+  },
+  "URL不允许包含认证信息": {
+    "vi-VN": "URL không được chứa thông tin đăng nhập",
+    "en-US": "The URL cannot contain credentials"
+  },
+  "URL不允许指向本机地址": {
+    "vi-VN": "URL không được trỏ đến máy cục bộ",
+    "en-US": "The URL cannot point to this machine"
+  },
+  "URL不允许指向链路本地、组播或未指定地址": {
+    "vi-VN": "URL không được trỏ đến địa chỉ link-local, multicast hoặc chưa xác định",
+    "en-US": "The URL cannot point to a link-local, multicast or unspecified address"
+  },
+  "URL不允许指向内网或保留地址": {
+    "vi-VN": "URL không được trỏ đến mạng nội bộ hoặc địa chỉ dành riêng",
+    "en-US": "The URL cannot point to a private or reserved address"
+  },
+  "{0}。如需连接本地或 Docker 内网 LLM，请设置 ALLOW_PRIVATE_AI_ENDPOINTS=true，或把主机名加入 ALLOWED_AI_HOSTS（例如 host.docker.internal,127.0.0.1）。": {
+    "vi-VN": "{0}. Để kết nối LLM trên máy cục bộ hoặc trong mạng Docker, hãy đặt ALLOW_PRIVATE_AI_ENDPOINTS=true hoặc thêm tên máy chủ vào ALLOWED_AI_HOSTS (ví dụ host.docker.internal,127.0.0.1).",
+    "en-US": "{0}. To reach an LLM on this machine or in the Docker network, set ALLOW_PRIVATE_AI_ENDPOINTS=true or add the host name to ALLOWED_AI_HOSTS (for example host.docker.internal,127.0.0.1)."
+  },
+  "URL主机名无法解析": {
+    "vi-VN": "Không phân giải được tên máy chủ của URL",
+    "en-US": "The host name of the URL could not be resolved"
+  },
+  "URL解析到链路本地、组播或未指定地址": {
+    "vi-VN": "URL phân giải ra địa chỉ link-local, multicast hoặc chưa xác định",
+    "en-US": "The URL resolves to a link-local, multicast or unspecified address"
+  },
+  "URL解析到内网或保留地址": {
+    "vi-VN": "URL phân giải ra địa chỉ mạng nội bộ hoặc địa chỉ dành riêng",
+    "en-US": "The URL resolves to a private or reserved address"
+  },
+  "获取用户列表失败: {0}": {
+    "vi-VN": "Không tải được danh sách người dùng: {0}",
+    "en-US": "Could not load the users: {0}"
+  },
+  "创建用户失败: {0}": {
+    "vi-VN": "Không tạo được người dùng: {0}",
+    "en-US": "Could not create the user: {0}"
+  },
+  "用户不存在": {
+    "vi-VN": "Không tìm thấy người dùng",
+    "en-US": "User not found"
+  },
+  "更新用户失败: {0}": {
+    "vi-VN": "Không cập nhật được người dùng: {0}",
+    "en-US": "Could not update the user: {0}"
+  },
+  "不能禁用自己的账号": {
+    "vi-VN": "Không thể vô hiệu hóa tài khoản của chính bạn",
+    "en-US": "You cannot disable your own account"
+  },
+  "切换用户状态失败: {0}": {
+    "vi-VN": "Không đổi được trạng thái người dùng: {0}",
+    "en-US": "Could not change the user's status: {0}"
+  },
+  "重置密码失败: {0}": {
+    "vi-VN": "Không đặt lại được mật khẩu: {0}",
+    "en-US": "Could not reset the password: {0}"
+  },
+  "不能删除自己的账号": {
+    "vi-VN": "Không thể xóa tài khoản của chính bạn",
+    "en-US": "You cannot delete your own account"
+  },
+  "删除用户失败: {0}": {
+    "vi-VN": "Không xóa được người dùng: {0}",
+    "en-US": "Could not delete the user: {0}"
+  },
+  "用户名已存在": {
+    "vi-VN": "Tên đăng nhập đã tồn tại",
+    "en-US": "This username is already taken"
+  },
+  "不能删除最后一个管理员账号": {
+    "vi-VN": "Không thể xóa tài khoản quản trị viên cuối cùng",
+    "en-US": "The last administrator account cannot be deleted"
+  },
+  "不能取消最后一个管理员的权限": {
+    "vi-VN": "Không thể bỏ quyền của quản trị viên cuối cùng",
+    "en-US": "The last administrator's rights cannot be removed"
+  },
+  "公告发布仅在云端服务端可用": {
+    "vi-VN": "Chỉ dịch vụ đám mây mới phát hành được thông báo",
+    "en-US": "Announcements can only be published on the cloud service"
+  },
+  "{0}不能为空": {
+    "vi-VN": "{0} không được để trống",
+    "en-US": "{0} cannot be empty"
+  },
+  "{0}不能超过 {1} 个字符": {
+    "vi-VN": "{0} không được dài quá {1} ký tự",
+    "en-US": "{0} cannot be longer than {1} characters"
+  },
+  "公告标题": {
+    "vi-VN": "Tiêu đề thông báo",
+    "en-US": "Announcement title"
+  },
+  "公告正文": {
+    "vi-VN": "Nội dung thông báo",
+    "en-US": "Announcement content"
+  },
+  "公告摘要": {
+    "vi-VN": "Tóm tắt thông báo",
+    "en-US": "Announcement summary"
+  },
+  "公告不存在": {
+    "vi-VN": "Không tìm thấy thông báo",
+    "en-US": "Announcement not found"
+  },
+  "since 时间格式无效": {
+    "vi-VN": "Định dạng thời gian của since không hợp lệ",
+    "en-US": "The time format of since is invalid"
+  },
+  "不支持的验证码场景": {
+    "vi-VN": "Mục đích dùng mã xác minh không được hỗ trợ",
+    "en-US": "This use of a verification code is not supported"
+  },
+  "邮箱认证未启用": {
+    "vi-VN": "Chưa bật xác thực qua email",
+    "en-US": "Email sign-in is disabled"
+  },
+  "系统 SMTP 未配置完整，暂无法发送验证码": {
+    "vi-VN": "SMTP của hệ thống chưa được cấu hình đủ nên chưa gửi được mã xác minh",
+    "en-US": "The system SMTP settings are incomplete, so no verification code can be sent"
+  },
+  "验证码发送过于频繁，请 {0} 秒后重试": {
+    "vi-VN": "Bạn yêu cầu mã xác minh quá nhanh, hãy thử lại sau {0} giây",
+    "en-US": "Too many verification code requests, try again in {0} seconds"
+  },
+  "邮箱注册未启用": {
+    "vi-VN": "Chưa bật đăng ký bằng email",
+    "en-US": "Email registration is disabled"
+  },
+  "请输入6位数字验证码": {
+    "vi-VN": "Hãy nhập mã xác minh gồm 6 chữ số",
+    "en-US": "Enter the 6-digit verification code"
+  },
+  "请先发送验证码": {
+    "vi-VN": "Hãy gửi mã xác minh trước",
+    "en-US": "Request a verification code first"
+  },
+  "验证码已过期，请重新发送": {
+    "vi-VN": "Mã xác minh đã hết hạn, hãy gửi lại",
+    "en-US": "The verification code has expired, request a new one"
+  },
+  "验证码错误": {
+    "vi-VN": "Mã xác minh không đúng",
+    "en-US": "Incorrect verification code"
+  },
+  "该邮箱已注册": {
+    "vi-VN": "Email này đã được đăng ký",
+    "en-US": "This email is already registered"
+  },
+  "该邮箱尚未注册": {
+    "vi-VN": "Email này chưa được đăng ký",
+    "en-US": "This email is not registered"
+  },
+  "请先发送登录验证码": {
+    "vi-VN": "Hãy gửi mã xác minh đăng nhập trước",
+    "en-US": "Request a login code first"
+  },
+  "登录验证码已过期，请重新发送": {
+    "vi-VN": "Mã xác minh đăng nhập đã hết hạn, hãy gửi lại",
+    "en-US": "The login code has expired, request a new one"
+  },
+  "登录验证码错误": {
+    "vi-VN": "Mã xác minh đăng nhập không đúng",
+    "en-US": "Incorrect login code"
+  },
+  "请先发送重置密码验证码": {
+    "vi-VN": "Hãy gửi mã xác minh đặt lại mật khẩu trước",
+    "en-US": "Request a password reset code first"
+  },
+  "重置密码验证码已过期，请重新发送": {
+    "vi-VN": "Mã xác minh đặt lại mật khẩu đã hết hạn, hãy gửi lại",
+    "en-US": "The password reset code has expired, request a new one"
+  },
+  "重置密码验证码错误": {
+    "vi-VN": "Mã xác minh đặt lại mật khẩu không đúng",
+    "en-US": "Incorrect password reset code"
+  },
+  "授权失败: {0}": {
+    "vi-VN": "Ủy quyền thất bại: {0}",
+    "en-US": "Authorization failed: {0}"
+  },
+  "缺少 code 或 state 参数": {
+    "vi-VN": "Thiếu tham số code hoặc state",
+    "en-US": "The code or state parameter is missing"
+  },
+  "无效的 state 参数": {
+    "vi-VN": "Tham số state không hợp lệ",
+    "en-US": "The state parameter is invalid"
+  },
+  "获取访问令牌失败": {
+    "vi-VN": "Không lấy được mã truy cập",
+    "en-US": "Could not get an access token"
+  },
+  "获取用户信息失败": {
+    "vi-VN": "Không lấy được thông tin người dùng",
+    "en-US": "Could not get the user information"
+  },
+  "密码已经初始化，请使用密码修改功能": {
+    "vi-VN": "Mật khẩu đã được thiết lập, hãy dùng chức năng đổi mật khẩu",
+    "en-US": "The password is already set, use the change password function"
+  },
+  "验证码错误次数过多，请重新发送": {
+    "vi-VN": "Nhập sai mã xác minh quá nhiều lần, hãy gửi mã mới",
+    "en-US": "Too many incorrect codes, request a new one"
+  },
+  "仅支持 .txt 文件": {
+    "vi-VN": "Chỉ hỗ trợ tệp .txt",
+    "en-US": "Only .txt files are supported"
+  },
+  "import_mode 仅支持 append 或 overwrite": {
+    "vi-VN": "import_mode chỉ nhận append hoặc overwrite",
+    "en-US": "import_mode must be append or overwrite"
+  },
+  "extract_mode 仅支持 tail 或 full": {
+    "vi-VN": "extract_mode chỉ nhận tail hoặc full",
+    "en-US": "extract_mode must be tail or full"
+  },
+  "tail_chapter_count 不能小于 5": {
+    "vi-VN": "tail_chapter_count không được nhỏ hơn 5",
+    "en-US": "tail_chapter_count cannot be less than 5"
+  },
+  "tail_chapter_count 必须是 5 的倍数": {
+    "vi-VN": "tail_chapter_count phải là bội số của 5",
+    "en-US": "tail_chapter_count must be a multiple of 5"
+  },
+  "当前仅支持新建项目导入，不支持指定 project_id": {
+    "vi-VN": "Hiện chỉ nhập được vào dự án mới, không chọn được project_id",
+    "en-US": "Only importing into a new project is supported, project_id cannot be set"
+  },
+  "当前仅支持新建项目导入": {
+    "vi-VN": "Hiện chỉ nhập được vào dự án mới",
+    "en-US": "Only importing into a new project is supported"
+  },
+  "文件大小超过 50MB 限制": {
+    "vi-VN": "Tệp vượt quá giới hạn 50 MB",
+    "en-US": "The file is larger than the 50 MB limit"
+  },
+  "职业不存在": {
+    "vi-VN": "Không tìm thấy nghề nghiệp",
+    "en-US": "Career not found"
+  },
+  "该职业被{0}个角色使用，无法删除。请先移除角色的职业关联。": {
+    "vi-VN": "Không xóa được vì {0} nhân vật đang có nghề này. Hãy gỡ nghề khỏi các nhân vật đó trước.",
+    "en-US": "This career is used by {0} characters and cannot be deleted. Remove it from those characters first."
+  },
+  "角色不存在": {
+    "vi-VN": "Không tìm thấy nhân vật",
+    "en-US": "Character not found"
+  },
+  "该职业不是主职业类型，无法设置为主职业": {
+    "vi-VN": "Nghề này không thuộc loại nghề chính nên không đặt làm nghề chính được",
+    "en-US": "This is not a main career, so it cannot be set as one"
+  },
+  "阶段超出范围，该职业最大阶段为{0}": {
+    "vi-VN": "Giai đoạn vượt quá giới hạn, nghề này có tối đa {0} giai đoạn",
+    "en-US": "The stage is out of range, this career has at most {0} stages"
+  },
+  "该职业不是副职业类型，无法添加为副职业": {
+    "vi-VN": "Nghề này không thuộc loại nghề phụ nên không thêm làm nghề phụ được",
+    "en-US": "This is not a secondary career, so it cannot be added as one"
+  },
+  "该角色已拥有此副职业": {
+    "vi-VN": "Nhân vật đã có nghề phụ này",
+    "en-US": "The character already has this secondary career"
+  },
+  "副职业数量已达上限（最多5个）": {
+    "vi-VN": "Đã đủ số nghề phụ (tối đa 5)",
+    "en-US": "The character already has the maximum of 5 secondary careers"
+  },
+  "角色职业关联不存在": {
+    "vi-VN": "Không tìm thấy nghề này ở nhân vật",
+    "en-US": "The character does not have this career"
+  },
+  "无法删除主职业，只能更换": {
+    "vi-VN": "Không thể xóa nghề chính, chỉ có thể đổi sang nghề khác",
+    "en-US": "The main career cannot be removed, only replaced"
+  },
+  "创建职业失败: {0}": {
+    "vi-VN": "Không tạo được nghề nghiệp: {0}",
+    "en-US": "Could not create the career: {0}"
+  },
+  "获取GitHub提交历史失败: {0}": {
+    "vi-VN": "Không tải được lịch sử commit trên GitHub: {0}",
+    "en-US": "Could not load the GitHub commit history: {0}"
+  },
+  "获取更新日志失败: {0}": {
+    "vi-VN": "Không tải được nhật ký cập nhật: {0}",
+    "en-US": "Could not load the changelog: {0}"
+  },
+  "刷新缓存失败: {0}": {
+    "vi-VN": "Không làm mới được bộ nhớ đệm: {0}",
+    "en-US": "Could not refresh the cache: {0}"
+  },
+  "该章节暂无分析结果": {
+    "vi-VN": "Chương này chưa có kết quả phân tích",
+    "en-US": "This chapter has no analysis yet"
+  },
+  "章节内容为空，无法分析": {
+    "vi-VN": "Chương chưa có nội dung nên không phân tích được",
+    "en-US": "The chapter is empty, so there is nothing to analyze"
+  },
+  "项目没有章节": {
+    "vi-VN": "Dự án chưa có chương nào",
+    "en-US": "The project has no chapters"
+  },
+  "指定范围内没有章节": {
+    "vi-VN": "Không có chương nào trong khoảng đã chọn",
+    "en-US": "There are no chapters in the selected range"
+  },
+  "起始章节无法生成：{0}": {
+    "vi-VN": "Không tạo được chương bắt đầu: {0}",
+    "en-US": "The first chapter cannot be generated: {0}"
+  },
+  "批量生成任务不存在": {
+    "vi-VN": "Không tìm thấy tác vụ tạo hàng loạt",
+    "en-US": "Batch generation task not found"
+  },
+  "任务已处于 {0} 状态，无法取消": {
+    "vi-VN": "Tác vụ đã ở trạng thái {0} nên không hủy được",
+    "en-US": "The task is already {0} and cannot be canceled"
+  },
+  "章节内容为空，无法重新生成": {
+    "vi-VN": "Chương chưa có nội dung nên không viết lại được",
+    "en-US": "The chapter is empty, so there is nothing to rewrite"
+  },
+  "章节内容为空": {
+    "vi-VN": "Chương chưa có nội dung",
+    "en-US": "The chapter is empty"
+  },
+  "起始位置超出内容范围": {
+    "vi-VN": "Vị trí bắt đầu nằm ngoài nội dung chương",
+    "en-US": "The start position is outside the chapter text"
+  },
+  "结束位置超出内容范围": {
+    "vi-VN": "Vị trí kết thúc nằm ngoài nội dung chương",
+    "en-US": "The end position is outside the chapter text"
+  },
+  "起始位置必须小于结束位置": {
+    "vi-VN": "Vị trí bắt đầu phải nằm trước vị trí kết thúc",
+    "en-US": "The start position must be before the end position"
+  },
+  "新内容不能为空": {
+    "vi-VN": "Nội dung mới không được để trống",
+    "en-US": "The new text cannot be empty"
+  },
+  "位置参数无效": {
+    "vi-VN": "Vị trí đoạn văn không hợp lệ",
+    "en-US": "The text position is invalid"
+  },
+  "选中的文本与章节内容不匹配，请刷新页面后重试": {
+    "vi-VN": "Đoạn đã chọn không khớp với nội dung chương, hãy tải lại trang rồi thử lại",
+    "en-US": "The selected text does not match the chapter, reload the page and try again"
+  },
+  "一键分析创建任务失败: {0}": {
+    "vi-VN": "Không tạo được tác vụ phân tích hàng loạt: {0}",
+    "en-US": "Could not create the analysis tasks: {0}"
+  },
+  "请至少选择一个角色/组织": {
+    "vi-VN": "Hãy chọn ít nhất một nhân vật hoặc tổ chức",
+    "en-US": "Select at least one character or organization"
+  },
+  "只支持JSON格式文件": {
+    "vi-VN": "Chỉ hỗ trợ tệp JSON",
+    "en-US": "Only JSON files are supported"
+  },
+  "创建角色失败: {0}": {
+    "vi-VN": "Không tạo được nhân vật: {0}",
+    "en-US": "Could not create the character: {0}"
+  },
+  "导出失败: {0}": {
+    "vi-VN": "Xuất thất bại: {0}",
+    "en-US": "Export failed: {0}"
+  },
+  "JSON格式错误: {0}": {
+    "vi-VN": "JSON sai định dạng: {0}",
+    "en-US": "Invalid JSON: {0}"
+  },
+  "验证失败: {0}": {
+    "vi-VN": "Kiểm tra thất bại: {0}",
+    "en-US": "Validation failed: {0}"
+  },
+  "主职业不存在或类型错误": {
+    "vi-VN": "Không tìm thấy nghề chính hoặc nghề không đúng loại",
+    "en-US": "The main career was not found or has the wrong type"
+  },
+  "角色不存在: {0}": {
+    "vi-VN": "Không tìm thấy nhân vật: {0}",
+    "en-US": "Character not found: {0}"
+  },
+  "获取伏笔列表失败: {0}": {
+    "vi-VN": "Không tải được danh sách tình tiết cài cắm: {0}",
+    "en-US": "Could not load the foreshadowing list: {0}"
+  },
+  "获取伏笔统计失败: {0}": {
+    "vi-VN": "Không tải được thống kê tình tiết cài cắm: {0}",
+    "en-US": "Could not load the foreshadowing statistics: {0}"
+  },
+  "获取伏笔上下文失败: {0}": {
+    "vi-VN": "Không tải được ngữ cảnh tình tiết cài cắm: {0}",
+    "en-US": "Could not load the foreshadowing context: {0}"
+  },
+  "获取待回收伏笔失败: {0}": {
+    "vi-VN": "Không tải được các tình tiết cài cắm chờ giải đáp: {0}",
+    "en-US": "Could not load the foreshadowing waiting to be resolved: {0}"
+  },
+  "伏笔不存在": {
+    "vi-VN": "Không tìm thấy tình tiết cài cắm",
+    "en-US": "Foreshadowing not found"
+  },
+  "获取伏笔详情失败: {0}": {
+    "vi-VN": "Không tải được chi tiết tình tiết cài cắm: {0}",
+    "en-US": "Could not load the foreshadowing details: {0}"
+  },
+  "创建伏笔失败: {0}": {
+    "vi-VN": "Không tạo được tình tiết cài cắm: {0}",
+    "en-US": "Could not create the foreshadowing: {0}"
+  },
+  "更新伏笔失败: {0}": {
+    "vi-VN": "Không cập nhật được tình tiết cài cắm: {0}",
+    "en-US": "Could not update the foreshadowing: {0}"
+  },
+  "删除伏笔失败: {0}": {
+    "vi-VN": "Không xóa được tình tiết cài cắm: {0}",
+    "en-US": "Could not delete the foreshadowing: {0}"
+  },
+  "标记伏笔埋入失败: {0}": {
+    "vi-VN": "Không đánh dấu được tình tiết là đã cài cắm: {0}",
+    "en-US": "Could not mark the foreshadowing as planted: {0}"
+  },
+  "标记伏笔回收失败: {0}": {
+    "vi-VN": "Không đánh dấu được tình tiết cài cắm là đã giải đáp: {0}",
+    "en-US": "Could not mark the foreshadowing as resolved: {0}"
+  },
+  "标记伏笔废弃失败: {0}": {
+    "vi-VN": "Không đánh dấu được tình tiết cài cắm là đã loại bỏ: {0}",
+    "en-US": "Could not mark the foreshadowing as discarded: {0}"
+  },
+  "同步伏笔失败: {0}": {
+    "vi-VN": "Không đồng bộ được tình tiết cài cắm: {0}",
+    "en-US": "Could not sync the foreshadowing: {0}"
+  },
+  "知识库不存在": {
+    "vi-VN": "Không tìm thấy cơ sở tri thức",
+    "en-US": "Knowledge base not found"
+  },
+  "插件名已存在: {0}": {
+    "vi-VN": "Tên plugin đã tồn tại: {0}",
+    "en-US": "A plugin with this name already exists: {0}"
+  },
+  "插件不存在": {
+    "vi-VN": "Không tìm thấy plugin",
+    "en-US": "Plugin not found"
+  },
+  "无权清理其他用户的缓存": {
+    "vi-VN": "Bạn không có quyền xóa bộ nhớ đệm của người dùng khác",
+    "en-US": "You cannot clear another user's cache"
+  },
+  "插件未启用": {
+    "vi-VN": "Plugin chưa được bật",
+    "en-US": "The plugin is disabled"
+  },
+  "{0}类型插件必须提供server_url": {
+    "vi-VN": "Plugin loại {0} phải có server_url",
+    "en-US": "Plugins of type {0} need a server_url"
+  },
+  "配置JSON必须包含mcpServers字段": {
+    "vi-VN": "JSON cấu hình phải có trường mcpServers",
+    "en-US": "The configuration JSON must contain mcpServers"
+  },
+  "mcpServers不能为空": {
+    "vi-VN": "mcpServers không được để trống",
+    "en-US": "mcpServers cannot be empty"
+  },
+  "不支持的服务器类型: {0}": {
+    "vi-VN": "Loại máy chủ không được hỗ trợ: {0}",
+    "en-US": "Unsupported server type: {0}"
+  },
+  "配置JSON格式错误: {0}": {
+    "vi-VN": "JSON cấu hình sai định dạng: {0}",
+    "en-US": "The configuration JSON is invalid: {0}"
+  },
+  "创建插件失败: {0}": {
+    "vi-VN": "Không tạo được plugin: {0}",
+    "en-US": "Could not create the plugin: {0}"
+  },
+  "测试失败: {0}": {
+    "vi-VN": "Kiểm tra thất bại: {0}",
+    "en-US": "Test failed: {0}"
+  },
+  "获取工具列表失败: {0}": {
+    "vi-VN": "Không tải được danh sách công cụ: {0}",
+    "en-US": "Could not load the tools: {0}"
+  },
+  "工具调用失败: {0}": {
+    "vi-VN": "Gọi công cụ thất bại: {0}",
+    "en-US": "Tool call failed: {0}"
+  },
+  "插件注册失败: {0}": {
+    "vi-VN": "Không đăng ký được plugin: {0}",
+    "en-US": "Could not register the plugin: {0}"
+  },
+  "Stdio类型插件必须提供command字段": {
+    "vi-VN": "Plugin loại Stdio phải có trường command",
+    "en-US": "Plugins of type Stdio need a command"
+  },
+  "章节内容为空,无法分析": {
+    "vi-VN": "Chương chưa có nội dung nên không phân tích được",
+    "en-US": "The chapter is empty, so there is nothing to analyze"
+  },
+  "请先配置AI设置": {
+    "vi-VN": "Hãy cấu hình AI trước",
+    "en-US": "Set up the AI settings first"
+  },
+  "剧情分析失败": {
+    "vi-VN": "Phân tích cốt truyện thất bại",
+    "en-US": "The plot analysis failed"
+  },
+  "分析失败: {0}": {
+    "vi-VN": "Phân tích thất bại: {0}",
+    "en-US": "Analysis failed: {0}"
+  },
+  "组织不存在": {
+    "vi-VN": "Không tìm thấy tổ chức",
+    "en-US": "Organization not found"
+  },
+  "关联的角色不存在": {
+    "vi-VN": "Không tìm thấy nhân vật liên kết",
+    "en-US": "The linked character was not found"
+  },
+  "关联的角色不是组织类型": {
+    "vi-VN": "Nhân vật liên kết không phải là tổ chức",
+    "en-US": "The linked character is not an organization"
+  },
+  "该角色已有组织详情记录": {
+    "vi-VN": "Tổ chức này đã có thông tin chi tiết",
+    "en-US": "This organization already has its details"
+  },
+  "不能将组织添加为成员": {
+    "vi-VN": "Không thể thêm tổ chức làm thành viên",
+    "en-US": "An organization cannot be added as a member"
+  },
+  "该角色已在组织中": {
+    "vi-VN": "Nhân vật đã thuộc tổ chức này",
+    "en-US": "The character is already in the organization"
+  },
+  "成员记录不存在": {
+    "vi-VN": "Không tìm thấy thành viên",
+    "en-US": "Member not found"
+  },
+  "当前项目为{0}模式，不支持一对一创建。请使用展开功能。": {
+    "vi-VN": "Dự án đang ở chế độ {0} nên không tạo được một chương cho một mục dàn ý. Hãy dùng chức năng triển khai dàn ý.",
+    "en-US": "The project is in {0} mode, which does not support one chapter per outline entry. Expand the outline instead."
+  },
+  "第{0}章已存在，不能重复创建": {
+    "vi-VN": "Chương {0} đã tồn tại, không thể tạo lại",
+    "en-US": "Chapter {0} already exists"
+  },
+  "不支持的模式: {0}": {
+    "vi-VN": "Chế độ không được hỗ trợ: {0}",
+    "en-US": "Unsupported mode: {0}"
+  },
+  "创建章节失败: {0}": {
+    "vi-VN": "Không tạo được chương: {0}",
+    "en-US": "Could not create the chapter: {0}"
+  },
+  "章节规划列表不能为空": {
+    "vi-VN": "Danh sách kế hoạch chương không được để trống",
+    "en-US": "The list of chapter plans cannot be empty"
+  },
+  "文件大小超过 10MB 限制": {
+    "vi-VN": "Tệp vượt quá giới hạn 10 MB",
+    "en-US": "The file is larger than the 10 MB limit"
+  },
+  "导入模式必须是 append 或 merge": {
+    "vi-VN": "Chế độ nhập phải là append hoặc merge",
+    "en-US": "The import mode must be append or merge"
+  },
+  "导入文件验证失败：{0}": {
+    "vi-VN": "Tệp nhập không hợp lệ: {0}",
+    "en-US": "The import file is invalid: {0}"
+  },
+  "大纲导入失败，请稍后重试": {
+    "vi-VN": "Nhập dàn ý thất bại, hãy thử lại sau",
+    "en-US": "The outline import failed, try again later"
+  },
+  "AI去味失败: {0}": {
+    "vi-VN": "Không chỉnh được lối viết máy móc: {0}",
+    "en-US": "Could not revise the AI-sounding text: {0}"
+  },
+  "批量AI去味失败: {0}": {
+    "vi-VN": "Không chỉnh được lối viết máy móc hàng loạt: {0}",
+    "en-US": "Could not revise the AI-sounding texts: {0}"
+  },
+  "项目没有任何章节": {
+    "vi-VN": "Dự án chưa có chương nào",
+    "en-US": "The project has no chapters"
+  },
+  "检查失败: {0}": {
+    "vi-VN": "Kiểm tra thất bại: {0}",
+    "en-US": "The check failed: {0}"
+  },
+  "修复失败: {0}": {
+    "vi-VN": "Sửa thất bại: {0}",
+    "en-US": "The repair failed: {0}"
+  },
+  "文件大小超过50MB限制": {
+    "vi-VN": "Tệp vượt quá giới hạn 50 MB",
+    "en-US": "The file is larger than the 50 MB limit"
+  },
+  "无效的JSON格式: {0}": {
+    "vi-VN": "JSON không hợp lệ: {0}",
+    "en-US": "Invalid JSON: {0}"
+  },
+  "对话不存在": {
+    "vi-VN": "Không tìm thấy cuộc trò chuyện",
+    "en-US": "Conversation not found"
+  },
+  "该修改已处理或正在执行": {
+    "vi-VN": "Thay đổi này đã được xử lý hoặc đang thực hiện",
+    "en-US": "This change was already handled or is in progress"
+  },
+  "数据已发生变化，差异预览已刷新，请重新确认": {
+    "vi-VN": "Dữ liệu đã thay đổi, bản xem trước vừa được làm mới, hãy xác nhận lại",
+    "en-US": "The data has changed and the preview was refreshed, confirm again"
+  },
+  "工具调用不存在": {
+    "vi-VN": "Không tìm thấy lần gọi công cụ",
+    "en-US": "Tool call not found"
+  },
+  "修改目标已变化：{0}": {
+    "vi-VN": "Nội dung cần sửa đã thay đổi: {0}",
+    "en-US": "The target of the change is different now: {0}"
+  },
+  "执行修改失败：{0}": {
+    "vi-VN": "Không thực hiện được thay đổi: {0}",
+    "en-US": "Could not apply the change: {0}"
+  },
+  "工具已不再可用": {
+    "vi-VN": "Công cụ không còn dùng được",
+    "en-US": "The tool is no longer available"
+  },
+  "MCP 工具已禁用或不可用": {
+    "vi-VN": "Công cụ MCP đã bị tắt hoặc không dùng được",
+    "en-US": "The MCP tool is disabled or unavailable"
+  },
+  "不支持的导出类型": {
+    "vi-VN": "Loại xuất không được hỗ trợ",
+    "en-US": "Unsupported export type"
+  },
+  "模板 {0} 不存在": {
+    "vi-VN": "Không tìm thấy mẫu {0}",
+    "en-US": "Template {0} not found"
+  },
+  "系统默认模板 {0} 不存在": {
+    "vi-VN": "Không tìm thấy mẫu mặc định {0} của hệ thống",
+    "en-US": "System default template {0} not found"
+  },
+  "此功能仅在云端服务可用": {
+    "vi-VN": "Chức năng này chỉ có trên dịch vụ đám mây",
+    "en-US": "This function is only available on the cloud service"
+  },
+  "此接口仅供云端实例使用": {
+    "vi-VN": "API này chỉ dành cho máy chủ đám mây",
+    "en-US": "This API is only for the cloud instance"
+  },
+  "提示词不存在": {
+    "vi-VN": "Không tìm thấy prompt",
+    "en-US": "Prompt not found"
+  },
+  "提交记录不存在": {
+    "vi-VN": "Không tìm thấy bài đã gửi",
+    "en-US": "Submission not found"
+  },
+  "该提交已被审核": {
+    "vi-VN": "Bài gửi này đã được duyệt",
+    "en-US": "This submission was already reviewed"
+  },
+  "只能撤回待审核的提交，删除已审核记录请使用 force 参数": {
+    "vi-VN": "Chỉ rút lại được bài đang chờ duyệt; để xóa bài đã duyệt, hãy dùng tham số force",
+    "en-US": "Only pending submissions can be withdrawn; use the force parameter to delete a reviewed one"
+  },
+  "角色A（ID: {0}）不存在": {
+    "vi-VN": "Không tìm thấy nhân vật A (ID: {0})",
+    "en-US": "Character A (ID: {0}) not found"
+  },
+  "角色B（ID: {0}）不存在": {
+    "vi-VN": "Không tìm thấy nhân vật B (ID: {0})",
+    "en-US": "Character B (ID: {0}) not found"
+  },
+  "关系不存在": {
+    "vi-VN": "Không tìm thấy quan hệ",
+    "en-US": "Relationship not found"
+  },
+  "不支持的 API 提供商：{0}，请重新配置": {
+    "vi-VN": "Nhà cung cấp API không được hỗ trợ: {0}, hãy cấu hình lại",
+    "en-US": "Unsupported API provider: {0}, update the settings"
+  },
+  "请填写 TeamoRouter API Key": {
+    "vi-VN": "Hãy nhập API Key của TeamoRouter",
+    "en-US": "Enter the TeamoRouter API key"
+  },
+  "仅管理员可访问系统设置": {
+    "vi-VN": "Chỉ quản trị viên mới mở được cài đặt hệ thống",
+    "en-US": "Only administrators can open the system settings"
+  },
+  "SSL 和 TLS 不能同时启用": {
+    "vi-VN": "Không thể bật cùng lúc SSL và TLS",
+    "en-US": "SSL and TLS cannot both be enabled"
+  },
+  "请先完善 SMTP 主机、用户名和授权码": {
+    "vi-VN": "Hãy điền đủ máy chủ SMTP, tên đăng nhập và mã ủy quyền trước",
+    "en-US": "Fill in the SMTP host, username and authorization code first"
+  },
+  "QQ 邮箱 SMTP 主机必须为 smtp.qq.com": {
+    "vi-VN": "Máy chủ SMTP của QQ Mail phải là smtp.qq.com",
+    "en-US": "The SMTP host for QQ Mail must be smtp.qq.com"
+  },
+  "测试收件邮箱格式不正确": {
+    "vi-VN": "Email nhận thư thử không đúng định dạng",
+    "en-US": "The test recipient's email address is invalid"
+  },
+  "请先配置发件人邮箱或 SMTP 用户名": {
+    "vi-VN": "Hãy cấu hình email người gửi hoặc tên đăng nhập SMTP trước",
+    "en-US": "Set the sender email or the SMTP username first"
+  },
+  "设置不存在，请先创建设置": {
+    "vi-VN": "Chưa có cài đặt, hãy tạo cài đặt trước",
+    "en-US": "There are no settings yet, create them first"
+  },
+  "设置不存在": {
+    "vi-VN": "Không tìm thấy cài đặt",
+    "en-US": "Settings not found"
+  },
+  "预设不存在": {
+    "vi-VN": "Không tìm thấy cấu hình định sẵn",
+    "en-US": "Preset not found"
+  },
+  "无法删除激活中的预设，请先激活其他预设": {
+    "vi-VN": "Không thể xóa cấu hình đang dùng, hãy kích hoạt cấu hình khác trước",
+    "en-US": "The active preset cannot be deleted, activate another one first"
+  },
+  "SMTP 测试邮件发送失败: {0}": {
+    "vi-VN": "Không gửi được email thử qua SMTP: {0}",
+    "en-US": "Could not send the SMTP test email: {0}"
+  },
+  "无法从 API 获取模型列表 (HTTP {0})": {
+    "vi-VN": "Không lấy được danh sách mô hình từ API (HTTP {0})",
+    "en-US": "Could not get the models from the API (HTTP {0})"
+  },
+  "无法连接到 API: {0}": {
+    "vi-VN": "Không kết nối được đến API: {0}",
+    "en-US": "Could not connect to the API: {0}"
+  },
+  "获取模型列表失败: {0}": {
+    "vi-VN": "Không tải được danh sách mô hình: {0}",
+    "en-US": "Could not load the models: {0}"
+  },
+  "配置数据格式错误": {
+    "vi-VN": "Dữ liệu cấu hình sai định dạng",
+    "en-US": "The configuration data is invalid"
+  },
+  "该 API 提供商不支持模型列表查询接口 (/models 返回 404)，请手动输入模型名称。当前请求地址: {0}/models": {
+    "vi-VN": "Nhà cung cấp API này không hỗ trợ lấy danh sách mô hình (/models trả về 404), hãy tự nhập tên mô hình. Địa chỉ đã gọi: {0}/models",
+    "en-US": "This API provider cannot list its models (/models returned 404), enter the model name yourself. Requested address: {0}/models"
+  },
+  "未能从 API 获取到可用的模型列表": {
+    "vi-VN": "API không trả về mô hình nào dùng được",
+    "en-US": "The API returned no usable models"
+  },
+  "不支持的提供商: {0}": {
+    "vi-VN": "Nhà cung cấp không được hỗ trợ: {0}",
+    "en-US": "Unsupported provider: {0}"
+  },
+  "创建失败: {0}": {
+    "vi-VN": "Tạo thất bại: {0}",
+    "en-US": "Creation failed: {0}"
+  },
+  "更新失败: {0}": {
+    "vi-VN": "Cập nhật thất bại: {0}",
+    "en-US": "Update failed: {0}"
+  },
+  "删除失败: {0}": {
+    "vi-VN": "Xóa thất bại: {0}",
+    "en-US": "Deletion failed: {0}"
+  },
+  "任务不存在": {
+    "vi-VN": "Không tìm thấy tác vụ",
+    "en-US": "Task not found"
+  },
+  "无法取消任务（不存在或已完成）": {
+    "vi-VN": "Không hủy được tác vụ (không tìm thấy hoặc đã xong)",
+    "en-US": "The task cannot be canceled (not found or already finished)"
+  },
+  "无法删除进行中的任务，请先取消": {
+    "vi-VN": "Không thể xóa tác vụ đang chạy, hãy hủy trước",
+    "en-US": "A running task cannot be deleted, cancel it first"
+  },
+  "无法归档进行中的分析任务": {
+    "vi-VN": "Không thể lưu trữ tác vụ phân tích đang chạy",
+    "en-US": "A running analysis task cannot be archived"
+  },
+  "不能撤销自己的管理员权限": {
+    "vi-VN": "Không thể bỏ quyền quản trị viên của chính bạn",
+    "en-US": "You cannot remove your own administrator rights"
+  },
+  "无法删除该用户（用户不存在或为管理员）": {
+    "vi-VN": "Không xóa được người dùng này (không tìm thấy hoặc là quản trị viên)",
+    "en-US": "This user cannot be deleted (not found or an administrator)"
+  },
+  "不能重置自己的密码，请使用修改密码功能": {
+    "vi-VN": "Không thể đặt lại mật khẩu của chính bạn, hãy dùng chức năng đổi mật khẩu",
+    "en-US": "You cannot reset your own password, use the change password function"
+  },
+  "目标用户不存在": {
+    "vi-VN": "Không tìm thấy người dùng cần thao tác",
+    "en-US": "The target user was not found"
+  },
+  "无法撤销管理员权限，至少需要保留一个管理员": {
+    "vi-VN": "Không bỏ được quyền quản trị viên vì phải còn ít nhất một quản trị viên",
+    "en-US": "The administrator rights cannot be removed, at least one administrator must remain"
+  },
+  "name 和 prompt_content 是必填字段": {
+    "vi-VN": "Phải có name và prompt_content",
+    "en-US": "name and prompt_content are required"
+  },
+  "写作风格不存在": {
+    "vi-VN": "Không tìm thấy phong cách viết",
+    "en-US": "Writing style not found"
+  },
+  "不能修改全局预设风格，只能修改自定义风格": {
+    "vi-VN": "Không thể sửa phong cách có sẵn, chỉ sửa được phong cách tự tạo",
+    "en-US": "Built-in styles cannot be edited, only your own styles"
+  },
+  "无权修改其他用户的风格": {
+    "vi-VN": "Bạn không có quyền sửa phong cách của người dùng khác",
+    "en-US": "You cannot edit another user's style"
+  },
+  "不能删除全局预设风格，只能删除自定义风格": {
+    "vi-VN": "Không thể xóa phong cách có sẵn, chỉ xóa được phong cách tự tạo",
+    "en-US": "Built-in styles cannot be deleted, only your own styles"
+  },
+  "无权删除其他用户的风格": {
+    "vi-VN": "Bạn không có quyền xóa phong cách của người dùng khác",
+    "en-US": "You cannot delete another user's style"
+  },
+  "不能删除默认风格，请先设置其他风格为默认": {
+    "vi-VN": "Không thể xóa phong cách mặc định, hãy đặt phong cách khác làm mặc định trước",
+    "en-US": "The default style cannot be deleted, make another style the default first"
+  },
+  "无权操作其他用户的风格": {
+    "vi-VN": "Bạn không có quyền dùng phong cách của người dùng khác",
+    "en-US": "You cannot use another user's style"
+  },
+  "预设风格 '{0}' 不存在": {
+    "vi-VN": "Không tìm thấy phong cách có sẵn '{0}'",
+    "en-US": "Built-in style '{0}' not found"
+  },
+  "任务尚未完成，无法获取预览": {
+    "vi-VN": "Tác vụ chưa xong nên chưa có bản xem trước",
+    "en-US": "The task is not finished, so there is no preview yet"
+  },
+  "预览数据不存在": {
+    "vi-VN": "Không tìm thấy dữ liệu xem trước",
+    "en-US": "The preview data was not found"
+  },
+  "任务未完成，无法导入": {
+    "vi-VN": "Tác vụ chưa xong nên chưa nhập được",
+    "en-US": "The task is not finished, so it cannot be imported yet"
+  },
+  "该任务尚未完成导入，无法重试": {
+    "vi-VN": "Tác vụ này chưa nhập xong nên chưa thử lại được",
+    "en-US": "The import of this task is not finished, so it cannot be retried"
+  },
+  "以下步骤不在失败列表中，无法重试: {0}": {
+    "vi-VN": "Các bước sau không nằm trong danh sách thất bại nên không thử lại được: {0}",
+    "en-US": "These steps did not fail, so they cannot be retried: {0}"
+  },
+  "缺少目标项目ID": {
+    "vi-VN": "Thiếu ID dự án đích",
+    "en-US": "The target project ID is missing"
+  },
+  "未配置AI Key，无法执行拆书反向生成": {
+    "vi-VN": "Chưa cấu hình AI Key nên không phân tích sách để tạo dữ liệu được",
+    "en-US": "No AI key is set, so the book cannot be analyzed"
+  },
+  "无权访问该任务": {
+    "vi-VN": "Bạn không có quyền xem tác vụ này",
+    "en-US": "You do not have access to this task"
+  },
+  "当前版本仅支持 Gemini、Grok 或 MuMuのAPI 作为封面图片 Provider": {
+    "vi-VN": "Phiên bản này chỉ hỗ trợ Gemini, Grok hoặc MuMu API để tạo ảnh bìa",
+    "en-US": "This version only supports Gemini, Grok or the MuMu API as the cover image provider"
+  },
+  "封面文件路径无效，请重新生成": {
+    "vi-VN": "Đường dẫn ảnh bìa không hợp lệ, hãy tạo lại",
+    "en-US": "The cover file path is invalid, generate the cover again"
+  },
+  "封面正在生成中，请勿重复提交": {
+    "vi-VN": "Ảnh bìa đang được tạo, đừng gửi lại",
+    "en-US": "The cover is already being generated"
+  },
+  "当前项目已存在封面，如需覆盖请传入 overwrite=true": {
+    "vi-VN": "Dự án đã có ảnh bìa, muốn thay thì gửi overwrite=true",
+    "en-US": "The project already has a cover, send overwrite=true to replace it"
+  },
+  "封面图片配置不完整，请填写 provider、api_key 和 model": {
+    "vi-VN": "Cấu hình ảnh bìa chưa đủ, hãy điền provider, api_key và model",
+    "en-US": "The cover image settings are incomplete, fill in provider, api_key and model"
+  },
+  "当前项目尚未生成可下载的封面": {
+    "vi-VN": "Dự án chưa có ảnh bìa để tải",
+    "en-US": "The project has no cover to download yet"
+  },
+  "封面文件不存在，请重新生成": {
+    "vi-VN": "Không tìm thấy tệp ảnh bìa, hãy tạo lại",
+    "en-US": "The cover file was not found, generate the cover again"
+  },
+  "请先在设置页完成封面图片配置": {
+    "vi-VN": "Hãy cấu hình ảnh bìa trong trang Cài đặt trước",
+    "en-US": "Set up cover images on the settings page first"
+  },
+  "封面图片功能未启用，请先在设置页开启": {
+    "vi-VN": "Chức năng ảnh bìa chưa bật, hãy bật trong trang Cài đặt",
+    "en-US": "Cover images are disabled, turn them on in the settings"
+  },
+  "封面图片配置不完整，请前往设置页补全": {
+    "vi-VN": "Cấu hình ảnh bìa chưa đủ, hãy bổ sung trong trang Cài đặt",
+    "en-US": "The cover image settings are incomplete, finish them on the settings page"
+  },
+  "上一章（第{0}章）内容分析尚未完成，请等待分析完成后再生成下一章，以保证角色状态、记忆和伏笔连贯": {
+    "vi-VN": "Chương trước (chương {0}) chưa phân tích xong. Hãy đợi phân tích xong rồi mới tạo chương tiếp theo để giữ mạch nhân vật, ký ức và tình tiết cài cắm.",
+    "en-US": "The previous chapter (chapter {0}) is still being analyzed. Wait until it finishes before generating the next one, so that characters, memories and foreshadowing stay consistent."
+  },
+  "缺少options字段": {
+    "vi-VN": "thiếu trường options",
+    "en-US": "the options field is missing"
+  },
+  "options必须是数组": {
+    "vi-VN": "options phải là một mảng",
+    "en-US": "options must be an array"
+  },
+  "选项数量不足，至少需要3个，当前只有{0}个": {
+    "vi-VN": "không đủ lựa chọn, cần ít nhất 3 nhưng chỉ có {0}",
+    "en-US": "too few options, at least 3 are needed but there are {0}"
+  },
+  "选项数量过多，最多10个，当前有{0}个": {
+    "vi-VN": "quá nhiều lựa chọn, tối đa 10 nhưng có {0}",
+    "en-US": "too many options, at most 10 are allowed but there are {0}"
+  },
+  "第{0}个选项不是字符串类型": {
+    "vi-VN": "lựa chọn {0} không phải là chuỗi",
+    "en-US": "option {0} is not a string"
+  },
+  "第{0}个选项为空": {
+    "vi-VN": "lựa chọn {0} bị trống",
+    "en-US": "option {0} is empty"
+  },
+  "第{0}个选项过长（超过500字符）": {
+    "vi-VN": "lựa chọn {0} quá dài (hơn 500 ký tự)",
+    "en-US": "option {0} is too long (over 500 characters)"
+  },
+  "类型标签【{0}】过长，应该在2-10字之间": {
+    "vi-VN": "nhãn thể loại \"{0}\" quá dài",
+    "en-US": "the genre label \"{0}\" is too long"
+  },
+  "AI返回格式错误，请重试": {
+    "vi-VN": "AI trả về sai định dạng, hãy thử lại",
+    "en-US": "The AI returned an invalid format, try again"
+  },
+  "不支持的步骤: {0}": {
+    "vi-VN": "Bước không được hỗ trợ: {0}",
+    "en-US": "Unsupported step: {0}"
+  },
+  "AI生成格式错误（{0}），已自动重试{1}次，请手动重试或自己输入": {
+    "vi-VN": "AI tạo sai định dạng ({0}), đã tự thử {1} lần. Hãy thử lại hoặc tự nhập.",
+    "en-US": "The AI output has an invalid format ({0}) after {1} attempts. Try again or enter it yourself."
+  },
+  "AI返回格式错误，已自动重试{0}次，请手动重试或自己输入": {
+    "vi-VN": "AI trả về sai định dạng, đã tự thử {0} lần. Hãy thử lại hoặc tự nhập.",
+    "en-US": "The AI returned an invalid format after {0} attempts. Try again or enter it yourself."
+  },
+  "AI生成格式错误（{0}），已自动重试{1}次": {
+    "vi-VN": "AI tạo sai định dạng ({0}), đã tự thử {1} lần",
+    "en-US": "The AI output has an invalid format ({0}) after {1} attempts"
+  },
+  "AI返回格式错误，已自动重试{0}次": {
+    "vi-VN": "AI trả về sai định dạng, đã tự thử {0} lần",
+    "en-US": "The AI returned an invalid format after {0} attempts"
+  },
+  "MCP 工具调用失败": {
+    "vi-VN": "Gọi công cụ MCP thất bại",
+    "en-US": "The MCP tool call failed"
+  },
+  "缺少必需的参数: {0}": {
+    "vi-VN": "Thiếu tham số bắt buộc: {0}",
+    "en-US": "A required parameter is missing: {0}"
+  },
+  "渲染失败: {0}": {
+    "vi-VN": "Không dựng được nội dung mẫu: {0}",
+    "en-US": "Could not render the template: {0}"
+  },
+  "✅ 模型支持 Function Calling": {
+    "vi-VN": "✅ Mô hình hỗ trợ Function Calling",
+    "en-US": "✅ The model supports Function Calling"
+  },
+  "❌ 模型不支持 Function Calling": {
+    "vi-VN": "❌ Mô hình không hỗ trợ Function Calling",
+    "en-US": "❌ The model does not support Function Calling"
+  },
+  "✅ 该模型支持 Function Calling，可以正常使用 MCP 插件": {
+    "vi-VN": "✅ Mô hình này hỗ trợ Function Calling, dùng được plugin MCP",
+    "en-US": "✅ This model supports Function Calling and works with MCP plugins"
+  },
+  "建议：启用需要的 MCP 插件以扩展 AI 能力": {
+    "vi-VN": "Gợi ý: bật các plugin MCP cần dùng để AI làm được nhiều việc hơn",
+    "en-US": "Tip: enable the MCP plugins you need to extend what the AI can do"
+  },
+  "提示：测试成功检测到工具调用，模型能够正确解析和使用外部工具": {
+    "vi-VN": "Lưu ý: bài thử đã thấy lời gọi công cụ, mô hình hiểu và dùng đúng công cụ bên ngoài",
+    "en-US": "Note: the test detected a tool call, so the model can use external tools correctly"
+  },
+  "❌ 该模型不支持 Function Calling，无法使用 MCP 插件功能": {
+    "vi-VN": "❌ Mô hình này không hỗ trợ Function Calling, không dùng được plugin MCP",
+    "en-US": "❌ This model does not support Function Calling and cannot use MCP plugins"
+  },
+  "建议：更换支持工具调用的模型": {
+    "vi-VN": "Gợi ý: đổi sang mô hình hỗ trợ gọi công cụ",
+    "en-US": "Tip: switch to a model that supports tool calls"
+  },
+  "推荐模型：GPT-4 系列、GPT-4-turbo、Claude 3 Opus/Sonnet、Gemini 1.5 Pro 等": {
+    "vi-VN": "Mô hình nên dùng: dòng GPT-4, GPT-4-turbo, Claude 3 Opus/Sonnet, Gemini 1.5 Pro...",
+    "en-US": "Recommended models: the GPT-4 series, GPT-4-turbo, Claude 3 Opus/Sonnet, Gemini 1.5 Pro and similar"
+  },
+  "说明：模型返回了文本回复而非工具调用，表明不支持该功能": {
+    "vi-VN": "Giải thích: mô hình trả lời bằng văn bản thay vì gọi công cụ, tức là không hỗ trợ chức năng này",
+    "en-US": "Explanation: the model answered with text instead of a tool call, so it does not support this"
+  },
+  "配置错误": {
+    "vi-VN": "Cấu hình sai",
+    "en-US": "Configuration error"
+  },
+  "请检查 API Key 是否正确": {
+    "vi-VN": "Hãy kiểm tra API Key có đúng không",
+    "en-US": "Check that the API key is correct"
+  },
+  "请确认 API Base URL 格式是否正确": {
+    "vi-VN": "Hãy kiểm tra định dạng API Base URL",
+    "en-US": "Check the format of the API base URL"
+  },
+  "请验证所选提供商与配置是否匹配": {
+    "vi-VN": "Hãy kiểm tra nhà cung cấp đã chọn có khớp với cấu hình không",
+    "en-US": "Check that the selected provider matches the settings"
+  },
+  "检测超时": {
+    "vi-VN": "Hết thời gian kiểm tra",
+    "en-US": "The check timed out"
+  },
+  "请检查网络连接是否正常": {
+    "vi-VN": "Hãy kiểm tra kết nối mạng",
+    "en-US": "Check your network connection"
+  },
+  "请确认 API 服务是否可访问": {
+    "vi-VN": "Hãy kiểm tra có truy cập được dịch vụ API không",
+    "en-US": "Check that the API service is reachable"
+  },
+  "建议：稍后重试或使用其他网络环境": {
+    "vi-VN": "Gợi ý: thử lại sau hoặc dùng mạng khác",
+    "en-US": "Tip: try again later or use another network"
+  },
+  "该模型可能不支持 Function Calling 功能": {
+    "vi-VN": "Mô hình này có thể không hỗ trợ Function Calling",
+    "en-US": "This model may not support Function Calling"
+  },
+  "API 返回了与工具调用相关的错误": {
+    "vi-VN": "API trả về lỗi liên quan đến gọi công cụ",
+    "en-US": "The API returned an error about tool calls"
+  },
+  "建议：更换支持工具调用的模型或联系 API 提供商": {
+    "vi-VN": "Gợi ý: đổi sang mô hình hỗ trợ gọi công cụ hoặc liên hệ nhà cung cấp API",
+    "en-US": "Tip: switch to a model that supports tool calls or contact the API provider"
+  },
+  "Function Calling 检测失败": {
+    "vi-VN": "Kiểm tra Function Calling thất bại",
+    "en-US": "The Function Calling check failed"
+  },
+  "API 响应解析失败": {
+    "vi-VN": "Không đọc được phản hồi của API",
+    "en-US": "The API response could not be read"
+  },
+  "上游服务可能返回了空响应、HTML 错误页或非 OpenAI 兼容 JSON": {
+    "vi-VN": "Dịch vụ có thể đã trả về phản hồi trống, trang lỗi HTML hoặc JSON không tương thích OpenAI",
+    "en-US": "The service may have returned an empty response, an HTML error page or JSON that is not OpenAI-compatible"
+  },
+  "请查看后端日志中的 AI HTTP 响应 JSON 解析失败，确认 status、content-type 和 body_preview": {
+    "vi-VN": "Hãy xem mục lỗi đọc JSON của phản hồi AI trong nhật ký máy chủ, kiểm tra status, content-type và body_preview",
+    "en-US": "Look for the AI response JSON error in the server log and check status, content-type and body_preview"
+  },
+  "请确认 API Base URL 是否指向正确的 OpenAI 兼容 /v1 接口": {
+    "vi-VN": "Hãy kiểm tra API Base URL có trỏ đúng đến địa chỉ /v1 tương thích OpenAI không",
+    "en-US": "Check that the API base URL points to the right OpenAI-compatible /v1 endpoint"
+  },
+  "API 配置错误": {
+    "vi-VN": "Cấu hình API sai",
+    "en-US": "API configuration error"
+  },
+  "请确认 API Base URL 格式正确": {
+    "vi-VN": "Hãy kiểm tra định dạng API Base URL",
+    "en-US": "Check the format of the API base URL"
+  },
+  "请验证所选提供商是否匹配": {
+    "vi-VN": "Hãy kiểm tra nhà cung cấp đã chọn có đúng không",
+    "en-US": "Check that the right provider is selected"
+  },
+  "API 请求超时": {
+    "vi-VN": "Yêu cầu API hết thời gian chờ",
+    "en-US": "The API request timed out"
+  },
+  "请检查网络连接": {
+    "vi-VN": "Hãy kiểm tra kết nối mạng",
+    "en-US": "Check your network connection"
+  },
+  "请确认 API Base URL 是否可访问": {
+    "vi-VN": "Hãy kiểm tra có truy cập được API Base URL không",
+    "en-US": "Check that the API base URL is reachable"
+  },
+  "如果使用代理，请检查代理设置": {
+    "vi-VN": "Nếu dùng proxy, hãy kiểm tra cài đặt proxy",
+    "en-US": "If you use a proxy, check its settings"
+  },
+  "请求被 API 提供商阻止": {
+    "vi-VN": "Yêu cầu bị nhà cung cấp API chặn",
+    "en-US": "The API provider blocked the request"
+  },
+  "可能原因：API Key 被限制或地区限制": {
+    "vi-VN": "Nguyên nhân có thể: API Key bị giới hạn hoặc bị chặn theo khu vực",
+    "en-US": "Possible cause: the API key or your region is restricted"
+  },
+  "建议：检查 API Key 状态和账户余额": {
+    "vi-VN": "Gợi ý: kiểm tra trạng thái API Key và số dư tài khoản",
+    "en-US": "Tip: check the API key's status and the account balance"
+  },
+  "建议：尝试更换 API Base URL 或使用代理": {
+    "vi-VN": "Gợi ý: thử đổi API Base URL hoặc dùng proxy",
+    "en-US": "Tip: try another API base URL or a proxy"
+  },
+  "API Key 认证失败": {
+    "vi-VN": "API Key không được chấp nhận",
+    "en-US": "The API key was rejected"
+  },
+  "请检查 API Key 是否正确且有效": {
+    "vi-VN": "Hãy kiểm tra API Key có đúng và còn hiệu lực không",
+    "en-US": "Check that the API key is correct and still valid"
+  },
+  "请确认 API Key 是否有足够的权限": {
+    "vi-VN": "Hãy kiểm tra API Key có đủ quyền không",
+    "en-US": "Check that the API key has enough permissions"
+  },
+  "建议：检查 API Key 是否正确": {
+    "vi-VN": "Gợi ý: kiểm tra API Key có đúng không",
+    "en-US": "Tip: check that the API key is correct"
+  },
+  "建议：确认 API Key 是否过期": {
+    "vi-VN": "Gợi ý: kiểm tra API Key đã hết hạn chưa",
+    "en-US": "Tip: check whether the API key has expired"
+  },
+  "模型不存在或不可用": {
+    "vi-VN": "Mô hình không tồn tại hoặc không dùng được",
+    "en-US": "The model does not exist or is unavailable"
+  },
+  "请检查模型名称是否正确": {
+    "vi-VN": "Hãy kiểm tra tên mô hình",
+    "en-US": "Check the model name"
+  },
+  "请确认该模型在当前 API 中是否可用": {
+    "vi-VN": "Hãy kiểm tra API đang dùng có mô hình này không",
+    "en-US": "Check that the current API offers this model"
+  },
+  "检测过程中遇到未知错误": {
+    "vi-VN": "Gặp lỗi không rõ khi kiểm tra",
+    "en-US": "An unknown error occurred during the check"
+  },
+  "建议：检查所有配置参数是否正确": {
+    "vi-VN": "Gợi ý: kiểm tra lại mọi thông số cấu hình",
+    "en-US": "Tip: check all the settings"
+  },
+  "提示：查看详细错误信息以获取更多线索": {
+    "vi-VN": "Lưu ý: xem chi tiết lỗi để biết thêm",
+    "en-US": "Note: see the error details for more information"
+  },
+  "API 端点不存在或模型不可用": {
+    "vi-VN": "Địa chỉ API không tồn tại hoặc mô hình không dùng được",
+    "en-US": "The API endpoint does not exist or the model is unavailable"
+  },
+  "建议：检查 API Base URL 是否正确": {
+    "vi-VN": "Gợi ý: kiểm tra API Base URL có đúng không",
+    "en-US": "Tip: check that the API base URL is correct"
+  },
+  "建议：确认模型名称是否正确": {
+    "vi-VN": "Gợi ý: kiểm tra tên mô hình có đúng không",
+    "en-US": "Tip: check that the model name is correct"
+  },
+  "API 请求频率超限": {
+    "vi-VN": "Gửi yêu cầu API quá nhanh",
+    "en-US": "Too many API requests"
+  },
+  "建议：稍后重试": {
+    "vi-VN": "Gợi ý: thử lại sau",
+    "en-US": "Tip: try again later"
+  },
+  "建议：升级 API 套餐": {
+    "vi-VN": "Gợi ý: nâng cấp gói API",
+    "en-US": "Tip: upgrade your API plan"
+  },
+  "API 配额不足": {
+    "vi-VN": "Hết hạn mức API",
+    "en-US": "The API quota is used up"
+  },
+  "建议：检查账户余额": {
+    "vi-VN": "Gợi ý: kiểm tra số dư tài khoản",
+    "en-US": "Tip: check the account balance"
+  },
+  "建议：充值或升级套餐": {
+    "vi-VN": "Gợi ý: nạp thêm hoặc nâng cấp gói",
+    "en-US": "Tip: top up or upgrade your plan"
+  },
+  "请检查所有配置参数是否正确": {
+    "vi-VN": "Hãy kiểm tra lại mọi thông số cấu hình",
+    "en-US": "Check all the settings"
+  },
+  "请确认网络连接正常": {
+    "vi-VN": "Hãy kiểm tra kết nối mạng",
+    "en-US": "Check your network connection"
+  },
+  "请查看详细错误信息": {
+    "vi-VN": "Hãy xem chi tiết lỗi",
+    "en-US": "See the error details"
+  },
+  "页面不存在": {
+    "vi-VN": "Không tìm thấy trang",
+    "en-US": "Page not found"
+  },
+  "API路径不存在": {
+    "vi-VN": "Không tìm thấy đường dẫn API",
+    "en-US": "API path not found"
+  },
+  "请先启用插件": {
+    "vi-VN": "Hãy bật plugin trước",
+    "en-US": "Enable the plugin first"
+  },
+  "点击开关按钮启用插件": {
+    "vi-VN": "Bấm nút gạt để bật plugin",
+    "en-US": "Use the switch to enable the plugin"
+  },
+  "正在建立连接...": {
+    "vi-VN": "Đang kết nối...",
+    "en-US": "Connecting..."
+  },
+  "插件会话正在初始化，请稍后重试": {
+    "vi-VN": "Plugin đang khởi tạo phiên, hãy thử lại sau",
+    "en-US": "The plugin session is starting, try again in a moment"
+  },
+  "插件正在连接MCP服务器": {
+    "vi-VN": "Plugin đang kết nối đến máy chủ MCP",
+    "en-US": "The plugin is connecting to the MCP server"
+  },
+  "请等待2-3秒后再次点击测试": {
+    "vi-VN": "Hãy đợi 2-3 giây rồi bấm kiểm tra lại",
+    "en-US": "Wait 2-3 seconds, then test again"
+  },
+  "如果持续失败，请检查服务器地址是否正确": {
+    "vi-VN": "Nếu vẫn thất bại, hãy kiểm tra địa chỉ máy chủ",
+    "en-US": "If it keeps failing, check the server address"
+  },
+  "插件未注册": {
+    "vi-VN": "Plugin chưa được đăng ký",
+    "en-US": "The plugin is not registered"
+  },
+  "MCP会话不存在，请先启用插件": {
+    "vi-VN": "Không có phiên MCP, hãy bật plugin trước",
+    "en-US": "There is no MCP session, enable the plugin first"
+  },
+  "如果已启用，请稍等片刻后重试": {
+    "vi-VN": "Nếu đã bật, hãy đợi một chút rồi thử lại",
+    "en-US": "If it is enabled, wait a moment and try again"
+  },
+  "✅ 连接测试成功": {
+    "vi-VN": "✅ Kết nối thử thành công",
+    "en-US": "✅ The connection test passed"
+  },
+  "响应时间: {0}ms": {
+    "vi-VN": "Thời gian phản hồi: {0}ms",
+    "en-US": "Response time: {0}ms"
+  },
+  "可用工具数: {0}": {
+    "vi-VN": "Số công cụ dùng được: {0}",
+    "en-US": "Available tools: {0}"
+  },
+  "❌ 连接测试失败": {
+    "vi-VN": "❌ Kết nối thử thất bại",
+    "en-US": "❌ The connection test failed"
+  },
+  "请检查服务器是否在线": {
+    "vi-VN": "Hãy kiểm tra máy chủ có đang chạy không",
+    "en-US": "Check that the server is online"
+  },
+  "请确认配置正确": {
+    "vi-VN": "Hãy kiểm tra cấu hình",
+    "en-US": "Check the settings"
+  },
+  "请检查API Key是否有效": {
+    "vi-VN": "Hãy kiểm tra API Key còn hiệu lực không",
+    "en-US": "Check that the API key is valid"
+  },
+  "❌ 测试失败": {
+    "vi-VN": "❌ Kiểm tra thất bại",
+    "en-US": "❌ The test failed"
+  },
+  "插件没有提供任何工具": {
+    "vi-VN": "Plugin không cung cấp công cụ nào",
+    "en-US": "The plugin offers no tools"
+  },
+  "工具列表为空": {
+    "vi-VN": "Danh sách công cụ trống",
+    "en-US": "The list of tools is empty"
+  },
+  "请检查插件配置": {
+    "vi-VN": "Hãy kiểm tra cấu hình plugin",
+    "en-US": "Check the plugin settings"
+  },
+  "请确认MCP服务器正常运行": {
+    "vi-VN": "Hãy kiểm tra máy chủ MCP có chạy bình thường không",
+    "en-US": "Check that the MCP server is running"
+  },
+  "✅ 连接测试成功（未配置AI，跳过工具调用测试）": {
+    "vi-VN": "✅ Kết nối thử thành công (chưa cấu hình AI nên bỏ qua bước thử gọi công cụ)",
+    "en-US": "✅ The connection test passed (no AI is set up, so the tool call test was skipped)"
+  },
+  "连接测试: 成功": {
+    "vi-VN": "Kết nối thử: thành công",
+    "en-US": "Connection test: passed"
+  },
+  "提示: 配置AI服务后可进行智能工具调用测试": {
+    "vi-VN": "Lưu ý: cấu hình dịch vụ AI để thử được cả việc AI gọi công cụ",
+    "en-US": "Note: set up an AI service to test tool calls as well"
+  },
+  "❌ AI Function Calling失败": {
+    "vi-VN": "❌ AI Function Calling thất bại",
+    "en-US": "❌ AI Function Calling failed"
+  },
+  "AI未返回工具调用请求。响应: {0}": {
+    "vi-VN": "AI không gửi lời gọi công cụ. Phản hồi: {0}",
+    "en-US": "The AI did not request a tool call. Response: {0}"
+  },
+  "请确认使用的AI模型支持Function Calling": {
+    "vi-VN": "Hãy kiểm tra mô hình AI có hỗ trợ Function Calling không",
+    "en-US": "Check that the AI model supports Function Calling"
+  },
+  "当前Provider: {0}": {
+    "vi-VN": "Nhà cung cấp hiện tại: {0}",
+    "en-US": "Current provider: {0}"
+  },
+  "当前模型: {0}": {
+    "vi-VN": "Mô hình hiện tại: {0}",
+    "en-US": "Current model: {0}"
+  },
+  "✅ Function Calling测试成功！工具 '{0}' 调用正常": {
+    "vi-VN": "✅ Thử Function Calling thành công! Gọi được công cụ '{0}'",
+    "en-US": "✅ The Function Calling test passed! Tool '{0}' works"
+  },
+  "🤖 AI选择: {0}": {
+    "vi-VN": "🤖 AI chọn: {0}",
+    "en-US": "🤖 AI selected: {0}"
+  },
+  "📝 参数: {0}": {
+    "vi-VN": "📝 Tham số: {0}",
+    "en-US": "📝 Arguments: {0}"
+  },
+  "⏱️ 耗时: {0}ms": {
+    "vi-VN": "⏱️ Thời gian: {0}ms",
+    "en-US": "⏱️ Time: {0}ms"
+  },
+  "📊 结果:\n{0}": {
+    "vi-VN": "📊 Kết quả:\n{0}",
+    "en-US": "📊 Result:\n{0}"
+  },
+  "⚠️ 连接成功，但工具调用失败": {
+    "vi-VN": "⚠️ Đã kết nối nhưng gọi công cụ thất bại",
+    "en-US": "⚠️ Connected, but the tool call failed"
+  },
+  "工具 '{0}' 调用失败: {1}": {
+    "vi-VN": "Gọi công cụ '{0}' thất bại: {1}",
+    "en-US": "Calling tool '{0}' failed: {1}"
+  },
+  "✅ 连接测试: 成功": {
+    "vi-VN": "✅ Kết nối thử: thành công",
+    "en-US": "✅ Connection test: passed"
+  },
+  "❌ 工具调用测试: 失败": {
+    "vi-VN": "❌ Thử gọi công cụ: thất bại",
+    "en-US": "❌ Tool call test: failed"
+  },
+  "❌ 错误: {0}": {
+    "vi-VN": "❌ Lỗi: {0}",
+    "en-US": "❌ Error: {0}"
+  },
+  "💡 可能原因: API Key无效、参数错误或服务限制": {
+    "vi-VN": "💡 Nguyên nhân có thể: API Key không hợp lệ, sai tham số hoặc dịch vụ giới hạn",
+    "en-US": "💡 Possible causes: an invalid API key, wrong arguments or a service limit"
+  },
+  "❌ AI返回的参数格式错误": {
+    "vi-VN": "❌ AI trả về tham số sai định dạng",
+    "en-US": "❌ The AI returned arguments in an invalid format"
+  },
+  "无法解析参数JSON: {0}": {
+    "vi-VN": "Không đọc được JSON tham số: {0}",
+    "en-US": "Could not read the arguments JSON: {0}"
+  },
+  "工具调用失败: 未知错误": {
+    "vi-VN": "Gọi công cụ thất bại: lỗi không rõ",
+    "en-US": "Tool call failed: unknown error"
+  },
+  "无效的工具名称格式: {0}，应为 'plugin_tool' 或 'plugin.tool' 格式": {
+    "vi-VN": "Tên công cụ sai định dạng: {0}, phải có dạng 'plugin_tool' hoặc 'plugin.tool'",
+    "en-US": "Invalid tool name: {0}, use 'plugin_tool' or 'plugin.tool'"
+  },
+  "MCP会话不存在: {0}，请先调用register()": {
+    "vi-VN": "Không có phiên MCP: {0}, hãy gọi register() trước",
+    "en-US": "There is no MCP session: {0}, call register() first"
+  },
+  "工具调用超时（>{0}秒）": {
+    "vi-VN": "Gọi công cụ quá thời gian chờ (>{0} giây)",
+    "en-US": "The tool call timed out (>{0} seconds)"
+  },
+  "连接已关闭且重连失败 (尝试了{0}次)": {
+    "vi-VN": "Kết nối đã đóng và không kết nối lại được (đã thử {0} lần)",
+    "en-US": "The connection was closed and could not be restored ({0} attempts)"
+  },
+  "会话不存在: {0}": {
+    "vi-VN": "Không tìm thấy phiên: {0}",
+    "en-US": "Session not found: {0}"
+  },
+  "MCP服务器响应格式错误，请检查服务器状态或稍后重试": {
+    "vi-VN": "Máy chủ MCP phản hồi sai định dạng, hãy kiểm tra máy chủ hoặc thử lại sau",
+    "en-US": "The MCP server sent an invalid response, check the server or try again later"
+  },
+  "无法连接到云端公告服务，请检查网络连接": {
+    "vi-VN": "Không kết nối được đến dịch vụ thông báo, hãy kiểm tra mạng",
+    "en-US": "Could not connect to the announcement service, check your network"
+  },
+  "云端公告服务请求超时，请稍后重试": {
+    "vi-VN": "Dịch vụ thông báo phản hồi quá lâu, hãy thử lại sau",
+    "en-US": "The announcement service timed out, try again later"
+  },
+  "云端公告服务错误: {0}": {
+    "vi-VN": "Dịch vụ thông báo gặp lỗi: {0}",
+    "en-US": "Announcement service error: {0}"
+  },
+  "请求云端公告服务失败: {0}": {
+    "vi-VN": "Không gọi được dịch vụ thông báo: {0}",
+    "en-US": "The announcement service request failed: {0}"
+  },
+  "Gemini 未返回图片数据": {
+    "vi-VN": "Gemini không trả về dữ liệu ảnh",
+    "en-US": "Gemini returned no image data"
+  },
+  "Gemini 未返回候选结果": {
+    "vi-VN": "Gemini không trả về kết quả nào",
+    "en-US": "Gemini returned no candidates"
+  },
+  "Grok 未返回可用的图片数据": {
+    "vi-VN": "Grok không trả về dữ liệu ảnh dùng được",
+    "en-US": "Grok returned no usable image data"
+  },
+  "Grok 未返回图片结果": {
+    "vi-VN": "Grok không trả về ảnh nào",
+    "en-US": "Grok returned no image"
+  },
+  "SMTP 配置错误：TLS 和 SSL 不能同时启用": {
+    "vi-VN": "Cấu hình SMTP sai: không thể bật cùng lúc TLS và SSL",
+    "en-US": "SMTP configuration error: TLS and SSL cannot both be enabled"
+  },
+  "项目不存在: {0}": {
+    "vi-VN": "Không tìm thấy dự án: {0}",
+    "en-US": "Project not found: {0}"
+  },
+  "未找到指定的角色/组织": {
+    "vi-VN": "Không tìm thấy nhân vật hoặc tổ chức đã chọn",
+    "en-US": "The selected characters or organizations were not found"
+  },
+  "缺少版本信息": {
+    "vi-VN": "Thiếu thông tin phiên bản",
+    "en-US": "The version information is missing"
+  },
+  "缺少项目信息": {
+    "vi-VN": "Thiếu thông tin dự án",
+    "en-US": "The project information is missing"
+  },
+  "项目没有章节数据": {
+    "vi-VN": "Dự án không có dữ liệu chương",
+    "en-US": "The project has no chapter data"
+  },
+  "项目没有角色数据": {
+    "vi-VN": "Dự án không có dữ liệu nhân vật",
+    "en-US": "The project has no character data"
+  },
+  "导入数据格式错误：缺少data字段": {
+    "vi-VN": "Dữ liệu nhập sai định dạng: thiếu trường data",
+    "en-US": "The import data is invalid: the data field is missing"
+  },
+  "导入数据格式错误：data字段必须是数组": {
+    "vi-VN": "Dữ liệu nhập sai định dạng: trường data phải là mảng",
+    "en-US": "The import data is invalid: data must be an array"
+  },
+  "导出类型错误: 期望'characters'，实际'{0}'": {
+    "vi-VN": "Sai loại dữ liệu xuất: cần 'characters' nhưng nhận được '{0}'",
+    "en-US": "Wrong export type: expected 'characters', got '{0}'"
+  },
+  "缺少data字段": {
+    "vi-VN": "Thiếu trường data",
+    "en-US": "The data field is missing"
+  },
+  "版本不匹配: 导入文件版本为 {0}, 当前支持版本为 {1}": {
+    "vi-VN": "Phiên bản không khớp: tệp nhập là {0}, hiện hỗ trợ {1}",
+    "en-US": "Version mismatch: the import file is {0}, the supported version is {1}"
+  },
+  "项目标题不能为空": {
+    "vi-VN": "Tiêu đề dự án không được để trống",
+    "en-US": "The project title cannot be empty"
+  },
+  "data字段必须是数组": {
+    "vi-VN": "Trường data phải là mảng",
+    "en-US": "The data field must be an array"
+  },
+  "第{0}个角色缺少name字段": {
+    "vi-VN": "Nhân vật thứ {0} thiếu trường name",
+    "en-US": "Character {0} has no name field"
+  },
+  "角色'{0}'已存在，已跳过": {
+    "vi-VN": "Nhân vật '{0}' đã tồn tại nên được bỏ qua",
+    "en-US": "Character '{0}' already exists and was skipped"
+  },
+  "角色'{0}'的主职业ID不存在，已忽略职业信息": {
+    "vi-VN": "Không tìm thấy nghề chính của nhân vật '{0}' nên đã bỏ qua thông tin nghề nghiệp",
+    "en-US": "The main career of character '{0}' was not found, so its career information was ignored"
+  },
+  "角色'{0}'的副职业数据解析失败: {1}": {
+    "vi-VN": "Không đọc được dữ liệu nghề phụ của nhân vật '{0}': {1}",
+    "en-US": "Could not read the secondary careers of character '{0}': {1}"
+  },
+  "角色'{0}'的副职业ID不存在，已忽略副职业信息": {
+    "vi-VN": "Không tìm thấy nghề phụ của nhân vật '{0}' nên đã bỏ qua thông tin nghề phụ",
+    "en-US": "A secondary career of character '{0}' was not found and was ignored"
+  },
+  "数据验证失败: {0}": {
+    "vi-VN": "Dữ liệu không hợp lệ: {0}",
+    "en-US": "The data is invalid: {0}"
+  },
+  "JSON解析失败（标准和json5均失败）": {
+    "vi-VN": "Không đọc được JSON (cả chuẩn thường và json5)",
+    "en-US": "Could not read the JSON (neither standard JSON nor json5)"
+  },
+  "{0} SHA256 校验失败: {1}，预期 {2}": {
+    "vi-VN": "{0} sai mã SHA256: {1}, cần {2}",
+    "en-US": "{0} has the wrong SHA256: {1}, expected {2}"
+  },
+  "ONNX Embedding 模型下载不完整: {0}": {
+    "vi-VN": "Mô hình ONNX Embedding tải về không đầy đủ: {0}",
+    "en-US": "The ONNX embedding model was not fully downloaded: {0}"
+  },
+  "离线模式下未找到 ONNX Embedding 模型。已检查：\n{0}": {
+    "vi-VN": "Đang ở chế độ ngoại tuyến và không tìm thấy mô hình ONNX Embedding. Đã tìm ở:\n{0}",
+    "en-US": "The ONNX embedding model was not found in offline mode. Checked:\n{0}"
+  },
+  "当前运行时仅支持不归一化的 Mean Pooling 模型": {
+    "vi-VN": "Hiện chỉ hỗ trợ mô hình Mean Pooling không chuẩn hóa",
+    "en-US": "Only Mean Pooling models without normalization are supported"
+  },
+  "tokenizer 中不存在 padding token: {0}": {
+    "vi-VN": "tokenizer không có padding token: {0}",
+    "en-US": "The tokenizer has no padding token: {0}"
+  },
+  "ONNX 模型输出维度异常: {0}，预期 {1}": {
+    "vi-VN": "Số chiều đầu ra của mô hình ONNX không đúng: {0}, cần {1}",
+    "en-US": "The ONNX model has the wrong output dimension: {0}, expected {1}"
+  },
+  "{0} 大小校验失败: {1}，预期 {2}": {
+    "vi-VN": "{0} sai kích thước: {1}, cần {2}",
+    "en-US": "{0} has the wrong size: {1}, expected {2}"
+  },
+  "从 ModelScope 下载 {0} 失败": {
+    "vi-VN": "Không tải được {0} từ ModelScope",
+    "en-US": "Could not download {0} from ModelScope"
+  },
+  "ONNX Embedding 模型不完整: {0}": {
+    "vi-VN": "Mô hình ONNX Embedding không đầy đủ: {0}",
+    "en-US": "The ONNX embedding model is incomplete: {0}"
+  },
+  "部分大纲不存在或不属于当前项目": {
+    "vi-VN": "Một số mục dàn ý không tồn tại hoặc không thuộc dự án này",
+    "en-US": "Some outline entries do not exist or belong to another project"
+  },
+  "请至少选择一个大纲": {
+    "vi-VN": "Hãy chọn ít nhất một mục dàn ý",
+    "en-US": "Select at least one outline entry"
+  },
+  "文件根节点必须是 JSON 对象": {
+    "vi-VN": "Nút gốc của tệp phải là một đối tượng JSON",
+    "en-US": "The root of the file must be a JSON object"
+  },
+  "data/outlines 字段必须是数组": {
+    "vi-VN": "Trường data/outlines phải là mảng",
+    "en-US": "data/outlines must be an array"
+  },
+  "大纲数量不能超过 {0} 条": {
+    "vi-VN": "Không được quá {0} mục dàn ý",
+    "en-US": "There cannot be more than {0} outline entries"
+  },
+  "文件声明数量为 {0}，实际包含 {1} 条": {
+    "vi-VN": "Tệp ghi có {0} mục nhưng thực tế có {1} mục",
+    "en-US": "The file declares {0} entries but contains {1}"
+  },
+  "文件中没有可导入的大纲": {
+    "vi-VN": "Tệp không có mục dàn ý nào để nhập",
+    "en-US": "The file has no outline entries to import"
+  },
+  "第 {0} 条大纲的 order_index 必须是正整数": {
+    "vi-VN": "order_index của mục dàn ý {0} phải là số nguyên dương",
+    "en-US": "order_index of outline entry {0} must be a positive integer"
+  },
+  "第 {0} 条大纲缺少有效标题": {
+    "vi-VN": "Mục dàn ý {0} thiếu tiêu đề hợp lệ",
+    "en-US": "Outline entry {0} has no valid title"
+  },
+  "第 {0} 条大纲必须是对象": {
+    "vi-VN": "Mục dàn ý {0} phải là một đối tượng",
+    "en-US": "Outline entry {0} must be an object"
+  },
+  "源项目大纲模式与目标项目不同，导入时将按目标项目的模式处理章节联动": {
+    "vi-VN": "Chế độ dàn ý của dự án nguồn khác dự án đích, khi nhập sẽ liên kết chương theo chế độ của dự án đích",
+    "en-US": "The source project uses another outline mode, so chapters will be linked the way the target project does it"
+  },
+  "追加模式会保留文件内相对顺序，并从当前末尾重新编号": {
+    "vi-VN": "Chế độ thêm vào cuối giữ nguyên thứ tự trong tệp và đánh số tiếp từ mục cuối hiện có",
+    "en-US": "Appending keeps the order in the file and continues numbering from the current end"
+  },
+  "文件必须使用 UTF-8 编码": {
+    "vi-VN": "Tệp phải dùng bảng mã UTF-8",
+    "en-US": "The file must use UTF-8 encoding"
+  },
+  "JSON 格式错误：第 {0} 行第 {1} 列": {
+    "vi-VN": "JSON sai định dạng: dòng {0}, cột {1}",
+    "en-US": "Invalid JSON: line {0}, column {1}"
+  },
+  "不支持的大纲文件版本：{0}，当前支持 {1}": {
+    "vi-VN": "Phiên bản tệp dàn ý không được hỗ trợ: {0}, hiện hỗ trợ {1}",
+    "en-US": "Unsupported outline file version: {0}, the supported version is {1}"
+  },
+  "检测到完整项目导出文件，本次仅导入其中的大纲数据": {
+    "vi-VN": "Đây là tệp xuất của cả dự án, lần này chỉ nhập phần dàn ý",
+    "en-US": "This is a full project export, only its outline will be imported"
+  },
+  "不是有效的大纲导出文件或完整项目导出文件": {
+    "vi-VN": "Đây không phải tệp xuất dàn ý hoặc tệp xuất dự án hợp lệ",
+    "en-US": "This is not a valid outline export or project export"
+  },
+  "第 {0} 条大纲的序号 {1} 重复": {
+    "vi-VN": "Mục dàn ý {0} bị trùng số thứ tự {1}",
+    "en-US": "Outline entry {0} repeats number {1}"
+  },
+  "第 {0} 条大纲标题不能超过 200 个字符": {
+    "vi-VN": "Tiêu đề của mục dàn ý {0} không được dài quá 200 ký tự",
+    "en-US": "The title of outline entry {0} cannot be longer than 200 characters"
+  },
+  "第 {0} 条大纲的 content 必须是字符串": {
+    "vi-VN": "content của mục dàn ý {0} phải là chuỗi",
+    "en-US": "content of outline entry {0} must be a string"
+  },
+  "第 {0} 条大纲的 structure 必须是字符串、对象或 null": {
+    "vi-VN": "structure của mục dàn ý {0} phải là chuỗi, đối tượng hoặc null",
+    "en-US": "structure of outline entry {0} must be a string, an object or null"
+  },
+  "不支持的项目文件版本：{0}": {
+    "vi-VN": "Phiên bản tệp dự án không được hỗ trợ: {0}",
+    "en-US": "Unsupported project file version: {0}"
+  },
+  "缺失": {
+    "vi-VN": "không có",
+    "en-US": "missing"
+  },
+  "序号 {0} 已存在章节但没有对应大纲，无法按序号合并": {
+    "vi-VN": "Số thứ tự {0} đã có chương nhưng không có mục dàn ý tương ứng, không hợp nhất theo số thứ tự được",
+    "en-US": "Number {0} already has a chapter but no outline entry, so it cannot be merged by number"
+  },
+  "未注册的扩展读取工具：{0}": {
+    "vi-VN": "Công cụ đọc mở rộng chưa đăng ký: {0}",
+    "en-US": "Unknown extended read tool: {0}"
+  },
+  "未注册的扩展写入工具：{0}": {
+    "vi-VN": "Công cụ ghi mở rộng chưa đăng ký: {0}",
+    "en-US": "Unknown extended write tool: {0}"
+  },
+  "缺少 action": {
+    "vi-VN": "Thiếu action",
+    "en-US": "action is missing"
+  },
+  "没有检测到需要修改的字段": {
+    "vi-VN": "Không có trường nào cần sửa",
+    "en-US": "There are no fields to change"
+  },
+  "工具 {0} 不支持动作 {1}": {
+    "vi-VN": "Công cụ {0} không hỗ trợ thao tác {1}",
+    "en-US": "Tool {0} does not support the action {1}"
+  },
+  "必须提供 outline_id": {
+    "vi-VN": "Phải có outline_id",
+    "en-US": "outline_id is required"
+  },
+  "当前项目中未找到大纲": {
+    "vi-VN": "Không tìm thấy mục dàn ý trong dự án này",
+    "en-US": "The outline entry was not found in this project"
+  },
+  "必须提供 relationship_id": {
+    "vi-VN": "Phải có relationship_id",
+    "en-US": "relationship_id is required"
+  },
+  "当前项目中未找到角色关系": {
+    "vi-VN": "Không tìm thấy quan hệ nhân vật trong dự án này",
+    "en-US": "The character relationship was not found in this project"
+  },
+  "必须提供 member_id": {
+    "vi-VN": "Phải có member_id",
+    "en-US": "member_id is required"
+  },
+  "当前项目中未找到组织成员": {
+    "vi-VN": "Không tìm thấy thành viên tổ chức trong dự án này",
+    "en-US": "The organization member was not found in this project"
+  },
+  "data 必须是对象": {
+    "vi-VN": "data phải là một đối tượng",
+    "en-US": "data must be an object"
+  },
+  "包含不支持的字段：{0}": {
+    "vi-VN": "Có trường không được hỗ trợ: {0}",
+    "en-US": "Unsupported fields: {0}"
+  },
+  "创建大纲需要 title、content 和正整数 order_index": {
+    "vi-VN": "Để tạo mục dàn ý cần có title, content và order_index là số nguyên dương",
+    "en-US": "Creating an outline entry needs title, content and a positive integer order_index"
+  },
+  "第 {0} 条大纲已存在": {
+    "vi-VN": "Mục dàn ý {0} đã tồn tại",
+    "en-US": "Outline entry {0} already exists"
+  },
+  "ordered_ids 必须是无重复的大纲ID列表": {
+    "vi-VN": "ordered_ids phải là danh sách ID dàn ý không trùng nhau",
+    "en-US": "ordered_ids must be a list of outline IDs without duplicates"
+  },
+  "ordered_ids 必须完整包含当前项目的全部大纲ID": {
+    "vi-VN": "ordered_ids phải có đủ mọi ID dàn ý của dự án",
+    "en-US": "ordered_ids must contain every outline ID of the project"
+  },
+  "普通角色不能设置组织专属字段": {
+    "vi-VN": "Nhân vật thường không có các trường dành riêng cho tổ chức",
+    "en-US": "An ordinary character cannot have organization fields"
+  },
+  "创建角色需要 name": {
+    "vi-VN": "Để tạo nhân vật cần có name",
+    "en-US": "Creating a character needs a name"
+  },
+  "status 不是支持的角色状态": {
+    "vi-VN": "status không phải là trạng thái nhân vật được hỗ trợ",
+    "en-US": "status is not a supported character status"
+  },
+  "创建章节需要 chapter_number 和 title": {
+    "vi-VN": "Để tạo chương cần có chapter_number và title",
+    "en-US": "Creating a chapter needs chapter_number and title"
+  },
+  "第 {0} 章已存在": {
+    "vi-VN": "Chương {0} đã tồn tại",
+    "en-US": "Chapter {0} already exists"
+  },
+  "update_content 需要 data.content": {
+    "vi-VN": "update_content cần có data.content",
+    "en-US": "update_content needs data.content"
+  },
+  "status 不是支持的章节状态": {
+    "vi-VN": "status không phải là trạng thái chương được hỗ trợ",
+    "en-US": "status is not a supported chapter status"
+  },
+  "关系双方必须是两个不同的角色ID": {
+    "vi-VN": "Quan hệ phải nối hai ID nhân vật khác nhau",
+    "en-US": "A relationship needs two different character IDs"
+  },
+  "关系双方必须属于当前项目": {
+    "vi-VN": "Hai nhân vật của quan hệ phải thuộc dự án này",
+    "en-US": "Both characters of a relationship must belong to this project"
+  },
+  "intimacy_level 必须是 -100 到 100 的整数": {
+    "vi-VN": "intimacy_level phải là số nguyên từ -100 đến 100",
+    "en-US": "intimacy_level must be an integer from -100 to 100"
+  },
+  "status 不是支持的关系状态": {
+    "vi-VN": "status không phải là trạng thái quan hệ được hỗ trợ",
+    "en-US": "status is not a supported relationship status"
+  },
+  "关联角色不是组织记录": {
+    "vi-VN": "Nhân vật liên kết không phải là tổ chức",
+    "en-US": "The linked character is not an organization"
+  },
+  "该组织已存在结构化详情": {
+    "vi-VN": "Tổ chức này đã có thông tin chi tiết",
+    "en-US": "This organization already has its details"
+  },
+  "power_level 必须是 0 到 100 的整数": {
+    "vi-VN": "power_level phải là số nguyên từ 0 đến 100",
+    "en-US": "power_level must be an integer from 0 to 100"
+  },
+  "该角色已经是组织成员": {
+    "vi-VN": "Nhân vật đã là thành viên của tổ chức",
+    "en-US": "The character is already a member of the organization"
+  },
+  "添加成员需要 position": {
+    "vi-VN": "Để thêm thành viên cần có position",
+    "en-US": "Adding a member needs a position"
+  },
+  "status 不是支持的成员状态": {
+    "vi-VN": "status không phải là trạng thái thành viên được hỗ trợ",
+    "en-US": "status is not a supported member status"
+  },
+  "创建伏笔需要 title 和 content": {
+    "vi-VN": "Để tạo tình tiết cài cắm cần có title và content",
+    "en-US": "Creating foreshadowing needs title and content"
+  },
+  "status 不是支持的伏笔状态": {
+    "vi-VN": "status không phải là trạng thái tình tiết cài cắm được hỗ trợ",
+    "en-US": "status is not a supported foreshadowing status"
+  },
+  "importance 必须在 0 到 1 之间": {
+    "vi-VN": "importance phải từ 0 đến 1",
+    "en-US": "importance must be between 0 and 1"
+  },
+  "职业 type 必须是 main 或 sub": {
+    "vi-VN": "type của nghề nghiệp phải là main hoặc sub",
+    "en-US": "The type of a career must be main or sub"
+  },
+  "创建职业需要 name、type 和 stages": {
+    "vi-VN": "Để tạo nghề nghiệp cần có name, type và stages",
+    "en-US": "Creating a career needs name, type and stages"
+  },
+  "该职业仍被 {0} 个角色使用，请先移除职业关联": {
+    "vi-VN": "Vẫn còn {0} nhân vật có nghề này, hãy gỡ nghề khỏi họ trước",
+    "en-US": "{0} characters still use this career, remove it from them first"
+  },
+  "该职业不是 {0} 类型": {
+    "vi-VN": "Nghề này không thuộc loại {0}",
+    "en-US": "This career is not of the type {0}"
+  },
+  "职业阶段必须在 1 到 {0} 之间": {
+    "vi-VN": "Giai đoạn nghề phải từ 1 đến {0}",
+    "en-US": "The career stage must be between 1 and {0}"
+  },
+  "stage_progress 必须是 0 到 100 的整数": {
+    "vi-VN": "stage_progress phải là số nguyên từ 0 đến 100",
+    "en-US": "stage_progress must be an integer from 0 to 100"
+  },
+  "角色已经拥有该副职业": {
+    "vi-VN": "Nhân vật đã có nghề phụ này",
+    "en-US": "The character already has this secondary career"
+  },
+  "主职业不能移除，只能更换": {
+    "vi-VN": "Không thể gỡ nghề chính, chỉ có thể đổi sang nghề khác",
+    "en-US": "The main career cannot be removed, only replaced"
+  },
+  "{0} 必须是正整数或 null": {
+    "vi-VN": "{0} phải là số nguyên dương hoặc null",
+    "en-US": "{0} must be a positive integer or null"
+  },
+  "组织不能将自己设为父组织": {
+    "vi-VN": "Tổ chức không thể là tổ chức cấp trên của chính nó",
+    "en-US": "An organization cannot be its own parent"
+  },
+  "父组织必须属于当前项目": {
+    "vi-VN": "Tổ chức cấp trên phải thuộc dự án này",
+    "en-US": "The parent organization must belong to this project"
+  },
+  "{0} 必须是 0 到 100 的整数": {
+    "vi-VN": "{0} phải là số nguyên từ 0 đến 100",
+    "en-US": "{0} must be an integer from 0 to 100"
+  },
+  "{0} 必须是 1 到 10 的整数": {
+    "vi-VN": "{0} phải là số nguyên từ 1 đến 10",
+    "en-US": "{0} must be an integer from 1 to 10"
+  },
+  "stages 必须是非空列表": {
+    "vi-VN": "stages phải là danh sách không trống",
+    "en-US": "stages must be a non-empty list"
+  },
+  "当前项目中未找到后台任务": {
+    "vi-VN": "Không tìm thấy tác vụ nền trong dự án này",
+    "en-US": "The background task was not found in this project"
+  },
+  "未注册的运维读取工具：{0}": {
+    "vi-VN": "Công cụ đọc vận hành chưa đăng ký: {0}",
+    "en-US": "Unknown operational read tool: {0}"
+  },
+  "工具尚未实现：{0}": {
+    "vi-VN": "Công cụ chưa được hỗ trợ: {0}",
+    "en-US": "This tool is not implemented yet: {0}"
+  },
+  "未注册的运维写入工具：{0}": {
+    "vi-VN": "Công cụ ghi vận hành chưa đăng ký: {0}",
+    "en-US": "Unknown operational write tool: {0}"
+  },
+  "没有检测到需要修改的内容": {
+    "vi-VN": "Không có nội dung nào cần sửa",
+    "en-US": "There is nothing to change"
+  },
+  "必须提供有效的 style_id": {
+    "vi-VN": "Phải có style_id hợp lệ",
+    "en-US": "A valid style_id is required"
+  },
+  "当前用户没有可用的指定写作风格": {
+    "vi-VN": "Không tìm thấy phong cách viết đã chọn trong tài khoản của bạn",
+    "en-US": "The selected writing style is not available to you"
+  },
+  "系统预设风格不能修改或删除": {
+    "vi-VN": "Không thể sửa hoặc xóa phong cách có sẵn",
+    "en-US": "Built-in styles cannot be edited or deleted"
+  },
+  "必须提供 task_id": {
+    "vi-VN": "Phải có task_id",
+    "en-US": "task_id is required"
+  },
+  "创建写作风格需要 name 和 prompt_content": {
+    "vi-VN": "Để tạo phong cách viết cần có name và prompt_content",
+    "en-US": "Creating a writing style needs name and prompt_content"
+  },
+  "没有提供需要更新的字段": {
+    "vi-VN": "Chưa có trường nào để cập nhật",
+    "en-US": "There are no fields to update"
+  },
+  "name 不能为空": {
+    "vi-VN": "name không được để trống",
+    "en-US": "name cannot be empty"
+  },
+  "prompt_content 不能为空": {
+    "vi-VN": "prompt_content không được để trống",
+    "en-US": "prompt_content cannot be empty"
+  },
+  "当前项目没有默认写作风格": {
+    "vi-VN": "Dự án chưa có phong cách viết mặc định",
+    "en-US": "The project has no default writing style"
+  },
+  "只有等待中或运行中的任务可以取消": {
+    "vi-VN": "Chỉ hủy được tác vụ đang chờ hoặc đang chạy",
+    "en-US": "Only waiting or running tasks can be canceled"
+  },
+  "没有检测到需要修复的一致性问题": {
+    "vi-VN": "Không thấy lỗi không nhất quán nào cần sửa",
+    "en-US": "There are no consistency problems to repair"
+  },
+  "导入内容超过 10MB 限制": {
+    "vi-VN": "Nội dung nhập vượt quá giới hạn 10 MB",
+    "en-US": "The import is larger than the 10 MB limit"
+  },
+  "导入 JSON 根节点必须是对象": {
+    "vi-VN": "Nút gốc của JSON nhập phải là một đối tượng",
+    "en-US": "The root of the import JSON must be an object"
+  },
+  "角色导入失败": {
+    "vi-VN": "Nhập nhân vật thất bại",
+    "en-US": "The character import failed"
+  },
+  "该章节仍有分析任务运行中，请先取消任务": {
+    "vi-VN": "Chương này còn tác vụ phân tích đang chạy, hãy hủy tác vụ trước",
+    "en-US": "An analysis of this chapter is still running, cancel it first"
+  },
+  "该章节没有可删除的分析数据": {
+    "vi-VN": "Chương này không có dữ liệu phân tích để xóa",
+    "en-US": "This chapter has no analysis data to delete"
+  },
+  "替换位置超出章节正文范围": {
+    "vi-VN": "Vị trí thay thế nằm ngoài nội dung chương",
+    "en-US": "The replacement is outside the chapter text"
+  },
+  "指定位置的原文与 expected_text 不一致，请重新读取章节": {
+    "vi-VN": "Đoạn văn ở vị trí này không khớp với expected_text, hãy đọc lại chương",
+    "en-US": "The text at this position does not match expected_text, read the chapter again"
+  },
+  "封面正在生成中": {
+    "vi-VN": "Ảnh bìa đang được tạo",
+    "en-US": "The cover is being generated"
+  },
+  "当前项目没有可清除的封面": {
+    "vi-VN": "Dự án không có ảnh bìa để xóa",
+    "en-US": "The project has no cover to remove"
+  },
+  "data 中不能包含项目或资源标识，请使用工具顶层参数": {
+    "vi-VN": "data không được chứa mã dự án hoặc mã tài nguyên, hãy dùng tham số cấp cao nhất của công cụ",
+    "en-US": "data cannot contain project or resource IDs, use the tool's top-level parameters"
+  },
+  "指定的预设风格不存在": {
+    "vi-VN": "Không tìm thấy phong cách có sẵn đã chọn",
+    "en-US": "The selected built-in style was not found"
+  },
+  "任务参数无效：{0}": {
+    "vi-VN": "Tham số tác vụ không hợp lệ: {0}",
+    "en-US": "The task parameters are invalid: {0}"
+  },
+  "章节正文为空，无法分析": {
+    "vi-VN": "Chương chưa có nội dung nên không phân tích được",
+    "en-US": "The chapter is empty, so there is nothing to analyze"
+  },
+  "章节正文为空，无法重写": {
+    "vi-VN": "Chương chưa có nội dung nên không viết lại được",
+    "en-US": "The chapter is empty, so there is nothing to rewrite"
+  },
+  "不支持的流式后台任务：{0}": {
+    "vi-VN": "Tác vụ nền dạng luồng không được hỗ trợ: {0}",
+    "en-US": "Unsupported streaming background task: {0}"
+  },
+  "chapter_number 必须是正整数": {
+    "vi-VN": "chapter_number phải là số nguyên dương",
+    "en-US": "chapter_number must be a positive integer"
+  },
+  "必须提供 chapter_id 或 chapter_number": {
+    "vi-VN": "Phải có chapter_id hoặc chapter_number",
+    "en-US": "chapter_id or chapter_number is required"
+  },
+  "当前项目中未找到章节": {
+    "vi-VN": "Không tìm thấy chương trong dự án này",
+    "en-US": "The chapter was not found in this project"
+  },
+  "{0} 必须是正整数": {
+    "vi-VN": "{0} phải là số nguyên dương",
+    "en-US": "{0} must be a positive integer"
+  },
+  "必须提供 outline_id 或 order_index": {
+    "vi-VN": "Phải có outline_id hoặc order_index",
+    "en-US": "outline_id or order_index is required"
+  },
+  "当前项目中未找到指定大纲": {
+    "vi-VN": "Không tìm thấy mục dàn ý đã chọn trong dự án này",
+    "en-US": "The selected outline entry was not found in this project"
+  },
+  "必须提供 character_id 或 character_name": {
+    "vi-VN": "Phải có character_id hoặc character_name",
+    "en-US": "character_id or character_name is required"
+  },
+  "当前项目中未找到指定角色": {
+    "vi-VN": "Không tìm thấy nhân vật đã chọn trong dự án này",
+    "en-US": "The selected character was not found in this project"
+  },
+  "必须提供 organization_id 或 name": {
+    "vi-VN": "Phải có organization_id hoặc name",
+    "en-US": "organization_id or name is required"
+  },
+  "当前项目中未找到组织": {
+    "vi-VN": "Không tìm thấy tổ chức trong dự án này",
+    "en-US": "The organization was not found in this project"
+  },
+  "必须提供 career_id 或 name": {
+    "vi-VN": "Phải có career_id hoặc name",
+    "en-US": "career_id or name is required"
+  },
+  "当前项目中未找到职业": {
+    "vi-VN": "Không tìm thấy nghề nghiệp trong dự án này",
+    "en-US": "The career was not found in this project"
+  },
+  "必须提供 foreshadow_id 或 title": {
+    "vi-VN": "Phải có foreshadow_id hoặc title",
+    "en-US": "foreshadow_id or title is required"
+  },
+  "当前项目中未找到伏笔": {
+    "vi-VN": "Không tìm thấy tình tiết cài cắm trong dự án này",
+    "en-US": "The foreshadowing was not found in this project"
+  },
+  "当前项目中未找到指定章节 ID": {
+    "vi-VN": "Không tìm thấy ID chương này trong dự án",
+    "en-US": "This chapter ID was not found in the project"
+  },
+  "chapter_id 与 chapter_number 指向不同章节": {
+    "vi-VN": "chapter_id và chapter_number trỏ đến hai chương khác nhau",
+    "en-US": "chapter_id and chapter_number point to different chapters"
+  },
+  "当前项目中未找到指定大纲 ID": {
+    "vi-VN": "Không tìm thấy ID dàn ý này trong dự án",
+    "en-US": "This outline ID was not found in the project"
+  },
+  "outline_id 与 order_index 指向不同大纲": {
+    "vi-VN": "outline_id và order_index trỏ đến hai mục dàn ý khác nhau",
+    "en-US": "outline_id and order_index point to different outline entries"
+  },
+  "当前项目中未找到指定角色 ID": {
+    "vi-VN": "Không tìm thấy ID nhân vật này trong dự án",
+    "en-US": "This character ID was not found in the project"
+  },
+  "character_id 与 character_name 指向不同角色": {
+    "vi-VN": "character_id và character_name trỏ đến hai nhân vật khác nhau",
+    "en-US": "character_id and character_name point to different characters"
+  },
+  "当前项目中未找到指定组织 ID": {
+    "vi-VN": "Không tìm thấy ID tổ chức này trong dự án",
+    "en-US": "This organization ID was not found in the project"
+  },
+  "organization_id 与 name 指向不同组织": {
+    "vi-VN": "organization_id và name trỏ đến hai tổ chức khác nhau",
+    "en-US": "organization_id and name point to different organizations"
+  },
+  "当前项目中未找到指定职业 ID": {
+    "vi-VN": "Không tìm thấy ID nghề nghiệp này trong dự án",
+    "en-US": "This career ID was not found in the project"
+  },
+  "career_id 与 name 指向不同职业": {
+    "vi-VN": "career_id và name trỏ đến hai nghề khác nhau",
+    "en-US": "career_id and name point to different careers"
+  },
+  "当前项目中未找到指定伏笔 ID": {
+    "vi-VN": "Không tìm thấy ID tình tiết cài cắm này trong dự án",
+    "en-US": "This foreshadowing ID was not found in the project"
+  },
+  "foreshadow_id 与 title 指向不同伏笔": {
+    "vi-VN": "foreshadow_id và title trỏ đến hai tình tiết cài cắm khác nhau",
+    "en-US": "foreshadow_id and title point to different foreshadowing"
+  },
+  "木木创作助手超过最大工具调用轮数": {
+    "vi-VN": "Trợ lý sáng tác MuMu đã gọi công cụ quá số lượt cho phép",
+    "en-US": "The MuMu writing assistant used too many tool call rounds"
+  },
+  "MCP 未返回结果": {
+    "vi-VN": "MCP không trả về kết quả",
+    "en-US": "MCP returned no result"
+  },
+  "模型返回了无效的工具名称": {
+    "vi-VN": "Mô hình trả về tên công cụ không hợp lệ",
+    "en-US": "The model returned an invalid tool name"
+  },
+  "工具 {0} 的参数必须是对象": {
+    "vi-VN": "Tham số của công cụ {0} phải là một đối tượng",
+    "en-US": "The arguments of tool {0} must be an object"
+  },
+  "对话不存在或不属于当前项目": {
+    "vi-VN": "Cuộc trò chuyện không tồn tại hoặc không thuộc dự án này",
+    "en-US": "The conversation does not exist or belongs to another project"
+  },
+  "工具 {0} 的参数不是有效 JSON": {
+    "vi-VN": "Tham số của công cụ {0} không phải là JSON hợp lệ",
+    "en-US": "The arguments of tool {0} are not valid JSON"
+  },
+  "工具未启用或未注册": {
+    "vi-VN": "Công cụ chưa được bật hoặc chưa đăng ký",
+    "en-US": "The tool is disabled or not registered"
+  },
+  "不支持的写入工具：{0}": {
+    "vi-VN": "Công cụ ghi không được hỗ trợ: {0}",
+    "en-US": "Unsupported write tool: {0}"
+  },
+  "未注册的项目工具：{0}": {
+    "vi-VN": "Công cụ dự án chưa đăng ký: {0}",
+    "en-US": "Unknown project tool: {0}"
+  },
+  "只读工具不需要修改预览": {
+    "vi-VN": "Công cụ chỉ đọc không cần xem trước thay đổi",
+    "en-US": "A read-only tool needs no change preview"
+  },
+  "缺少可修改字段": {
+    "vi-VN": "Thiếu trường cần sửa",
+    "en-US": "There are no editable fields"
+  },
+  "status 不是支持的状态值": {
+    "vi-VN": "status không phải là giá trị được hỗ trợ",
+    "en-US": "status is not a supported value"
+  },
+  "{0} 不能为空": {
+    "vi-VN": "{0} không được để trống",
+    "en-US": "{0} cannot be empty"
+  },
+  "{0} 不能超过 {1} 个字符": {
+    "vi-VN": "{0} không được dài quá {1} ký tự",
+    "en-US": "{0} cannot be longer than {1} characters"
+  },
+  "{0} 必须是非负整数": {
+    "vi-VN": "{0} phải là số nguyên không âm",
+    "en-US": "{0} must be a non-negative integer"
+  },
+  "Skill 内部标识不能为空": {
+    "vi-VN": "Mã nội bộ của kỹ năng không được để trống",
+    "en-US": "The internal ID of the skill cannot be empty"
+  },
+  "Skill 内部标识只能包含小写字母、数字和短横线，且必须以字母或数字开头": {
+    "vi-VN": "Mã nội bộ của kỹ năng chỉ gồm chữ thường, chữ số và dấu gạch ngang, và phải bắt đầu bằng chữ hoặc số",
+    "en-US": "The internal ID can only contain lowercase letters, digits and hyphens and must start with a letter or digit"
+  },
+  "显示名称不能为空": {
+    "vi-VN": "Tên hiển thị không được để trống",
+    "en-US": "The display name cannot be empty"
+  },
+  "分类不能为空": {
+    "vi-VN": "Phân loại không được để trống",
+    "en-US": "The category cannot be empty"
+  },
+  "描述不能为空": {
+    "vi-VN": "Mô tả không được để trống",
+    "en-US": "The description cannot be empty"
+  },
+  "工作流指令不能为空": {
+    "vi-VN": "Chỉ dẫn quy trình không được để trống",
+    "en-US": "The workflow instructions cannot be empty"
+  },
+  "至少需要一个触发词": {
+    "vi-VN": "Cần ít nhất một từ khóa kích hoạt",
+    "en-US": "At least one trigger word is needed"
+  },
+  "Skill 目录已存在: {0}": {
+    "vi-VN": "Thư mục kỹ năng đã tồn tại: {0}",
+    "en-US": "The skill folder already exists: {0}"
+  },
+  "Skill 目录不存在: {0}": {
+    "vi-VN": "Không tìm thấy thư mục kỹ năng: {0}",
+    "en-US": "Skill folder not found: {0}"
+  },
+  "Skill 目录不存在": {
+    "vi-VN": "Không tìm thấy thư mục kỹ năng",
+    "en-US": "Skill folder not found"
+  },
+  "无法连接到云端服务，请检查网络连接": {
+    "vi-VN": "Không kết nối được đến dịch vụ đám mây, hãy kiểm tra mạng",
+    "en-US": "Could not connect to the cloud service, check your network"
+  },
+  "云端服务请求超时，请稍后重试": {
+    "vi-VN": "Dịch vụ đám mây phản hồi quá lâu, hãy thử lại sau",
+    "en-US": "The cloud service timed out, try again later"
+  },
+  "云端服务错误: {0}": {
+    "vi-VN": "Dịch vụ đám mây gặp lỗi: {0}",
+    "en-US": "Cloud service error: {0}"
+  },
+  "请求云端服务失败: {0}": {
+    "vi-VN": "Không gọi được dịch vụ đám mây: {0}",
+    "en-US": "The cloud service request failed: {0}"
+  },
+  "未登录": {
+    "vi-VN": "Bạn chưa đăng nhập",
+    "en-US": "You’re not signed in"
+  },
+  "过期时间必须晚于发布时间": {
+    "vi-VN": "Thời điểm hết hạn phải sau thời điểm đăng",
+    "en-US": "Expiration must be after publication"
+  },
+  "请输入有效的邮箱地址": {
+    "vi-VN": "Nhập địa chỉ email hợp lệ",
+    "en-US": "Enter a valid email address"
+  },
+  "密码长度至少为6个字符": {
+    "vi-VN": "Mật khẩu phải có ít nhất 6 ký tự",
+    "en-US": "Password must be at least 6 characters long"
+  },
+  "本地账户登录未启用": {
+    "vi-VN": "Chưa bật đăng nhập bằng tài khoản cục bộ",
+    "en-US": "Local account sign-in is disabled"
+  },
+  "未登录，无法刷新会话": {
+    "vi-VN": "Không thể gia hạn phiên khi chưa đăng nhập",
+    "en-US": "Sign in to renew your session"
+  },
+  "用户名或密码错误": {
+    "vi-VN": "Tên đăng nhập hoặc mật khẩu không đúng",
+    "en-US": "Incorrect username or password"
+  },
+  "需要登录": {
+    "vi-VN": "Vui lòng đăng nhập",
+    "en-US": "Sign-in required"
+  },
+  "导入失败: {0}": {
+    "vi-VN": "Nhập thất bại: {0}",
+    "en-US": "Import failed: {0}"
+  },
+  "该章节还未进行分析": {
+    "vi-VN": "Chương này chưa được phân tích",
+    "en-US": "This chapter has not been analyzed yet"
+  },
+  "只支持 JSON 格式文件": {
+    "vi-VN": "Chỉ hỗ trợ tệp định dạng JSON",
+    "en-US": "Only supports JSON format files"
+  },
+  "未登录或用户ID缺失": {
+    "vi-VN": "Bạn chưa đăng nhập hoặc thiếu mã người dùng",
+    "en-US": "Not signed in or missing user ID"
+  },
+  "API 测试失败": {
+    "vi-VN": "Kiểm tra API thất bại",
+    "en-US": "API test failed"
+  },
+  "请求参数验证失败": {
+    "vi-VN": "Không xác thực được tham số yêu cầu",
+    "en-US": "Request validation failed"
+  },
+  "服务器内部错误": {
+    "vi-VN": "Lỗi nội bộ máy chủ",
+    "en-US": "Internal server error"
+  },
+  "重试失败: {0}": {
+    "vi-VN": "Thử lại thất bại: {0}",
+    "en-US": "Retry failed: {0}"
+  },
+  "导入阶段已按解析配置仅保留 {0} 章": {
+    "vi-VN": "Theo phạm vi đã chọn, chỉ giữ lại {0} chương để nhập",
+    "en-US": "Only {0} chapters were kept for the import, as set in the analysis options"
+  },
+  "章节「{0}」内容较短，建议检查切分结果": {
+    "vi-VN": "Chương \"{0}\" khá ngắn, nên kiểm tra lại cách tách chương",
+    "en-US": "Chapter \"{0}\" is rather short, check how the text was split"
+  },
+  "章节「{0}」内容较长，建议确认是否应继续拆分": {
+    "vi-VN": "Chương \"{0}\" khá dài, nên xem có cần tách tiếp không",
+    "en-US": "Chapter \"{0}\" is rather long, check whether it should be split further"
+  },
+  "检测到重复章节标题「{0}」共 {1} 次": {
+    "vi-VN": "Tên chương \"{0}\" bị lặp {1} lần",
+    "en-US": "The chapter title \"{0}\" appears {1} times"
+  },
+  "已按解析配置仅保留{0} {1} 章用于导入（原始识别 {2} 章）": {
+    "vi-VN": "Phạm vi đã chọn: {0}. Giữ lại {1} chương để nhập, trong tệp có {2} chương.",
+    "en-US": "Selected range: {0}. {1} chapters were kept for the import, {2} were found in the file."
   }
 }

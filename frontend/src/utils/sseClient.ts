@@ -1,5 +1,5 @@
 import { getLanguage } from '../i18n/runtime';
-import { apiFetch } from '../i18n/apiFetch';
+import { apiFetch, httpErrorText } from '../i18n/apiFetch';
 import { progressText } from '../i18n/progress';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export interface SSEMessage {
@@ -178,7 +178,7 @@ export class SSEPostClient {
         });
 
         if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
+          throw new Error(await httpErrorText(response));
         }
 
         const reader = response.body?.getReader();

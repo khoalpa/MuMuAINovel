@@ -1,3 +1,4 @@
+import { progressText } from '../i18n/progress';
 import { useState, useEffect } from 'react';
 import {
   Card,
@@ -289,7 +290,7 @@ export default function MCPPluginsPage() {
             <div style={{ padding: '8px 0' }}>
               <div style={{ marginBottom: 16, padding: 12, background: statusStyles.success.bg, border: `1px solid ${statusStyles.success.border}`, borderRadius: 8 }}>
                 <Typography.Text strong style={{ color: statusStyles.success.text, fontSize: 14 }}>
-                  ✓ {result.message}
+                  ✓ {progressText(result.message)}
                 </Typography.Text>
               </div>
 
@@ -343,7 +344,7 @@ export default function MCPPluginsPage() {
             <div style={{ padding: '8px 0' }}>
               <div style={{ marginBottom: 16 }}>
                 <Alert
-                  message={result.message || 'MCP插件测试失败'}
+                  message={progressText(result.message) || 'MCP插件测试失败'}
                   type="error"
                   showIcon
                 />
@@ -359,7 +360,7 @@ export default function MCPPluginsPage() {
                 }}>
                   <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>错误信息:</Text>
                   <Text style={{ fontSize: 13, color: statusStyles.error.text, fontFamily: 'monospace', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-                    {result.error}
+                    {progressText(result.error)}
                   </Text>
                 </div>
               )}
@@ -375,7 +376,7 @@ export default function MCPPluginsPage() {
                   <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>💡 建议:</Text>
                   <ul style={{ margin: 0, paddingLeft: 20, fontSize: 13 }}>
                     {result.suggestions.map((s: string, i: number) => (
-                      <li key={i} style={{ marginBottom: 4 }}>{s}</li>
+                      <li key={i} style={{ marginBottom: 4 }}>{progressText(s)}</li>
                     ))}
                   </ul>
                 </div>
@@ -446,7 +447,7 @@ export default function MCPPluginsPage() {
             <div style={{ padding: '8px 0' }}>
               <div style={{ marginBottom: 16, padding: 12, background: statusStyles.success.bg, border: `1px solid ${statusStyles.success.border}`, borderRadius: 8 }}>
                 <Typography.Text strong style={{ color: statusStyles.success.text, fontSize: 14 }}>
-                  ✓ {result.message}
+                  ✓ {progressText(result.message)}
                 </Typography.Text>
               </div>
 
@@ -494,7 +495,7 @@ export default function MCPPluginsPage() {
                   <Text strong style={{ fontSize: 13, display: 'block', marginBottom: 8 }}>💡 建议</Text>
                   <ul style={{ margin: 0, paddingLeft: 20, fontSize: 12 }}>
                     {result.suggestions.map((s: string, i: number) => (
-                      <li key={i} style={{ marginBottom: 4 }}>{s}</li>
+                      <li key={i} style={{ marginBottom: 4 }}>{progressText(s)}</li>
                     ))}
                   </ul>
                 </div>
@@ -512,7 +513,7 @@ export default function MCPPluginsPage() {
             <div style={{ padding: '8px 0' }}>
               <div style={{ marginBottom: 16 }}>
                 <Alert
-                  message={result.message || '模型不支持 Function Calling'}
+                  message={progressText(result.message) || '模型不支持 Function Calling'}
                   type="warning"
                   showIcon
                 />
@@ -528,7 +529,7 @@ export default function MCPPluginsPage() {
                 }}>
                   <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>错误信息:</Text>
                   <Text style={{ fontSize: 13, fontFamily: 'monospace' }}>
-                    {result.error}
+                    {progressText(result.error)}
                   </Text>
                 </div>
               )}
@@ -552,7 +553,7 @@ export default function MCPPluginsPage() {
                   <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>💡 建议:</Text>
                   <ul style={{ margin: 0, paddingLeft: 20, fontSize: 13 }}>
                     {result.suggestions.map((s: string, i: number) => (
-                      <li key={i} style={{ marginBottom: 4 }}>{s}</li>
+                      <li key={i} style={{ marginBottom: 4 }}>{progressText(s)}</li>
                     ))}
                   </ul>
                 </div>
@@ -613,7 +614,7 @@ export default function MCPPluginsPage() {
         return <Tag color="success" icon={<CheckCircleOutlined />}>运行中</Tag>;
       case 'error':
         return (
-          <Tag color="error" icon={<CloseCircleOutlined />} title={plugin.last_error}>错误</Tag>
+          <Tag color="error" icon={<CloseCircleOutlined />} title={progressText(plugin.last_error)}>错误</Tag>
         );
       default:
         return <Tag color="default">未激活</Tag>;
@@ -945,7 +946,7 @@ export default function MCPPluginsPage() {
                             {/* 显示最后错误信息 */}
                             {plugin.last_error && (
                               <Text type="danger" style={{ fontSize: isMobile ? '11px' : '12px' }}>
-                                错误: {plugin.last_error}
+                                错误: {progressText(plugin.last_error)}
                               </Text>
                             )}
                           </Space>

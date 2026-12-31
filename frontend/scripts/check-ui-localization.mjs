@@ -24,8 +24,9 @@ for (const locale of ['vi-VN','en-US']) {
 }
 // Progress messages: run the real translator on every message with values filled in.
 const progress = JSON.parse(fs.readFileSync('src/i18n/progress.json','utf8'));
-const translator = ts.transpile(fs.readFileSync('src/i18n/progress.ts','utf8').replace(/^import .*$/gm,'').replace('export function','function'), {target:ts.ScriptTarget.ES2022});
-const progressText = locale => new Function('entries','getLanguage','displayText',translator+'\nreturn progressText;')(progress,()=>locale,text=>text);
+const translator = ts.transpile(fs.readFileSync('src/i18n/progress.ts','utf8').replace(/^import .*$/gm,'').replace(/^export /gm,''), {target:ts.ScriptTarget.ES2022});
+const translate = locale => new Function('entries','getLanguage','displayText',translator+'\nreturn { progressText, localizeErrorBody };')(progress,()=>locale,text=>text);
+const progressText = locale => translate(locale).progressText;
 const fill = (text, values) => text.replace(/\{(\d+)\}/g,(_,index)=>values[index]);
 for (const locale of ['vi-VN','en-US']) {
   const show = progressText(locale);
@@ -47,5 +48,13 @@ assert.equal(vi('第3章分析失败: Error code: 500\nline 2'),'Phân tích ch�
 assert.equal(vi('已处理末3章 2/3 个章节结构...'),'Đã xử lý cấu trúc 3 chương cuối: 2/3 chương...');
 for (const text of ['Đang viết...','{"failed_steps":[{"error":"超时"}]}','没有译文的消息','',null]) assert.equal(vi(text),text??'');
 assert.equal(progressText('zh-CN')('任务失败: 项目不存在'),'任务失败: 项目不存在');
+// Error reasons: a value can be a field name or another reason.
+assert.equal(vi('公告标题不能超过 120 个字符'),'Tiêu đề thông báo không được dài quá 120 ký tự');
+assert.equal(vi('修改目标已变化：当前项目中未找到指定角色'),'Nội dung cần sửa đã thay đổi: Không tìm thấy nhân vật đã chọn trong dự án này');
+assert.equal(vi('AI生成格式错误（选项数量不足，至少需要3个，当前只有1个），已自动重试3次'),'AI tạo sai định dạng (không đủ lựa chọn, cần ít nhất 3 nhưng chỉ có 1), đã tự thử 3 lần');
+assert.equal(vi('获取伏笔列表失败: 404: 角色不存在'),'Không tải được danh sách tình tiết cài cắm: Không tìm thấy nhân vật');
+const body = { detail: '角色不存在', errors: [{ msg: '角色不存在' }], id: 7 };
+assert.deepEqual(translate('en-US').localizeErrorBody(body),{ detail: 'Character not found', errors: [{ msg: '角色不存在' }], id: 7 });
+for (const other of [undefined, null, 'text', { detail: [{ loc: ['title'] }] }]) assert.deepEqual(translate('vi-VN').localizeErrorBody(other),other);
 console.log('progress messages',Object.keys(progress).length);
 console.log('Localization extraction and seed checks passed');

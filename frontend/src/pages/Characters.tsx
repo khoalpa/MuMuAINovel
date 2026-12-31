@@ -1,3 +1,4 @@
+import { progressText } from '../i18n/progress';
 import { useState, useEffect, useRef } from 'react';
 import { Button, Modal, Form, Input, Select, message, Row, Col, Empty, Tabs, Divider, Typography, Space, InputNumber, Checkbox, theme } from 'antd';
 import { ThunderboltOutlined, UserOutlined, TeamOutlined, PlusOutlined, ExportOutlined, ImportOutlined, DownloadOutlined } from '@ant-design/icons';
@@ -174,9 +175,6 @@ export default function Characters() {
           onResult: (data) => {
             console.log('角色生成完成:', data);
           },
-          onError: (error) => {
-            message.error(`生成失败: ${error}`);
-          },
           onComplete: () => {
             setProgress(100);
             setProgressMessage('生成完成！');
@@ -189,8 +187,7 @@ export default function Characters() {
       Modal.destroyAll();
       await refreshCharacters();
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : 'AI生成失败';
-      message.error(errorMessage);
+      message.error(error instanceof Error ? `生成失败: ${error.message}` : 'AI生成失败');
     } finally {
       setTimeout(() => {
         setIsGenerating(false);
@@ -228,9 +225,6 @@ export default function Characters() {
           onResult: (data) => {
             console.log('组织生成完成:', data);
           },
-          onError: (error) => {
-            message.error(`生成失败: ${error}`);
-          },
           onComplete: () => {
             setProgress(100);
             setProgressMessage('生成完成！');
@@ -243,8 +237,7 @@ export default function Characters() {
       Modal.destroyAll();
       await refreshCharacters();
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : 'AI生成失败';
-      message.error(errorMessage);
+      message.error(error instanceof Error ? `生成失败: ${error.message}` : 'AI生成失败');
     } finally {
       setTimeout(() => {
         setIsGenerating(false);
@@ -391,7 +384,7 @@ export default function Characters() {
           content: (
             <div>
               {validation.errors.map((error, index) => (
-                <div key={index} style={{ color: token.colorError }}>• {error}</div>
+                <div key={index} style={{ color: token.colorError }}>• {progressText(error)}</div>
               ))}
             </div>
           ),
@@ -419,7 +412,7 @@ export default function Characters() {
                 <p style={{ color: token.colorWarning }}><strong>⚠️ 警告:</strong></p>
                 <ul style={{ marginLeft: 20 }}>
                   {validation.warnings.map((warning, index) => (
-                    <li key={index} style={{ color: token.colorWarning }}>{warning}</li>
+                    <li key={index} style={{ color: token.colorWarning }}>{progressText(warning)}</li>
                   ))}
                 </ul>
               </>
@@ -478,7 +471,7 @@ export default function Characters() {
                         <p style={{ color: token.colorWarning }}>⚠️ 警告:</p>
                         <ul style={{ marginLeft: 20 }}>
                           {result.warnings.map((warning, index) => (
-                            <li key={index} style={{ color: token.colorWarning }}>{warning}</li>
+                            <li key={index} style={{ color: token.colorWarning }}>{progressText(warning)}</li>
                           ))}
                         </ul>
                       </>
@@ -489,7 +482,7 @@ export default function Characters() {
                         <p style={{ color: token.colorError }}>❌ 失败: {result.statistics.errors} 个</p>
                         <ul style={{ marginLeft: 20 }}>
                           {result.details.errors.map((error, index) => (
-                            <li key={index} style={{ color: token.colorError }}>{error}</li>
+                            <li key={index} style={{ color: token.colorError }}>{progressText(error)}</li>
                           ))}
                         </ul>
                       </>
@@ -502,7 +495,7 @@ export default function Characters() {
               await refreshCharacters();
               setIsImportModalOpen(false);
             } else {
-              message.error(result.message || '导入失败');
+              message.error(progressText(result.message) || '导入失败');
             }
           } catch (error: unknown) {
             const apiError = error as ApiError;

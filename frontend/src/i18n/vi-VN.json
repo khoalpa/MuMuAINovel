@@ -1909,7 +1909,6 @@
   "请尽快在后续章节中回收这些伏笔，或调整计划回收章节": "Hãy giải đáp các tình tiết này trong những chương tiếp theo hoặc điều chỉnh chương dự kiến giải đáp",
   "请按顺序展开大纲": "Mở rộng dàn ý theo thứ tự",
   "请描述您希望如何重写这段内容，例如：&#10;- 让描写更加生动细腻&#10;- 增加环境氛围描写&#10;- 加强角色心理活动&#10;- 改变叙事节奏，更加紧凑&#10;- 添加对话内容": "Mô tả cách bạn muốn viết lại đoạn này. Ví dụ:\n- Miêu tả sinh động và tinh tế hơn\n- Khắc họa rõ hơn không khí xung quanh\n- Đào sâu nội tâm nhân vật\n- Đẩy nhanh nhịp kể\n- Thêm lời thoại",
-  "请求失败: {0}": "Yêu cầu thất bại: {0}",
   "请求失败，请检查 AI 配置": "Yêu cầu thất bại, vui lòng kiểm tra cấu hình AI",
   "请确认新密码": "Xác nhận mật khẩu mới",
   "请耐心等待，完成后将自动跳转。": "Vui lòng chờ đợi, sau khi hoàn thành sẽ tự động chuyển hướng",
@@ -2510,5 +2509,11 @@
   "世界观生成失败: {0}": "Tạo thế giới truyện thất bại: {0}",
   "职业体系生成失败: {0}": "Tạo hệ thống nghề nghiệp thất bại: {0}",
   "角色生成失败: {0}": "Tạo nhân vật thất bại: {0}",
-  "大纲生成失败: {0}": "Tạo dàn ý thất bại: {0}"
+  "大纲生成失败: {0}": "Tạo dàn ý thất bại: {0}",
+  "创建任务失败": "Không tạo được tác vụ",
+  "创建后台任务失败: {0}": "Không tạo được tác vụ nền: {0}",
+  "创建章节生成任务失败": "Không tạo được tác vụ viết chương",
+  "请检查网络连接": "Hãy kiểm tra kết nối mạng",
+  "请确认后端服务是否正常运行": "Hãy kiểm tra máy chủ của ứng dụng có đang chạy không",
+  "未知项目": "Dự án chưa có tên"
 }

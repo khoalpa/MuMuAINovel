@@ -69,10 +69,6 @@ export default function WorldSetting() {
                 };
                 setNewWorldData(newData);
               },
-              onError: (errorMsg: string) => {
-                console.error('重新生成失败:', errorMsg);
-                message.error(errorMsg || '重新生成失败，请重试');
-              },
               onComplete: () => {
                 setIsRegenerating(false);
                 setRegenerateProgress(0);
@@ -84,7 +80,7 @@ export default function WorldSetting() {
           );
         } catch (error) {
           console.error('重新生成出错:', error);
-          message.error('重新生成出错，请重试');
+          message.error(error instanceof Error ? '重新生成失败: ' + error.message : '重新生成失败，请重试');
           setIsRegenerating(false);
           setRegenerateProgress(0);
           setRegenerateMessage('');

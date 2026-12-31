@@ -1,3 +1,4 @@
+import { progressText } from '../i18n/progress';
 import { useState, useEffect } from 'react';
 import { Card, Form, Input, Button, Select, Slider, InputNumber, message, Space, Typography, Spin, Modal, Alert, Grid, Tabs, List, Tag, Popconfirm, Empty, Row, Col, Switch, theme } from 'antd';
 import { SaveOutlined, DeleteOutlined, ReloadOutlined, InfoCircleOutlined, CheckCircleOutlined, CloseCircleOutlined, ThunderboltOutlined, PlusOutlined, EditOutlined, CopyOutlined, WarningOutlined, PictureOutlined } from '@ant-design/icons';
@@ -437,7 +438,7 @@ export default function SettingsPage() {
       if (result.success) {
         message.success('封面图片接口测试成功');
       } else {
-        message.error(result.message || '封面图片接口测试失败');
+        message.error(progressText(result.message) || '封面图片接口测试失败');
       }
     } catch (error) {
       console.error('封面图片接口测试失败:', error);
@@ -538,7 +539,7 @@ export default function SettingsPage() {
         message: '测试请求失败',
         error: errorMsg,
         error_type: 'RequestError',
-        suggestions: ['请检查网络连接', '请确认后端服务是否正常运行']
+        suggestions: [progressText('请检查网络连接'), progressText('请确认后端服务是否正常运行')]
       });
       setShowTestResult(true);
     } finally {
@@ -890,7 +891,7 @@ export default function SettingsPage() {
             <div style={{ padding: '8px 0' }}>
               <div style={{ marginBottom: 16 }}>
                 <Alert
-                  message={result.message || 'API 测试失败'}
+                  message={progressText(result.message) || 'API 测试失败'}
                   type="error"
                   showIcon
                 />
@@ -906,7 +907,7 @@ export default function SettingsPage() {
                 }}>
                   <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>错误信息:</Text>
                   <Text style={{ fontSize: 13, color: token.colorError, fontFamily: 'monospace', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
-                    {result.error}
+                    {progressText(result.error)}
                   </Text>
                 </div>
               )}
@@ -922,7 +923,7 @@ export default function SettingsPage() {
                   <Text strong style={{ fontSize: 14, display: 'block', marginBottom: 8 }}>💡 建议:</Text>
                   <ul style={{ margin: 0, paddingLeft: 20, fontSize: 13 }}>
                     {result.suggestions.map((s, i) => (
-                      <li key={i} style={{ marginBottom: 4 }}>{s}</li>
+                      <li key={i} style={{ marginBottom: 4 }}>{progressText(s)}</li>
                     ))}
                   </ul>
                 </div>
@@ -1537,7 +1538,7 @@ export default function SettingsPage() {
                                     <CloseCircleOutlined style={{ color: token.colorError, fontSize: isMobile ? '16px' : '18px' }} />
                                   )}
                                   <span style={{ fontSize: isMobile ? '14px' : '16px', fontWeight: 500 }}>
-                                    {testResult.message}
+                                    {progressText(testResult.message)}
                                   </span>
                                 </Space>
                               }
@@ -1578,7 +1579,7 @@ export default function SettingsPage() {
                                           border: `1px solid ${token.colorErrorBorder}`,
                                           color: token.colorError
                                         }}>
-                                          <strong>错误信息:</strong> {testResult.error}
+                                          <strong>错误信息:</strong> {progressText(testResult.error)}
                                         </div>
                                       )}
                                       {testResult.error_type && (
@@ -1598,7 +1599,7 @@ export default function SettingsPage() {
                                             color: token.colorTextSecondary
                                           }}>
                                             {testResult.suggestions.map((suggestion, index) => (
-                                              <li key={index} style={{ marginBottom: '4px' }}>{suggestion}</li>
+                                              <li key={index} style={{ marginBottom: '4px' }}>{progressText(suggestion)}</li>
                                             ))}
                                           </ul>
                                         </div>
