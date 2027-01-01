@@ -37,6 +37,7 @@ import {
 import { adminApi } from '../services/api';
 import type { User } from '../types';
 import UserMenu from '../components/UserMenu';
+import { getLanguage, t } from '../i18n/runtime';
 
 const { Title, Text } = Typography;
 
@@ -375,7 +376,7 @@ export default function UserManagement() {
       width: 180,
       sorter: true,
       sortOrder: sortField === 'created_at' ? sortOrder : null,
-      render: (date: string) => date ? new Date(date).toLocaleString('zh-CN') : '-',
+      render: (date: string) => date ? new Date(date).toLocaleString(getLanguage()) : '-',
     },
     {
       title: '最后登录',
@@ -384,7 +385,7 @@ export default function UserManagement() {
       width: 180,
       sorter: true,
       sortOrder: sortField === 'last_login' ? sortOrder : null,
-      render: (date: string) => date ? new Date(date).toLocaleString('zh-CN') : '从未登录',
+      render: (date: string) => date ? new Date(date).toLocaleString(getLanguage()) : t('从未登录'),
     },
     {
       title: '操作',

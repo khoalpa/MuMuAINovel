@@ -2494,5 +2494,7 @@
   "供本地 Stable Diffusion 绘制不含文字的封面插图，书名由应用排印到图上": "Prompt for the local Stable Diffusion to paint a cover without lettering; the app sets the title on it.",
   "基于 {0} 的 MuMuAINovel": "Based on MuMuAINovel by {0}",
   "AI Novel 创作助手请求失败": "The request to the AI Novel writing assistant failed",
-  "无法读取 AI Novel 创作助手响应流": "Couldn’t read the AI Novel writing assistant’s response"
+  "无法读取 AI Novel 创作助手响应流": "Couldn’t read the AI Novel writing assistant’s response",
+  "未设置时间": "No time set",
+  "时间格式异常": "Invalid time"
 }

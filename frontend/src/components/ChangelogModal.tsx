@@ -21,6 +21,7 @@ import {
   clearChangelogCache,
   type ChangelogEntry,
 } from '../services/changelogService';
+import { getLanguage } from '../i18n/runtime';
 
 interface ChangelogModalProps {
   visible: boolean;
@@ -112,16 +113,18 @@ export default function ChangelogModal({ visible, onClose }: ChangelogModalProps
     const now = new Date();
     const diffDays = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
 
-    if (diffDays === 0) return '今天';
-    if (diffDays === 1) return '昨天';
-    if (diffDays < 7) return `${diffDays} 天前`;
+    const locale = getLanguage();
+    if (diffDays < 7) {
+      const text = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(-diffDays, 'day');
+      return text[0].toUpperCase() + text.slice(1);
+    }
 
-    return date.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
+    return date.toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric' });
   };
 
   // 格式化时间
   const formatTime = (dateStr: string) => {
-    return new Date(dateStr).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+    return new Date(dateStr).toLocaleTimeString(getLanguage(), { hour: '2-digit', minute: '2-digit' });
   };
 
   return (

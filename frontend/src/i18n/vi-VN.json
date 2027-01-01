@@ -2494,5 +2494,7 @@
   "供本地 Stable Diffusion 绘制不含文字的封面插图，书名由应用排印到图上": "Prompt để Stable Diffusion trên máy vẽ tranh bìa không có chữ; ứng dụng tự ghép tên truyện lên tranh.",
   "基于 {0} 的 MuMuAINovel": "Dựa trên MuMuAINovel của {0}",
   "AI Novel 创作助手请求失败": "Yêu cầu tới trợ lý sáng tác AI Novel thất bại",
-  "无法读取 AI Novel 创作助手响应流": "Không đọc được phản hồi của trợ lý sáng tác AI Novel"
+  "无法读取 AI Novel 创作助手响应流": "Không đọc được phản hồi của trợ lý sáng tác AI Novel",
+  "未设置时间": "Chưa đặt thời gian",
+  "时间格式异常": "Thời gian không hợp lệ"
 }

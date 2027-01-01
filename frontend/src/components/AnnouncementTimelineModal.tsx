@@ -12,6 +12,7 @@ import {
 } from '@ant-design/icons';
 import type { Announcement, AnnouncementLevel } from '../types';
 import MarkdownRenderer from './MarkdownRenderer';
+import { getLanguage, t } from '../i18n/runtime';
 
 const { Paragraph, Text, Title } = Typography;
 
@@ -32,10 +33,10 @@ const levelConfig: Record<AnnouncementLevel, { color: string; label: string; ico
 };
 
 const formatDateTime = (value?: string | null) => {
-  if (!value) return '未设置时间';
+  if (!value) return t('未设置时间');
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '时间格式异常';
-  return date.toLocaleString('zh-CN', {
+  if (Number.isNaN(date.getTime())) return t('时间格式异常');
+  return date.toLocaleString(getLanguage(), {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
