@@ -408,8 +408,8 @@
   "智能小说创作助手": "AI novel writing assistant",
   "主页": "Home",
   "返回首页": "Back to home",
-  "查看更新日志": "View changelog",
-  "更新日志": "Changelog",
+  "查看原项目更新日志": "View the original project’s changelog",
+  "MuMuAINovel 更新日志（原项目）": "MuMuAINovel changelog (original project)",
   "注册成功，已自动登录": "Registration complete. You’re signed in.",
   "密码重置成功": "Password reset successfully",
   "获取授权地址失败，请稍后重试": "Couldn’t get the authorization URL. Please try again later.",
@@ -1000,7 +1000,7 @@
   "发布状态": "Publication status",
   "发布者：": "Publisher:",
   "发现改进建议": "Find improvement suggestions",
-  "发现新版本 v{0}，点击查看": "Found new version v{0}, click to view",
+  "原项目 MuMuAINovel 已发布 v{0}，点击查看": "The original project, MuMuAINovel, released v{0}. Click to view",
   "发送测试邮件": "Send test email",
   "取消任务失败": "Task cancellation failed",
   "取消点赞": "Unlike",
@@ -2154,7 +2154,7 @@
   "💡 建议使用序号": "💡 Use numbered lists",
   "💡 情节要点": "💡 Key plot points",
   "💡 提示：您也可以使用「批量展开」功能，系统会自动按顺序处理所有大纲。": "💡 Use “Batch expansion” to process all outlines automatically in order.",
-  "💡 提示：每次打开窗口时自动获取最新更新日志，数据来源于 GitHub 提交历史": "💡 Tip: The latest update log is automatically retrieved each time you open the window, data sourced from GitHub commit history",
+  "💡 提示：以上是原项目 MuMuAINovel 的 GitHub 提交记录，AI Novel 不一定包含这些更新。每次打开窗口时自动获取最新记录": "💡 Tip: These are the GitHub commits of the original project, MuMuAINovel. AI Novel may not include them. The list is refreshed each time you open this window.",
   "💡 解决建议:": "💡 Resolution suggestions:",
   "💡 请前往「组织管理」页面添加或管理组织成员": "💡 Please go to the \"Organization Management\" page to add or manage organization members",
   "💫 情感基调：": "💫 Emotional tone:",
@@ -2492,5 +2492,7 @@
   "需要 NVIDIA 显卡，并用 docker-compose.cover.yml 启动 sd-server。模型只绘制插图，书名由应用排印到封面上。首次生成需加载模型，耗时较长。": "Needs an NVIDIA GPU and the sd-server service from docker-compose.cover.yml. The model only paints the picture and the app sets the title on it. The first cover takes longer because the model has to load.",
   "小说封面插图（本地模型）": "Novel cover art (local model)",
   "供本地 Stable Diffusion 绘制不含文字的封面插图，书名由应用排印到图上": "Prompt for the local Stable Diffusion to paint a cover without lettering; the app sets the title on it.",
-  "基于 {0} 的 MuMuAINovel": "Based on MuMuAINovel by {0}"
+  "基于 {0} 的 MuMuAINovel": "Based on MuMuAINovel by {0}",
+  "AI Novel 创作助手请求失败": "The request to the AI Novel writing assistant failed",
+  "无法读取 AI Novel 创作助手响应流": "Couldn’t read the AI Novel writing assistant’s response"
 }

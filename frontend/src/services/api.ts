@@ -1464,7 +1464,7 @@ export const projectAgentApi = {
       signal,
     });
     if (!response.ok) throw new Error(await httpErrorText(response));
-    if (!response.body) throw new Error('无法读取 AI Novel 创作助手响应流');
+    if (!response.body) throw new Error(t('无法读取 AI Novel 创作助手响应流'));
 
     const reader = response.body.getReader();
     const decoder = new TextDecoder();

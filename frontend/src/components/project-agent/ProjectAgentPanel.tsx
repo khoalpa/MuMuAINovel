@@ -392,7 +392,7 @@ export default function ProjectAgentPanel({
         )));
       } else {
         // A dropped connection arrives as a TypeError with the browser's own English text.
-        const detail = error instanceof TypeError ? connectionLostText() : (error as Error).message || 'AI Novel 创作助手请求失败';
+        const detail = error instanceof TypeError ? connectionLostText() : (error as Error).message || t('AI Novel 创作助手请求失败');
         message.error(detail);
         setMessages(items => items.map(item => (
           (item.id === streamAssistantId || item.id === assistantId) && !item.content

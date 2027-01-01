@@ -408,8 +408,8 @@
   "智能小说创作助手": "Trợ lý sáng tác tiểu thuyết thông minh",
   "主页": "Trang chủ",
   "返回首页": "Về trang chủ",
-  "查看更新日志": "Xem nhật ký cập nhật",
-  "更新日志": "Nhật ký cập nhật",
+  "查看原项目更新日志": "Xem nhật ký cập nhật của dự án gốc",
+  "MuMuAINovel 更新日志（原项目）": "Nhật ký cập nhật MuMuAINovel (dự án gốc)",
   "注册成功，已自动登录": "Đăng ký thành công. Bạn đã đăng nhập.",
   "密码重置成功": "Đã đặt lại mật khẩu",
   "获取授权地址失败，请稍后重试": "Không lấy được liên kết xác thực. Vui lòng thử lại sau.",
@@ -1000,7 +1000,7 @@
   "发布状态": "Trạng thái xuất bản",
   "发布者：": "Người phát hành:",
   "发现改进建议": "Khám phá đề xuất cải tiến",
-  "发现新版本 v{0}，点击查看": "Phát hiện phiên bản mới v{0}, vui lòng xem",
+  "原项目 MuMuAINovel 已发布 v{0}，点击查看": "Dự án gốc MuMuAINovel đã ra bản v{0}, nhấn để xem",
   "发送测试邮件": "Gửi email kiểm thử",
   "取消任务失败": "Hủy nhiệm vụ thất bại",
   "取消点赞": "Bỏ thích",
@@ -2154,7 +2154,7 @@
   "💡 建议使用序号": "💡 Sử dụng số thứ tự",
   "💡 情节要点": "💡 Điểm chính của cốt truyện",
   "💡 提示：您也可以使用「批量展开」功能，系统会自动按顺序处理所有大纲。": "💡 Dùng “Triển khai hàng loạt” để hệ thống tự xử lý lần lượt tất cả dàn ý.",
-  "💡 提示：每次打开窗口时自动获取最新更新日志，数据来源于 GitHub 提交历史": "💡 Lưu ý: Mỗi lần mở cửa sổ sẽ tự động lấy nhật ký cập nhật mới nhất, dữ liệu lấy từ lịch sử gửi lên GitHub",
+  "💡 提示：以上是原项目 MuMuAINovel 的 GitHub 提交记录，AI Novel 不一定包含这些更新。每次打开窗口时自动获取最新记录": "💡 Lưu ý: Đây là lịch sử commit trên GitHub của dự án gốc MuMuAINovel, AI Novel chưa chắc đã có các cập nhật này. Danh sách được tải mới mỗi lần bạn mở cửa sổ.",
   "💡 解决建议:": "💡 Đề xuất giải quyết:",
   "💡 请前往「组织管理」页面添加或管理组织成员": "💡 Vui lòng truy cập trang \"Quản lý tổ chức\" để thêm hoặc quản lý thành viên tổ chức",
   "💫 情感基调：": "💫 Tính cách cảm xúc:",
@@ -2492,5 +2492,7 @@
   "需要 NVIDIA 显卡，并用 docker-compose.cover.yml 启动 sd-server。模型只绘制插图，书名由应用排印到封面上。首次生成需加载模型，耗时较长。": "Cần GPU NVIDIA và dịch vụ sd-server chạy bằng docker-compose.cover.yml. Mô hình chỉ vẽ tranh, ứng dụng tự ghép tên truyện lên bìa. Lần tạo đầu lâu hơn vì phải nạp mô hình.",
   "小说封面插图（本地模型）": "Tranh bìa tiểu thuyết (mô hình cục bộ)",
   "供本地 Stable Diffusion 绘制不含文字的封面插图，书名由应用排印到图上": "Prompt để Stable Diffusion trên máy vẽ tranh bìa không có chữ; ứng dụng tự ghép tên truyện lên tranh.",
-  "基于 {0} 的 MuMuAINovel": "Dựa trên MuMuAINovel của {0}"
+  "基于 {0} 的 MuMuAINovel": "Dựa trên MuMuAINovel của {0}",
+  "AI Novel 创作助手请求失败": "Yêu cầu tới trợ lý sáng tác AI Novel thất bại",
+  "无法读取 AI Novel 创作助手响应流": "Không đọc được phản hồi của trợ lý sáng tác AI Novel"
 }

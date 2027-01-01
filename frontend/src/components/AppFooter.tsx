@@ -38,12 +38,23 @@ export default function AppFooter({ sidebarWidth = 0 }: AppFooterProps) {
     return () => clearTimeout(timer);
   }, []);
 
-  // 点击版本号查看更新
-  const handleVersionClick = () => {
-    if (hasUpdate && releaseUrl) {
-      window.open(releaseUrl, '_blank');
-    }
-  };
+  // 原项目署名。检测到的新版本属于原项目，所以红点标在这里，而不是 AI Novel 的版本号上
+  const upstreamCredit = (
+    <Badge dot={hasUpdate}>
+      <Link
+        href={hasUpdate ? releaseUrl : VERSION_INFO.upstreamUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        title={hasUpdate ? `原项目 MuMuAINovel 已发布 v${latestVersion}，点击查看` : undefined}
+        style={{
+          fontSize: isMobile ? 11 : 12,
+          color: token.colorTextSecondary,
+        }}
+      >
+        {`基于 ${VERSION_INFO.author} 的 MuMuAINovel`}
+      </Link>
+    </Badge>
+  );
 
   // 计算左边距：桌面端有侧边栏时需要偏移
   const leftOffset = isMobile ? 0 : sidebarWidth;
@@ -73,55 +84,50 @@ export default function AppFooter({ sidebarWidth = 0 }: AppFooterProps) {
         }}
       >
         {isMobile ? (
-          // 移动端：紧凑单行布局
-          <div style={{
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            gap: 8,
-            flexWrap: 'wrap'
-          }}>
-            <Badge dot={hasUpdate} offset={[-8, 2]}>
+          // 移动端：两行靠左，右侧留给固定在右下角的语言选择器（LanguagePicker）
+          <div style={{ paddingRight: 126, textAlign: 'left', lineHeight: 1.5 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap' }}>
               <Text
-                onClick={handleVersionClick}
                 style={{
                   fontSize: 11,
                   display: 'flex',
                   alignItems: 'center',
                   gap: 4,
                   color: token.colorPrimary,
-                  cursor: hasUpdate ? 'pointer' : 'default',
                 }}
-                title={hasUpdate ? `发现新版本 v${latestVersion}，点击查看` : '当前版本'}
+                title="当前版本"
               >
                 <strong style={{ color: token.colorText }}>{VERSION_INFO.projectName}</strong>
                 <span>{getVersionString()}</span>
               </Text>
-            </Badge>
-            <Divider type="vertical" style={{ margin: '0 4px', borderColor: token.colorBorder }} />
-            <Link
-              href={VERSION_INFO.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                fontSize: 11,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 4,
-                color: token.colorTextSecondary,
-              }}
-            >
-              <GithubOutlined style={{ fontSize: 12 }} />
-            </Link>
-            <Text
-              style={{
-                fontSize: 10,
-                color: token.colorTextTertiary,
-              }}
-            >
-              <ClockCircleOutlined style={{ fontSize: 10, marginRight: 4 }} />
-              {VERSION_INFO.buildTime}
-            </Text>
+              <Divider type="vertical" style={{ margin: '0 4px', borderColor: token.colorBorder }} />
+              <Link
+                href={VERSION_INFO.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  fontSize: 11,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 4,
+                  color: token.colorTextSecondary,
+                  // index.css 规定移动端链接最小 44px；负边距避免撑高页脚、遮住页面底部内容
+                  margin: '-8px 0',
+                }}
+              >
+                <GithubOutlined style={{ fontSize: 12 }} />
+              </Link>
+              <Text
+                style={{
+                  fontSize: 10,
+                  color: token.colorTextTertiary,
+                }}
+              >
+                <ClockCircleOutlined style={{ fontSize: 10, marginRight: 4 }} />
+                {VERSION_INFO.buildTime}
+              </Text>
+            </div>
+            {upstreamCredit}
           </div>
         ) : (
           // PC端：完整布局
@@ -136,48 +142,22 @@ export default function AppFooter({ sidebarWidth = 0 }: AppFooterProps) {
             }}
           >
             {/* 版本信息 */}
-            <Badge dot={hasUpdate} offset={[-8, 2]}>
-              <Text
-                onClick={handleVersionClick}
-                style={{
-                  fontSize: 12,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  color: token.colorTextSecondary,
-                  textShadow: 'none',
-                  cursor: hasUpdate ? 'pointer' : 'default',
-                  transition: 'all 0.3s',
-                }}
-                onMouseEnter={(e) => {
-                  if (hasUpdate) {
-                    e.currentTarget.style.transform = 'scale(1.05)';
-                  }
-                }}
-                onMouseLeave={(e) => {
-                  if (hasUpdate) {
-                    e.currentTarget.style.transform = 'scale(1)';
-                  }
-                }}
-                title={hasUpdate ? `发现新版本 v${latestVersion}，点击查看` : '当前版本'}
-              >
-                <strong style={{ color: token.colorText }}>{VERSION_INFO.projectName}</strong>
-                <span>{getVersionString()}</span>
-              </Text>
-            </Badge>
-
-            {/* 原项目 */}
-            <Link
-              href={VERSION_INFO.upstreamUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+            <Text
               style={{
                 fontSize: 12,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 6,
                 color: token.colorTextSecondary,
               }}
+              title="当前版本"
             >
-              {`基于 ${VERSION_INFO.author} 的 MuMuAINovel`}
-            </Link>
+              <strong style={{ color: token.colorText }}>{VERSION_INFO.projectName}</strong>
+              <span>{getVersionString()}</span>
+            </Text>
+
+            {/* 原项目 */}
+            {upstreamCredit}
 
             {/* GitHub 链接 */}
             <Link

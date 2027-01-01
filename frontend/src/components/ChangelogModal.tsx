@@ -129,7 +129,7 @@ export default function ChangelogModal({ visible, onClose }: ChangelogModalProps
       title={
         <Space>
           <GithubOutlined />
-          <span>更新日志</span>
+          <span>MuMuAINovel 更新日志（原项目）</span>
           <Button
             type="text"
             size="small"
@@ -299,7 +299,7 @@ export default function ChangelogModal({ visible, onClose }: ChangelogModalProps
         fontSize: '13px',
         color: 'var(--color-primary)',
       }}>
-        💡 提示：每次打开窗口时自动获取最新更新日志，数据来源于 GitHub 提交历史
+        💡 提示：以上是原项目 MuMuAINovel 的 GitHub 提交记录，AI Novel 不一定包含这些更新。每次打开窗口时自动获取最新记录
       </div>
     </Modal >
   );
