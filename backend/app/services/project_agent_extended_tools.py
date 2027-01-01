@@ -184,7 +184,7 @@ class ProjectAgentExtendedTools:
     """扩展工具执行器，所有查询都强制带当前项目条件。"""
 
     CHARACTER_FIELDS = {
-        "name", "age", "gender", "is_organization", "role_type", "personality",
+        "name", "age", "gender", "origin", "is_organization", "role_type", "personality",
         "background", "appearance", "organization_type", "organization_purpose",
         "traits", "avatar_url", "status", "status_changed_chapter",
         "current_state", "state_updated_chapter",

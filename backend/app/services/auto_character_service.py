@@ -11,7 +11,7 @@ from app.services.ai_service import AIService
 from app.services.prompt_service import PromptService
 from app.services.knowledge_service import knowledge_service
 from app.logger import get_logger
-from app.services.character_data import fill_missing_details, identity
+from app.services.character_data import correct_colors, fill_missing_details, identity, settle_origins
 from app.services.prompt_language import clip, tr
 
 logger = get_logger(__name__)
@@ -32,7 +32,7 @@ class AutoCharacterService:
         for char in characters:
             parts = [f"- {char.name}"]
             role_map = {"protagonist": tr("主角"), "supporting": tr("配角"), "antagonist": tr("反派")}
-            about = identity(role_map.get(char.role_type, char.role_type), char.age, char.gender)
+            about = identity(role_map.get(char.role_type, char.role_type), char.age, char.gender, char.origin)
             if about:
                 parts.append(f"({about})")
             if char.personality:
@@ -103,6 +103,7 @@ class AutoCharacterService:
             theme=project.theme or "未设定",
             time_period=project.world_time_period or "未设定",
             location=project.world_location or "未设定",
+            origin=project.people_origin or "未设定",
             atmosphere=project.world_atmosphere or "未设定",
             rules=project.world_rules or "未设定",
             existing_characters=existing_chars_summary + careers_info,
@@ -139,7 +140,9 @@ class AutoCharacterService:
                 logger.warning(f"    ⚠️ AI返回的角色数据缺少name字段，使用规格中的信息")
                 character_data['name'] = spec.get('name', tr("新角色{0}", spec.get('role_description', '')[:10]))
             
+            settle_origins(project, [character_data])
             await fill_missing_details(self.ai_service, project, [character_data], existing_characters)
+            correct_colors(project, [character_data], f"{project.description or ''}\n{json.dumps(spec, ensure_ascii=False)}")
 
             return character_data
             
@@ -223,6 +226,7 @@ class AutoCharacterService:
             name=character_data.get("name", tr("未命名角色")),
             age=str(character_data.get("age", "")),
             gender=character_data.get("gender"),
+            origin=character_data.get("origin"),
             is_organization=is_organization,
             role_type=character_data.get("role_type", "supporting"),
             personality=character_data.get("personality", ""),

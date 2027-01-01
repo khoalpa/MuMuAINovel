@@ -351,6 +351,10 @@
     "vi-VN": "  Giới tính: {0}",
     "en-US": "  Gender: {0}"
   },
+  "  族裔: {0}": {
+    "vi-VN": "  Nguồn gốc: {0}",
+    "en-US": "  Origin: {0}"
+  },
   "  外貌: {0}": {
     "vi-VN": "  Ngoại hình: {0}",
     "en-US": "  Appearance: {0}"
@@ -806,6 +810,10 @@
   "\n项目信息：\n- 书名：{0}\n- 主题：{1}\n- 类型：{2}\n- 时间背景：{3}\n- 地理位置：{4}\n- 氛围基调：{5}\n- 世界规则：{6}\n": {
     "vi-VN": "\nThông tin dự án:\n- Tên truyện: {0}\n- Chủ đề: {1}\n- Thể loại: {2}\n- Thời đại: {3}\n- Địa điểm: {4}\n- Không khí: {5}\n- Quy tắc thế giới: {6}\n",
     "en-US": "\nProject:\n- Title: {0}\n- Theme: {1}\n- Genre: {2}\n- Time period: {3}\n- Location: {4}\n- Atmosphere: {5}\n- World rules: {6}\n"
+  },
+  "\n项目信息：\n- 书名：{0}\n- 主题：{1}\n- 类型：{2}\n- 时间背景：{3}\n- 地理位置：{4}\n- 氛围基调：{5}\n- 世界规则：{6}\n- 人物族裔：{7}\n": {
+    "vi-VN": "\nThông tin dự án:\n- Tên truyện: {0}\n- Chủ đề: {1}\n- Thể loại: {2}\n- Thời đại: {3}\n- Địa điểm: {4}\n- Không khí: {5}\n- Quy tắc thế giới: {6}\n- Nguồn gốc nhân vật: {7}\n",
+    "en-US": "\nProject:\n- Title: {0}\n- Theme: {1}\n- Genre: {2}\n- Time period: {3}\n- Location: {4}\n- Atmosphere: {5}\n- World rules: {6}\n- Origin of the characters: {7}\n"
   },
   "\n用户要求：\n- 角色名称：{0}\n- 角色定位：{1}\n- 背景设定：{2}\n- 其他要求：{3}\n": {
     "vi-VN": "\nYêu cầu của tác giả:\n- Tên nhân vật: {0}\n- Vai trò: {1}\n- Hoàn cảnh: {2}\n- Yêu cầu khác: {3}\n",

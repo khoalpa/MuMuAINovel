@@ -171,6 +171,7 @@ export interface Project {
   world_location?: string;
   world_atmosphere?: string;
   world_rules?: string;
+  people_origin?: string;
   chapter_count?: number;
   narrative_perspective?: string;
   character_count?: number;
@@ -209,6 +210,7 @@ export interface ProjectUpdate {
   world_location?: string;
   world_atmosphere?: string;
   world_rules?: string;
+  people_origin?: string;
   chapter_count?: number;
   narrative_perspective?: string;
   character_count?: number;
@@ -394,6 +396,7 @@ export interface Character {
   name: string;
   age?: string;
   gender?: string;
+  origin?: string;  // 为空时与项目的 people_origin 相同
   is_organization: boolean;
   role_type?: string;
   personality?: string;
@@ -431,6 +434,7 @@ export interface CharacterUpdate {
   name?: string;
   age?: string;
   gender?: string;
+  origin?: string;
   is_organization?: boolean;
   role_type?: string;
   personality?: string;
@@ -477,6 +481,7 @@ export interface Chapter {
   sub_index?: number; // 大纲下的子章节序号
   outline_title?: string; // 大纲标题（从后端联表查询获得）
   outline_order?: number; // 大纲排序序号（从后端联表查询获得）
+  address_issue_count?: number; // 待确认的称呼问题数量（越南语）
   created_at: string;
   updated_at: string;
 }

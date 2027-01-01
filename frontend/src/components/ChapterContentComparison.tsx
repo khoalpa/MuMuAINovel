@@ -5,6 +5,8 @@ import { Modal, Button, Card, Statistic, Row, Col, message, theme } from 'antd';
 import { CheckOutlined, CloseOutlined, SwapOutlined } from '@ant-design/icons';
 import ReactDiffViewer from 'react-diff-viewer-continued';
 import { useThemeMode } from '../theme/useThemeMode';
+import { addressTermsApi } from '../services/api';
+import { isVietnamese } from '../utils/vietnamese';
 
 interface ChapterContentComparisonProps {
   visible: boolean;
@@ -111,6 +113,14 @@ const ChapterContentComparison: React.FC<ChapterContentComparisonProps> = ({
 
       // 延迟触发章节分析，给父组件时间刷新
       setTimeout(async () => {
+        if (isVietnamese(newContent)) {
+          try {
+            await addressTermsApi.check(chapterId);
+            onApply(); // 称呼可能已修正
+          } catch (checkError) {
+            console.error('检查人物称呼失败:', checkError);
+          }
+        }
         try {
           const analysisResponse = await apiFetch(`/api/chapters/${chapterId}/analyze`, {
             method: 'POST',

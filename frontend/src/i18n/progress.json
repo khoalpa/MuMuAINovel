@@ -4742,5 +4742,37 @@
   "AI没有返回外貌描写，请重试": {
     "vi-VN": "AI không trả về phần miêu tả, hãy thử lại",
     "en-US": "The AI returned no description. Please try again"
+  },
+  "正在检查人物称呼...": {
+    "vi-VN": "Đang kiểm tra xưng hô...",
+    "en-US": "Checking forms of address..."
+  },
+  "请填写自称和对对方的称呼": {
+    "vi-VN": "Hãy điền từ tự xưng và từ gọi người nghe",
+    "en-US": "Enter what the speaker calls themselves and the listener"
+  },
+  "请选择两个不同的角色": {
+    "vi-VN": "Hãy chọn hai nhân vật khác nhau",
+    "en-US": "Select two different characters"
+  },
+  "称呼设定不存在": {
+    "vi-VN": "Không tìm thấy thiết lập xưng hô",
+    "en-US": "Forms of address not found"
+  },
+  "故事中没有这位亲属，或其档案已存在": {
+    "vi-VN": "Truyện không nhắc đến người thân này, hoặc hồ sơ đã có",
+    "en-US": "The story does not mention this relative, or the profile already exists"
+  },
+  "称呼检查只适用于越南语正文": {
+    "vi-VN": "Chỉ kiểm tra được xưng hô trong nội dung tiếng Việt",
+    "en-US": "Forms of address can only be checked in Vietnamese text"
+  },
+  "检查期间章节内容已更改，请重新检查": {
+    "vi-VN": "Nội dung chương đã thay đổi trong lúc kiểm tra, hãy kiểm tra lại",
+    "en-US": "The chapter was changed during the check. Check again"
+  },
+  "这句对白已被修改或删除": {
+    "vi-VN": "Câu thoại này đã được sửa hoặc xóa",
+    "en-US": "This line has been changed or deleted"
   }
 }

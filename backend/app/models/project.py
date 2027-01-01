@@ -39,6 +39,7 @@ class Project(Base):
     cover_request = Column(Text, comment="最近一次确认的封面选项(JSON)：角色和组织，以及用户修改过的提示词")
     cover_status = Column(String(20), default="none", nullable=False, comment="封面状态: none/generating/ready/failed")
     cover_error = Column(Text, comment="最近一次封面生成失败原因")
+    people_origin = Column(String(100), comment="人物的族裔，角色没有单独填写时使用，供外貌描写和图像使用")
     picture_style = Column(Text, comment="角色和场景图像的画风，为空时使用默认画风")
     cover_updated_at = Column(DateTime, comment="最近一次封面生成成功时间")
     

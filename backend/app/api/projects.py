@@ -32,6 +32,7 @@ from app.schemas.import_export import (
 from app.services.import_export_service import ImportExportService
 from app.services.memory_service import memory_service
 from app.models.scene_picture import ScenePicture
+from app.models.address_term import AddressTerm
 from app.services.portrait_service import delete_pictures
 from app.services.scene_picture_service import delete_project_pictures
 from app.logger import get_logger
@@ -312,6 +313,7 @@ async def delete_project(
         logger.debug(f"删除故事记忆数: {story_memories_result.rowcount}")
         
         await db.execute(delete(ScenePicture).where(ScenePicture.project_id == project_id))
+        await db.execute(delete(AddressTerm).where(AddressTerm.project_id == project_id))
 
         # 9. 删除章节（会级联删除 PlotAnalysis）
         chapters_result = await db.execute(

@@ -34,6 +34,7 @@ from app.schemas.import_export import (
     ImportResult
 )
 from app.logger import get_logger
+from app.services.address_terms import export_terms, import_terms
 from app.services.prompt_language import count_words
 from app.services.portrait_service import export_picture, import_picture
 from app.services.scene_picture_service import export_scene_pictures, import_scene_pictures
@@ -97,6 +98,7 @@ class ImportExportService:
             "narrative_perspective": project.narrative_perspective,
             "character_count": project.character_count,
             "outline_mode": project.outline_mode,
+            "people_origin": project.people_origin,
             "picture_style": project.picture_style,
             "user_id": project.user_id,
             "created_at": project.created_at.isoformat() if project.created_at else None,
@@ -173,6 +175,7 @@ class ImportExportService:
             characters=characters,
             outlines=outlines,
             relationships=relationships,
+            address_terms=await export_terms(project_id, db),
             organizations=organizations,
             organization_members=org_members,
             writing_styles=writing_styles,
@@ -255,6 +258,7 @@ class ImportExportService:
                 name=char.name,
                 age=char.age,
                 gender=char.gender,
+                origin=char.origin,
                 is_organization=char.is_organization or False,
                 role_type=char.role_type,
                 personality=char.personality,
@@ -744,6 +748,7 @@ class ImportExportService:
                 narrative_perspective=project_data.get("narrative_perspective"),
                 character_count=project_data.get("character_count"),
                 outline_mode=project_data.get("outline_mode", "one-to-many"),  # ✅ 导入大纲模式，默认为一对多
+                people_origin=project_data.get("people_origin"),
                 picture_style=project_data.get("picture_style"),
                 current_words=project_data.get("current_words", 0),  # 保留原项目的字数
                 wizard_step=4,  # 导入的项目设置为向导完成状态
@@ -787,6 +792,7 @@ class ImportExportService:
                 new_project.id, data.get("relationships", []), char_mapping, db
             )
             statistics["relationships"] = relationships_count
+            import_terms(new_project.id, data.get("address_terms", []), char_mapping, db)
             logger.info(f"导入关系数: {relationships_count}")
             
             # 导入组织详情
@@ -938,6 +944,7 @@ class ImportExportService:
                 name=char_data.get("name"),
                 age=char_data.get("age"),
                 gender=char_data.get("gender"),
+                origin=char_data.get("origin"),
                 is_organization=char_data.get("is_organization", False),
                 role_type=char_data.get("role_type"),
                 personality=char_data.get("personality"),
@@ -1443,6 +1450,7 @@ class ImportExportService:
                 "name": char.name,
                 "age": char.age,
                 "gender": char.gender,
+                "origin": char.origin,
                 "is_organization": char.is_organization or False,
                 "role_type": char.role_type,
                 "personality": char.personality,
@@ -1590,6 +1598,7 @@ class ImportExportService:
                         name=name,
                         age=char_data.get("age"),
                         gender=char_data.get("gender"),
+                        origin=char_data.get("origin"),
                         is_organization=is_organization,
                         role_type=char_data.get("role_type"),
                         personality=char_data.get("personality"),

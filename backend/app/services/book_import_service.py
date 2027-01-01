@@ -20,9 +20,10 @@ from app.config import settings as app_settings
 from app.database import get_engine
 from app.logger import get_logger
 from app.services.career_data import clean_career_system
-from app.services.character_data import fill_missing_details
+from app.services.character_data import fill_missing_details, settle_origins
 from app.services.json_helper import as_text
 from app.models.scene_picture import ScenePicture
+from app.models.address_term import AddressTerm
 from app.services.portrait_service import delete_pictures
 from app.services.scene_picture_service import delete_project_pictures
 from app.services.prompt_language import clip, count_words, localized, premise, tr
@@ -713,6 +714,7 @@ class BookImportService:
             project.world_location = world_location
             project.world_atmosphere = world_atmosphere
             project.world_rules = world_rules
+            project.people_origin = None
 
         await self._ensure_project_default_style(db=db, project_id=project.id)
         return project
@@ -727,6 +729,7 @@ class BookImportService:
         char_ids_result = await db.execute(select(Character.id).where(Character.project_id == project_id))
         char_ids = [row[0] for row in char_ids_result.fetchall()]
 
+        await db.execute(delete(AddressTerm).where(AddressTerm.project_id == project_id))
         await db.execute(delete(CharacterRelationship).where(CharacterRelationship.project_id == project_id))
         await db.execute(delete(OrganizationMember).where(OrganizationMember.character_id.in_(char_ids)))
         await db.execute(delete(Organization).where(Organization.project_id == project_id))
@@ -1931,6 +1934,7 @@ class BookImportService:
             rules=project.world_rules or "未设定",
             theme=project.theme or "未设定",
             genre=project.genre or "未设定",
+            origin=project.people_origin or "未设定",
             requirements=premise(project.description) + requirements,
         )
 
@@ -1951,6 +1955,7 @@ class BookImportService:
         # 预加载角色/组织，便于去重和兼容 append 场景的名称引用
         existing_chars_result = await db.execute(select(Character).where(Character.project_id == project.id))
         existing_chars = existing_chars_result.scalars().all()
+        settle_origins(project, generated_entities)
         await fill_missing_details(ai_service, project, generated_entities, existing_chars)
         existing_names = {c.name for c in existing_chars}
         character_name_to_obj: dict[str, Character] = {c.name: c for c in existing_chars}
@@ -2002,6 +2007,7 @@ class BookImportService:
                 name=raw_name[:100],
                 age=(str(item.get("age")) if item.get("age") is not None else None) if not is_organization else None,
                 gender=item.get("gender") if not is_organization else None,
+                origin=item.get("origin") if not is_organization else None,
                 is_organization=is_organization,
                 role_type=(item.get("role_type") or "supporting")[:50],
                 personality=item.get("personality"),

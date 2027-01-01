@@ -3,7 +3,7 @@ import { progressText } from '../i18n/progress';
 import { displayText, t, joinList } from '../i18n/runtime';
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { List, Button, Modal, Form, Input, Select, message, Empty, Space, Badge, Tag, Card, InputNumber, Alert, Radio, Descriptions, Collapse, Popconfirm, Pagination, theme } from 'antd';
-import { EditOutlined, FileTextOutlined, ThunderboltOutlined, LockOutlined, DownloadOutlined, SettingOutlined, FundOutlined, SyncOutlined, CheckCircleOutlined, CloseCircleOutlined, RocketOutlined, StopOutlined, InfoCircleOutlined, CaretRightOutlined, DeleteOutlined, BookOutlined, FormOutlined, PictureOutlined, PlusOutlined, ReadOutlined } from '@ant-design/icons';
+import { EditOutlined, FileTextOutlined, ThunderboltOutlined, LockOutlined, DownloadOutlined, SettingOutlined, FundOutlined, SyncOutlined, CheckCircleOutlined, CloseCircleOutlined, RocketOutlined, StopOutlined, InfoCircleOutlined, CaretRightOutlined, DeleteOutlined, BookOutlined, FormOutlined, PictureOutlined, PlusOutlined, ReadOutlined, CommentOutlined } from '@ant-design/icons';
 import { useStore } from '../store';
 import { eventBus, EventNames } from '../store/eventBus';
 import { useChapterSync } from '../store/hooks';
@@ -16,9 +16,11 @@ import ExpansionPlanEditor from '../components/ExpansionPlanEditor';
 import { SSELoadingOverlay } from '../components/SSELoadingOverlay';
 import ChapterReader from '../components/ChapterReader';
 import { ScenePictureModal } from '../components/ScenePictureModal';
+import { AddressCheckModal } from '../components/AddressCheckModal';
 import PartialRegenerateToolbar from '../components/PartialRegenerateToolbar';
 import PartialRegenerateModal from '../components/PartialRegenerateModal';
 import { offerHigherLimit } from '../utils/tokenLimit';
+import { isVietnamese } from '../utils/vietnamese';
 
 const { TextArea } = Input;
 
@@ -97,6 +99,7 @@ export default function Chapters() {
   const [readerVisible, setReaderVisible] = useState(false);
   const [readingChapter, setReadingChapter] = useState<Chapter | null>(null);
   const [sceneChapterId, setSceneChapterId] = useState<string | null>(null);
+  const [addressChapterId, setAddressChapterId] = useState<string | null>(null);
 
   // 规划编辑状态
   const [planEditorVisible, setPlanEditorVisible] = useState(false);
@@ -1670,6 +1673,26 @@ export default function Chapters() {
     }
   };
 
+  // 越南语章节的人物称呼检查入口
+  const renderAddressCheck = (chapter: Chapter) => {
+    if (!isVietnamese(chapter.content)) return null;
+    const count = chapter.address_issue_count ?? 0;
+    return (
+      <Tag
+        icon={<CommentOutlined />}
+        color={count ? 'warning' : undefined}
+        style={{ cursor: 'pointer' }}
+        title="检查对白中的人物称呼"
+        onClick={(e) => {
+          e.stopPropagation();
+          setAddressChapterId(chapter.id);
+        }}
+      >
+        {count ? `称呼待确认 ${count} 句` : '人物称呼'}
+      </Tag>
+    );
+  };
+
   // 显示展开规划详情
   const showExpansionPlanModal = (chapter: Chapter) => {
     if (!chapter.expansion_plan) return;
@@ -2181,6 +2204,7 @@ export default function Chapters() {
                           <Tag color={getStatusColor(item.status)}>{getStatusText(item.status)}</Tag>
                           <Badge count={`${item.word_count || 0}字`} style={{ backgroundColor: token.colorSuccess }} />
                           {renderAnalysisStatus(item.id)}
+                          {renderAddressCheck(item)}
                           {!canGenerateChapter(item) && (
                             <Tag icon={<LockOutlined />} color="warning" title={getGenerateDisabledReason(item)}>
                               需前置章节
@@ -2402,6 +2426,7 @@ export default function Chapters() {
                                 <Tag color={getStatusColor(item.status)}>{getStatusText(item.status)}</Tag>
                                 <Badge count={`${item.word_count || 0}字`} style={{ backgroundColor: token.colorSuccess }} />
                                 {renderAnalysisStatus(item.id)}
+                                {renderAddressCheck(item)}
                                 {!canGenerateChapter(item) && (
                                   <Tag icon={<LockOutlined />} color="warning" title={getGenerateDisabledReason(item)}>
                                     需前置章节
@@ -3184,6 +3209,12 @@ export default function Chapters() {
         projectId={currentProject.id}
         chapter={chapters.find(chapter => chapter.id === sceneChapterId) ?? null}
         onClose={() => setSceneChapterId(null)}
+      />
+
+      <AddressCheckModal
+        chapter={chapters.find(chapter => chapter.id === addressChapterId) ?? null}
+        onClose={() => setAddressChapterId(null)}
+        onChanged={() => void refreshChapters()}
       />
 
       {/* 局部重写弹窗 */}

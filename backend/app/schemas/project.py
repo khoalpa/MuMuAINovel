@@ -35,6 +35,7 @@ class ProjectUpdate(BaseModel):
     world_location: Optional[str] = None
     world_atmosphere: Optional[str] = None
     world_rules: Optional[str] = None
+    people_origin: Optional[str] = Field(None, max_length=100, description="人物的族裔，角色没有单独填写时使用")
     chapter_count: Optional[int] = None
     narrative_perspective: Optional[str] = None
     character_count: Optional[int] = None
@@ -52,6 +53,7 @@ class ProjectResponse(ProjectBase):
     world_location: Optional[str] = None
     world_atmosphere: Optional[str] = None
     world_rules: Optional[str] = None
+    people_origin: Optional[str] = None
     chapter_count: Optional[int] = None
     narrative_perspective: Optional[str] = None
     character_count: Optional[int] = None

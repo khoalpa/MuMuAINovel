@@ -163,6 +163,13 @@ class CharacterDataTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(any("正在补全角色缺少的信息" in event for event in events))
         self.assertEqual(await self.saved(), {"Linh": ("25", "Nữ"), "Mai": ("27", "Nữ"), "Anh Tú": ("32", "Nam"), "Hội": (None, None)})
 
+    async def test_wizard_accepts_a_list_without_brackets(self):
+        people = [person("Hoa", role_type="protagonist", age=28, gender="Nữ"), person("Bé", age=7, gender="Nữ")]
+        ai = fake_ai(stream=",\n".join(json.dumps(item, ensure_ascii=False) for item in people))
+        with patch.object(wizard_stream.knowledge_service, "get_generation_context", AsyncMock(return_value="")):
+            [event async for event in wizard_stream.characters_generator({"project_id": "p", "count": 2, "user_id": "u"}, self.db, ai)]
+        self.assertEqual(await self.saved(), {"Hoa": ("28", "Nữ"), "Bé": ("7", "Nữ")})
+
     async def test_single_character_saves_the_added_details(self):
         self.db.add(Character(project_id="p", name="Linh", role_type="protagonist", age="25", gender="Nữ"))
         await self.db.commit()

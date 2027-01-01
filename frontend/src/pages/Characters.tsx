@@ -39,6 +39,7 @@ interface CharacterFormValues {
   name: string;
   age?: string;
   gender?: string;
+  origin?: string;
   role_type?: string;
   personality?: string;
   appearance?: string;
@@ -63,6 +64,7 @@ interface CharacterCreateData {
   is_organization: boolean;
   age?: string;
   gender?: string;
+  origin?: string;
   role_type?: string;
   personality?: string;
   appearance?: string;
@@ -84,6 +86,7 @@ interface CharacterUpdateData {
   name?: string;
   age?: string;
   gender?: string;
+  origin?: string;
   role_type?: string;
   personality?: string;
   appearance?: string;
@@ -322,6 +325,7 @@ export default function Characters() {
         // 角色字段
         createData.age = values.age;
         createData.gender = values.gender;
+        createData.origin = values.origin;
         createData.role_type = values.role_type || 'supporting';
         createData.personality = values.personality;
         createData.appearance = values.appearance;
@@ -399,8 +403,10 @@ export default function Characters() {
       await refreshCharacters();
 
       // The picture was drawn from the old description.
-      const { id, avatar_url: picture, avatar_uploaded: uploaded, appearance } = editingCharacter;
-      if (picture?.startsWith('/api/') && !uploaded && (values.appearance ?? '').trim() !== (appearance ?? '').trim()) {
+      const { id, avatar_url: picture, avatar_uploaded: uploaded } = editingCharacter;
+      const changed = (['appearance', 'origin'] as const)
+        .some(field => (values[field] ?? '').trim() !== (editingCharacter[field] ?? '').trim());
+      if (picture?.startsWith('/api/') && !uploaded && changed) {
         modal.confirm({
           title: '描写已更改',
           content: '现有图像可能与新的描写不符。要查看并重新绘制吗？',

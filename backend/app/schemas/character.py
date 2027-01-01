@@ -9,6 +9,7 @@ class CharacterBase(BaseModel):
     name: str = Field(..., description="角色/组织姓名")
     age: Optional[str] = Field(None, description="年龄")
     gender: Optional[str] = Field(None, description="性别")
+    origin: Optional[str] = Field(None, max_length=100, description="族裔，为空时与项目的设置相同")
     is_organization: bool = Field(False, description="是否为组织")
     role_type: Optional[str] = Field(None, description="角色类型：protagonist/supporting/antagonist")
     personality: Optional[str] = Field(None, description="性格特点/组织特性")
@@ -27,6 +28,7 @@ class CharacterCreate(BaseModel):
     name: str = Field(..., description="角色/组织姓名")
     age: Optional[str] = Field(None, description="年龄")
     gender: Optional[str] = Field(None, description="性别")
+    origin: Optional[str] = Field(None, max_length=100, description="族裔，为空时与项目的设置相同")
     is_organization: bool = Field(False, description="是否为组织")
     role_type: Optional[str] = Field("supporting", description="角色类型：protagonist/supporting/antagonist")
     personality: Optional[str] = Field(None, description="性格特点/组织特性")
@@ -55,6 +57,7 @@ class CharacterUpdate(BaseModel):
     name: Optional[str] = None
     age: Optional[str] = None
     gender: Optional[str] = None
+    origin: Optional[str] = Field(None, max_length=100, description="族裔，为空时与项目的设置相同")
     is_organization: Optional[bool] = None
     role_type: Optional[str] = None
     personality: Optional[str] = None

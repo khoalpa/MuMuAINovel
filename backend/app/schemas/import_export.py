@@ -34,6 +34,7 @@ class CharacterExportData(BaseModel):
     name: str
     age: Optional[str] = None
     gender: Optional[str] = None
+    origin: Optional[str] = None
     is_organization: bool = False
     role_type: Optional[str] = None
     personality: Optional[str] = None
@@ -227,6 +228,7 @@ class ProjectExportData(BaseModel):
     plot_analysis: List[PlotAnalysisExportData] = []
     project_default_style: Optional[ProjectDefaultStyleExportData] = None
     scene_pictures: List[Dict[str, Any]] = []  # 场景图像，文件为Base64
+    address_terms: List[Dict[str, Any]] = []  # 用户设定的越南语称呼
 
 
 class ImportValidationResult(BaseModel):

@@ -106,12 +106,12 @@ class ProjectAgentToolRegistry:
 
     PROJECT_FIELDS = {
         "title", "description", "theme", "genre", "target_words", "status",
-        "world_time_period", "world_location", "world_atmosphere", "world_rules",
+        "world_time_period", "world_location", "world_atmosphere", "world_rules", "people_origin",
         "chapter_count", "narrative_perspective", "character_count",
     }
     OUTLINE_FIELDS = {"title", "content"}
     CHARACTER_FIELDS = {
-        "name", "age", "gender", "role_type", "personality", "background",
+        "name", "age", "gender", "origin", "role_type", "personality", "background",
         "appearance", "status", "traits", "organization_type",
         "organization_purpose", "avatar_url", "status_changed_chapter",
         "current_state", "state_updated_chapter",
@@ -208,6 +208,7 @@ class ProjectAgentToolRegistry:
                     "status": {"type": "string", "enum": ["planning", "writing", "revising", "completed"]},
                     "world_time_period": text,
                     "world_location": text, "world_atmosphere": text, "world_rules": text,
+                    "people_origin": text,
                     "chapter_count": integer, "narrative_perspective": text,
                     "character_count": integer,
                 }),
@@ -231,7 +232,7 @@ class ProjectAgentToolRegistry:
                 "按ID或名称修改当前项目角色信息。调用后必须等待用户确认。",
                 _selector_schema({
                     "character_id": identifier, "character_name": {"type": "string", "pattern": r".*\S.*"},
-                    "name": required_text, "age": text, "gender": text, "role_type": text,
+                    "name": required_text, "age": text, "gender": text, "origin": text, "role_type": text,
                     "personality": text, "background": text, "appearance": text,
                     "organization_type": text, "organization_purpose": text,
                     "avatar_url": text, "status_changed_chapter": integer,
@@ -506,6 +507,7 @@ class ProjectAgentToolRegistry:
                 "world_location": self.project.world_location,
                 "world_atmosphere": self.project.world_atmosphere,
                 "world_rules": self.project.world_rules,
+                "people_origin": self.project.people_origin,
             },
             "counts": counts,
         }
@@ -553,7 +555,7 @@ class ProjectAgentToolRegistry:
         data = {"id": row.id, "name": row.name, "is_organization": row.is_organization,
                 "role_type": row.role_type, "status": row.status, "personality": row.personality}
         if not compact:
-            data.update({"age": row.age, "gender": row.gender, "background": row.background,
+            data.update({"age": row.age, "gender": row.gender, "origin": row.origin, "background": row.background,
                          "appearance": row.appearance, "traits": row.traits,
                          "current_state": row.current_state})
         return data
