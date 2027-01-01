@@ -17,7 +17,7 @@ export const VERSION_INFO = {
   projectFullName: 'AI Novel 小说创作助手',
   
   // 链接信息
-  githubUrl: 'https://github.com/khoalpa/MuMuAINovel',
+  githubUrl: 'https://github.com/khoalpa/ai.novel',
   upstreamUrl: 'https://github.com/xiamuceer-j/MuMuAINovel',
   linuxDoUrl: 'https://linux.do/t/topic/1106333',
   

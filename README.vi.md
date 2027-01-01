@@ -32,7 +32,7 @@ Cài Git và bật WSL 2. Cài Docker Desktop với Linux containers, mở Docke
 
 ```powershell
 cd D:\project
-git clone --branch vietnamese-v1.5.9 https://github.com/khoalpa/MuMuAINovel.git ai.novel
+git clone --branch vietnamese-v1.5.9 https://github.com/khoalpa/ai.novel.git ai.novel
 cd ai.novel
 powershell -NoProfile -File .\scripts\install-windows.ps1
 ```
