@@ -17,12 +17,13 @@ from app.models.writing_style import WritingStyle
 from app.models.project_default_style import ProjectDefaultStyle
 from app.services.ai_service import AIService
 from app.services.career_data import clean_career_system
+from app.services.character_data import fill_missing_details, identity, incomplete
 from app.services.json_helper import as_text, loads_json
 from app.services.prompt_language import clip, localized, premise, tr
 from app.services.prompt_service import prompt_service, PromptService
 from app.services.plot_expansion_service import PlotExpansionService
 from app.logger import get_logger, safe_preview
-from app.utils.sse_response import SSEResponse, create_sse_response, WizardProgressTracker
+from app.utils.sse_response import SSEResponse, create_sse_response, WizardProgressTracker, heartbeats_until_done
 from app.api.settings import get_user_ai_service
 from app.services.knowledge_service import knowledge_service
 
@@ -719,7 +720,7 @@ async def characters_generator(
                     if all_characters:
                         existing_chars_context = tr("\n\n【已生成的角色】:\n")
                         for char in all_characters:
-                            existing_chars_context += f"- {char.get('name')}: {char.get('role_type') or tr('未知')}, {clip(char.get('personality') or tr('暂无'), 50, '...')}\n"
+                            existing_chars_context += f"- {char.get('name')}: {identity(char.get('role_type') or tr('未知'), char.get('age'), char.get('gender'))}, {clip(char.get('personality') or tr('暂无'), 50, '...')}\n"
                         existing_chars_context += tr("\n请确保新角色与已有角色形成合理的关系网络和互动。\n")
                     
                     # 构建精确的批次要求,明确告诉AI要生成的数量
@@ -816,6 +817,19 @@ async def characters_generator(
                             yield await tracker.error(error_msg)
                             return
                     
+                    # 补全缺少的年龄、性别等信息
+                    if incomplete(characters_data):
+                        yield await tracker.generating(
+                            current_chars=len(accumulated_text),
+                            estimated_total=estimated_total,
+                            message="正在补全角色缺少的信息...",
+                        )
+                        async for _ in heartbeats_until_done(fill_missing_details(
+                            user_ai_service, project, characters_data, all_characters,
+                            provider=provider, model=model,
+                        )):
+                            yield await tracker.heartbeat()
+
                     all_characters.extend(characters_data)
                     batch_success = True
                     logger.info(f"批次{batch_idx+1}成功添加{len(characters_data)}个角色,当前总数{len(all_characters)}/{count}")

@@ -11,6 +11,7 @@ from app.services.ai_service import AIService
 from app.services.prompt_service import PromptService
 from app.services.knowledge_service import knowledge_service
 from app.logger import get_logger
+from app.services.character_data import fill_missing_details, identity
 from app.services.prompt_language import clip, tr
 
 logger = get_logger(__name__)
@@ -30,9 +31,10 @@ class AutoCharacterService:
         lines = []
         for char in characters:
             parts = [f"- {char.name}"]
-            if char.role_type:
-                role_map = {"protagonist": tr("主角"), "supporting": tr("配角"), "antagonist": tr("反派")}
-                parts.append(f"({role_map.get(char.role_type, char.role_type)})")
+            role_map = {"protagonist": tr("主角"), "supporting": tr("配角"), "antagonist": tr("反派")}
+            about = identity(role_map.get(char.role_type, char.role_type), char.age, char.gender)
+            if about:
+                parts.append(f"({about})")
             if char.personality:
                 parts.append(tr("性格: {0}", clip(char.personality, 50)))
             if char.background:
@@ -137,6 +139,8 @@ class AutoCharacterService:
                 logger.warning(f"    ⚠️ AI返回的角色数据缺少name字段，使用规格中的信息")
                 character_data['name'] = spec.get('name', tr("新角色{0}", spec.get('role_description', '')[:10]))
             
+            await fill_missing_details(self.ai_service, project, [character_data], existing_characters)
+
             return character_data
             
         except Exception as e:

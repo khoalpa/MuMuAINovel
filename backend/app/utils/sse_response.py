@@ -406,6 +406,19 @@ async def _stop(task: asyncio.Task) -> None:
     await asyncio.wait({task})
 
 
+async def heartbeats_until_done(awaitable, heartbeat_interval: float = 15.0) -> AsyncGenerator:
+    """Wait for a request without a stream, and emit a heartbeat sentinel at each interval meanwhile."""
+    task = asyncio.ensure_future(awaitable)
+    try:
+        while not (await asyncio.wait({task}, timeout=heartbeat_interval))[0]:
+            yield HEARTBEAT
+        task.result()
+    finally:
+        # Only stop the request when the downstream has ended.
+        if not task.done():
+            await _stop(task)
+
+
 async def wrap_stream_with_heartbeat(
     async_gen: AsyncGenerator,
     heartbeat_interval: float = 15.0

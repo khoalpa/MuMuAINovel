@@ -839,6 +839,10 @@
     "vi-VN": "Đang tải hệ thống nghề nghiệp...",
     "en-US": "Loading the career system..."
   },
+  "正在补全角色缺少的信息...": {
+    "vi-VN": "Đang bổ sung thông tin còn thiếu của nhân vật...",
+    "en-US": "Adding the details missing from the characters..."
+  },
   "验证角色数据...": {
     "vi-VN": "Đang kiểm tra dữ liệu nhân vật...",
     "en-US": "Checking the character data..."

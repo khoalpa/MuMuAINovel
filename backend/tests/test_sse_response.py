@@ -3,7 +3,7 @@ import unittest
 
 import anyio
 
-from app.utils.sse_response import wrap_stream_with_heartbeat
+from app.utils.sse_response import heartbeats_until_done, wrap_stream_with_heartbeat
 
 
 class StopTests(unittest.IsolatedAsyncioTestCase):
@@ -21,11 +21,14 @@ class StopTests(unittest.IsolatedAsyncioTestCase):
             await request()
             yield "text"
 
-        with anyio.move_on_after(0.05):  # how the framework stops a response when the client leaves
-            async for _ in wrap_stream_with_heartbeat(stream(), 0.01):
-                pass
-        await asyncio.sleep(0.05)
-        self.assertEqual(closed, [True])
+        for name, waiting in (("request", heartbeats_until_done(request(), 0.01)), ("stream", wrap_stream_with_heartbeat(stream(), 0.01))):
+            with self.subTest(name):
+                closed.clear()
+                with anyio.move_on_after(0.05):  # how the framework stops a response when the client leaves
+                    async for _ in waiting:
+                        pass
+                await asyncio.sleep(0.05)
+                self.assertEqual(closed, [True])
 
 
 if __name__ == "__main__":

@@ -7,7 +7,7 @@ import json
 from typing import AsyncGenerator
 
 from app.database import get_db
-from app.utils.sse_response import SSEResponse, create_sse_response, WizardProgressTracker, wrap_stream_with_heartbeat, HEARTBEAT
+from app.utils.sse_response import SSEResponse, create_sse_response, WizardProgressTracker, wrap_stream_with_heartbeat, heartbeats_until_done, HEARTBEAT
 from app.models.character import Character
 from app.models.project import Project
 from app.models.generation_history import GenerationHistory
@@ -21,6 +21,7 @@ from app.schemas.character import (
 )
 from app.services.ai_service import AIService
 from app.services.career_data import career_stages
+from app.services.character_data import fill_missing_details, identity, incomplete
 from app.services.json_helper import loads_json
 from app.services.prompt_service import prompt_service, PromptService
 from app.services.knowledge_service import knowledge_service
@@ -851,7 +852,7 @@ async def generate_character_stream(
                     if c.is_organization:
                         organization_list.append(f"- {c.name} [{c.organization_type or tr('组织')}]")
                     else:
-                        character_list.append(tr("- {0}（{1}）", c.name, c.role_type or tr("未知")))
+                        character_list.append(tr("- {0}（{1}）", c.name, identity(c.role_type or tr("未知"), c.age, c.gender)))
                 
                 if character_list:
                     existing_chars_info += tr("\n已有角色：\n") + "\n".join(character_list)
@@ -1011,6 +1012,15 @@ async def generate_character_stream(
                 yield await tracker.error(f"AI返回的内容无法解析为JSON：{str(e)}")
                 return
             
+            # 补全缺少的年龄、性别等信息
+            character_data.setdefault("role_type", request.role_type or "supporting")
+            if incomplete([character_data]):
+                yield await tracker.parsing("正在补全角色缺少的信息...", 0.8)
+                async for _ in heartbeats_until_done(
+                    fill_missing_details(user_ai_service, project, [character_data], existing_characters)
+                ):
+                    yield await tracker.heartbeat()
+
             yield await tracker.saving("创建角色记录...", 0.3)
             
             # 转换traits
