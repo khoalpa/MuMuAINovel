@@ -6,7 +6,7 @@ make the whole career list fail to load.
 """
 import json
 import re
-from typing import Any
+from typing import Any, Iterable
 
 from app.logger import get_logger
 from app.services.json_helper import as_text
@@ -86,3 +86,39 @@ def clean_career_system(data: dict) -> dict[str, list[dict[str, Any]]]:
                     career[field] = usable
             system[group].append(career)
     return system
+
+
+def assigned_careers(assignment: Any, careers: Iterable[Any]) -> tuple[tuple[Any, int] | None, list[tuple[Any, int]]]:
+    """The main career and up to two sub careers a reply gives a character, each with its stage.
+
+    A model sometimes swaps the two kinds, so the type of the saved career decides where it
+    goes, not the field it was written in. Forms and saving only accept the matching type.
+    """
+    by_name: dict[str, dict[str, Any]] = {}
+    for career in careers:
+        by_name.setdefault(career.name.strip(), {})[career.type] = career
+
+    assignment = _clean_keys(_load(assignment, dict))
+    wanted = [("main", assignment.get("main_career"), assignment.get("main_stage"))]
+    for item in _load(assignment.get("sub_careers"), list):
+        item = _clean_keys(item) if isinstance(item, dict) else {"career": item}
+        wanted.append(("sub", item.get("career"), item.get("stage")))
+
+    found: dict[str, list[tuple[Any, int]]] = {"main": [], "sub": []}
+    for field, name, stage in wanted:
+        name = (as_text(name) or "").strip()
+        if not name:
+            continue
+        types = by_name.get(name, {})
+        career = types.get(field) or next(iter(types.values()), None)
+        if career is None:
+            logger.warning(f"  ⚠️ 职业不存在：{name}")
+            continue
+        chosen = found[career.type]
+        if any(other is career for other, _ in chosen):
+            continue
+        if len(chosen) == (1 if career.type == "main" else 2):
+            logger.warning(f"  ⚠️ 职业数量已达上限，已忽略：{name}")
+            continue
+        chosen.append((career, max(1, min(_number(stage) or 1, career.max_stage or 1))))
+    return next(iter(found["main"]), None), found["sub"]

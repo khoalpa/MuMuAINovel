@@ -16,7 +16,7 @@ from app.models.relationship import CharacterRelationship, Organization, Organiz
 from app.models.writing_style import WritingStyle
 from app.models.project_default_style import ProjectDefaultStyle
 from app.services.ai_service import AIService
-from app.services.career_data import clean_career_system
+from app.services.career_data import assigned_careers, clean_career_system
 from app.services.character_data import fill_missing_details, identity, incomplete
 from app.services.json_helper import as_text, loads_json
 from app.services.prompt_language import clip, localized, premise, tr
@@ -963,80 +963,34 @@ async def characters_generator(
             yield await tracker.saving("分配角色职业...", 0.3)
             careers_assigned = 0
             
-            # 构建职业名称到对象的映射
-            career_name_to_obj = {c.name: c for c in careers}
-            
             for character, char_data in created_characters:
                 # 跳过组织
                 if character.is_organization:
                     continue
                 
                 try:
-                    career_assignment = char_data.get("career_assignment") or {}
+                    main_career, assigned_subs = assigned_careers(char_data.get("career_assignment"), main_careers + sub_careers)
                     
-                    # 分配主职业
-                    main_career_name = career_assignment.get("main_career")
-                    main_career_stage = career_assignment.get("main_stage", 1)
-                    
-                    if main_career_name and main_career_name in career_name_to_obj:
-                        main_career = career_name_to_obj[main_career_name]
-                        
-                        # 创建CharacterCareer关联
-                        char_career = CharacterCareer(
+                    for career, stage in ([main_career] if main_career else []) + assigned_subs:
+                        db.add(CharacterCareer(
                             character_id=character.id,
-                            career_id=main_career.id,
-                            career_type="main",
-                            current_stage=max(1, min(main_career_stage or 1, main_career.max_stage)),
+                            career_id=career.id,
+                            career_type=career.type,
+                            current_stage=stage,
                             stage_progress=0
-                        )
-                        db.add(char_career)
-                        
-                        # 更新Character冗余字段
-                        character.main_career_id = main_career.id
-                        character.main_career_stage = char_career.current_stage
-                        
+                        ))
                         careers_assigned += 1
-                        logger.info(f"  ✅ 分配主职业：{character.name} -> {main_career.name} (阶段{char_career.current_stage})")
-                    else:
-                        if main_career_name:
-                            logger.warning(f"  ⚠️ 主职业不存在：{character.name} -> {main_career_name}")
-                    
-                    # 分配副职业
-                    sub_career_assignments = career_assignment.get("sub_careers") or []
-                    sub_career_list = []
-                    
-                    for sub_assign in sub_career_assignments[:2]:  # 最多2个副职业
-                        sub_career_name = sub_assign.get("career")
-                        sub_career_stage = sub_assign.get("stage", 1)
-                        
-                        if sub_career_name and sub_career_name in career_name_to_obj:
-                            sub_career = career_name_to_obj[sub_career_name]
-                            
-                            # 创建CharacterCareer关联
-                            char_career = CharacterCareer(
-                                character_id=character.id,
-                                career_id=sub_career.id,
-                                career_type="sub",
-                                current_stage=max(1, min(sub_career_stage or 1, sub_career.max_stage)),
-                                stage_progress=0
-                            )
-                            db.add(char_career)
-                            
-                            # 添加到副职业列表
-                            sub_career_list.append({
-                                "career_id": sub_career.id,
-                                "stage": char_career.current_stage
-                            })
-                            
-                            careers_assigned += 1
-                            logger.info(f"  ✅ 分配副职业：{character.name} -> {sub_career.name} (阶段{char_career.current_stage})")
-                        else:
-                            if sub_career_name:
-                                logger.warning(f"  ⚠️ 副职业不存在：{character.name} -> {sub_career_name}")
+                        logger.info(f"  ✅ 分配职业：{character.name} -> {career.name} ({career.type}, 阶段{stage})")
                     
                     # 更新Character冗余字段
-                    if sub_career_list:
-                        character.sub_careers = json.dumps(sub_career_list, ensure_ascii=False)
+                    if main_career:
+                        character.main_career_id = main_career[0].id
+                        character.main_career_stage = main_career[1]
+                    if assigned_subs:
+                        character.sub_careers = json.dumps(
+                            [{"career_id": career.id, "stage": stage} for career, stage in assigned_subs],
+                            ensure_ascii=False
+                        )
                     
                 except Exception as e:
                     logger.warning(f"  ❌ 分配职业失败：{character.name} - {str(e)}")

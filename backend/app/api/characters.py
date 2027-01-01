@@ -2,7 +2,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile, File
 from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func
+from sqlalchemy import delete, select, func
 import json
 from typing import AsyncGenerator
 
@@ -379,6 +379,16 @@ async def update_character(
     main_career_stage = update_data.pop('main_career_stage', None)
     sub_careers_json = update_data.pop('sub_careers', None)
     
+    if sub_careers_json is not None:
+        # 先删除现有的副职业关联：同一角色的同一职业只能有一条记录，
+        # 否则把副职业改为主职业时会违反唯一约束
+        await db.execute(
+            delete(CharacterCareer).where(
+                CharacterCareer.character_id == character_id,
+                CharacterCareer.career_type == 'sub'
+            )
+        )
+    
     if main_career_id is not None:
         # 验证职业存在
         if main_career_id:  # 不为空
@@ -465,46 +475,36 @@ async def update_character(
         except Exception:
             sub_careers_data = []
         
-        # 删除现有的所有副职业关联
-        existing_subs = await db.execute(
-            select(CharacterCareer).where(
-                CharacterCareer.character_id == character_id,
-                CharacterCareer.career_type == 'sub'
+        # 只保留本项目中类型正确的副职业，避免页面显示无法识别的职业ID
+        careers_result = await db.execute(
+            select(Career.id, Career.name).where(
+                Career.id.in_([sub_data.get('career_id') for sub_data in sub_careers_data]),
+                Career.project_id == character.project_id,
+                Career.type == 'sub'
             )
         )
-        for sub_career in existing_subs.scalars():
-            await db.delete(sub_career)
-        
-        # 创建新的副职业关联
-        for sub_data in sub_careers_data[:2]:  # 最多2个副职业
+        sub_career_names = dict(careers_result.tuples().all())
+        saved_subs = []
+        for sub_data in sub_careers_data:
             career_id = sub_data.get('career_id')
-            if not career_id:
+            career_name = sub_career_names.pop(career_id, None)  # pop: 同一职业只保存一次
+            if career_name is None:
+                logger.warning(f"副职业重复、不存在或类型错误，已忽略：{character.name} -> {career_id}")
                 continue
-                
-            # 验证副职业存在
-            career_result = await db.execute(
-                select(Career).where(
-                    Career.id == career_id,
-                    Career.project_id == character.project_id,
-                    Career.type == 'sub'
-                )
-            )
-            career = career_result.scalar_one_or_none()
             
-            if career:
-                # 创建副职业关联
-                char_career = CharacterCareer(
+            saved_subs.append(sub_data)
+            if len(saved_subs) <= 2:  # 最多2个副职业
+                db.add(CharacterCareer(
                     character_id=character_id,
                     career_id=career_id,
                     career_type='sub',
                     current_stage=sub_data.get('stage', 1),
                     stage_progress=0
-                )
-                db.add(char_career)
-                logger.info(f"添加副职业关联：{character.name} -> {career.name}")
+                ))
+                logger.info(f"添加副职业关联：{character.name} -> {career_name}")
         
         # 更新Character表的sub_careers冗余字段
-        character.sub_careers = sub_careers_json if isinstance(sub_careers_json, str) else json.dumps(sub_careers_data, ensure_ascii=False)
+        character.sub_careers = json.dumps(saved_subs, ensure_ascii=False)
         logger.info(f"更新副职业信息：{character.name}")
     
     # 更新 Character 表字段（排除 relationships 和 organization_members，这些字段现在由结构化表驱动）
