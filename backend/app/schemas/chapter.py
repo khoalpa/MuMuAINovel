@@ -55,6 +55,7 @@ class ChapterResponse(BaseModel):
     expansion_plan: Optional[str] = None
     outline_title: Optional[str] = None  # 大纲标题（从Outline表联查）
     outline_order: Optional[int] = None  # 大纲排序序号（从Outline表联查）
+    address_issue_count: int = 0  # 待确认的称呼问题数量
     created_at: datetime
     updated_at: datetime
     

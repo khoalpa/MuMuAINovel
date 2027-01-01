@@ -3,6 +3,7 @@ from app.models.project import Project
 from app.models.outline import Outline
 from app.models.chapter import Chapter
 from app.models.character import Character
+from app.models.address_term import AddressTerm
 from app.models.relationship import CharacterRelationship, Organization, OrganizationMember, RelationshipType
 from app.models.generation_history import GenerationHistory
 from app.models.analysis_task import AnalysisTask
@@ -30,6 +31,7 @@ __all__ = [
     "Chapter",
     "Character",
     "ScenePicture",
+    "AddressTerm",
     "CharacterRelationship",
     "Organization",
     "OrganizationMember",

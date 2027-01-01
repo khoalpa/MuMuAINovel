@@ -477,6 +477,7 @@ export interface Chapter {
   sub_index?: number; // 大纲下的子章节序号
   outline_title?: string; // 大纲标题（从后端联表查询获得）
   outline_order?: number; // 大纲排序序号（从后端联表查询获得）
+  address_issue_count?: number; // 待确认的称呼问题数量（越南语）
   created_at: string;
   updated_at: string;
 }

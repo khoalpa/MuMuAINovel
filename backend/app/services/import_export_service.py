@@ -34,6 +34,7 @@ from app.schemas.import_export import (
     ImportResult
 )
 from app.logger import get_logger
+from app.services.address_terms import export_terms, import_terms
 from app.services.prompt_language import count_words
 from app.services.portrait_service import export_picture, import_picture
 from app.services.scene_picture_service import export_scene_pictures, import_scene_pictures
@@ -173,6 +174,7 @@ class ImportExportService:
             characters=characters,
             outlines=outlines,
             relationships=relationships,
+            address_terms=await export_terms(project_id, db),
             organizations=organizations,
             organization_members=org_members,
             writing_styles=writing_styles,
@@ -787,6 +789,7 @@ class ImportExportService:
                 new_project.id, data.get("relationships", []), char_mapping, db
             )
             statistics["relationships"] = relationships_count
+            import_terms(new_project.id, data.get("address_terms", []), char_mapping, db)
             logger.info(f"导入关系数: {relationships_count}")
             
             # 导入组织详情

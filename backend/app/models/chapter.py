@@ -2,6 +2,7 @@
 from sqlalchemy import Column, String, Text, Integer, DateTime, ForeignKey
 from sqlalchemy.sql import func
 from app.database import Base
+import json
 import uuid
 
 
@@ -25,8 +26,32 @@ class Chapter(Base):
     # 大纲展开规划数据（JSON格式）
     expansion_plan = Column(Text, comment="展开规划详情(JSON): 包含key_events, character_focus, emotional_tone等")
     
+    # 越南语对白的称呼检查结果（JSON格式）
+    address_check = Column(Text, comment="称呼检查结果(JSON): 自动修正的句子和待确认的句子")
+
     created_at = Column(DateTime, server_default=func.now(), comment="创建时间")
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now(), comment="更新时间")
     
+    @property
+    def address_report(self):
+        """称呼检查结果；之后被改写或删除的句子不再列出。没有检查过时为 None"""
+        try:
+            report = json.loads(self.address_check or "null")
+        except ValueError:
+            return None
+        if not isinstance(report, dict):
+            return None
+        content = self.content or ""
+        for kind in ("issues", "fixed"):
+            report[kind] = [item for item in report.get(kind, []) if item.get("line") and item["line"] in content]
+        report["ignored"] = [line for line in report.get("ignored", []) if line in content]
+        return report
+
+    @property
+    def address_issue_count(self) -> int:
+        """待用户确认的称呼问题数量"""
+        report = self.address_report
+        return len(report["issues"]) if report else 0
+
     def __repr__(self):
         return f"<Chapter(id={self.id}, chapter_number={self.chapter_number}, title={self.title}, outline_id={self.outline_id})>"

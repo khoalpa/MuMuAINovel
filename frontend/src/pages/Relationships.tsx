@@ -4,6 +4,8 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { Card, Table, Tag, Button, Space, message, Modal, Form, Select, Slider, Input, Tabs, AutoComplete, theme } from 'antd';
 import { PlusOutlined, ApartmentOutlined, UserOutlined, EditOutlined } from '@ant-design/icons';
 import { useStore } from '../store';
+import { AddressTermsTable } from '../components/AddressTermsTable';
+import { addressTermsApi, type AddressTable } from '../services/api';
 import axios from 'axios';
 
 const { TextArea } = Input;
@@ -40,6 +42,7 @@ export default function Relationships() {
   const [relationships, setRelationships] = useState<Relationship[]>([]);
   const [relationshipTypes, setRelationshipTypes] = useState<RelationshipType[]>([]);
   const [characters, setCharacters] = useState<Character[]>([]);
+  const [addressTable, setAddressTable] = useState<AddressTable | null>(null);
   const [loading, setLoading] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
@@ -69,6 +72,8 @@ export default function Relationships() {
 
   const loadData = async () => {
     setLoading(true);
+    // 称呼由关系推断，关系变化后需要重新加载
+    addressTermsApi.getTable(projectId!).then(setAddressTable).catch(() => setAddressTable(null));
     try {
       const [relsRes, typesRes, charsRes] = await Promise.all([
         axios.get(`/api/relationships/project/${projectId}`),
@@ -417,6 +422,20 @@ export default function Relationships() {
                 </div>
               ),
             },
+            ...(addressTable?.vietnamese ? [{
+              key: 'address',
+              label: `人物称呼 (${addressTable.terms.length})`,
+              children: (
+                <AddressTermsTable
+                  projectId={projectId!}
+                  table={addressTable}
+                  characters={characters}
+                  isMobile={isMobile}
+                  onChange={setAddressTable}
+                  onCharacterCreated={loadData}
+                />
+              ),
+            }] : []),
           ]}
         />
       </Card>

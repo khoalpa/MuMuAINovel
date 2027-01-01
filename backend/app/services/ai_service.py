@@ -113,6 +113,7 @@ class AIService:
         
         self._openai_provider: Optional[OpenAIProvider] = None
         self._prose_provider: Optional[OpenAIProvider] = None
+        self._quick_provider: Optional[OpenAIProvider] = None
         self._anthropic_provider: Optional[AnthropicProvider] = None
         self._gemini_provider: Optional[GeminiProvider] = None
         
@@ -144,6 +145,9 @@ class AIService:
                 self._prose_provider = OpenAIProvider(OpenAIClient(
                     openai_key, openai_base_url, self.config,
                     extra_body={**(openai_extra_body or {}), "presence_penalty": 1.0},
+                ))
+                self._quick_provider = OpenAIProvider(OpenAIClient(
+                    openai_key, openai_base_url, self.config, extra_body={"reasoning_effort": "none"},
                 ))
         
         # 初始化 Anthropic
@@ -423,6 +427,7 @@ class AIService:
         auto_mcp: bool = True,
         handle_tool_calls: bool = True,
         mcp_max_rounds: Optional[int] = None,
+        think: bool = True,
     ) -> Dict[str, Any]:
         """
         生成文本（自动支持MCP工具）
@@ -439,6 +444,7 @@ class AIService:
             auto_mcp: 是否自动加载MCP工具（默认True）
             handle_tool_calls: 是否自动处理工具调用（默认True）
             mcp_max_rounds: 最大工具调用轮数（None使用默认值3）
+            think: 简单任务传 False，本地 Ollama 模型不思考直接回答；其他服务按用户设置
             
         Returns:
             包含生成内容的字典
@@ -463,6 +469,8 @@ class AIService:
         
         try:
             prov = self._get_provider(provider)
+            if not think and self._quick_provider and prov is self._openai_provider:
+                prov = self._quick_provider
             response = await prov.generate(
                 prompt=prompt,
                 model=model or self.default_model,
@@ -633,6 +641,7 @@ class AIService:
         model: Optional[str] = None,
         expected_type: Optional[str] = None,
         auto_mcp: bool = True,
+        think: bool = True,
     ) -> Union[Dict, List]:
         """
         带重试的 JSON 调用（自动支持MCP工具）
@@ -647,6 +656,7 @@ class AIService:
             model: 模型名称
             expected_type: 期望的返回类型（"object"或"array"）
             auto_mcp: 是否自动加载MCP工具
+            think: 见 generate_text
             
         Returns:
             解析后的JSON数据
@@ -676,6 +686,7 @@ class AIService:
                     system_prompt=system_prompt,
                     auto_mcp=auto_mcp,
                     handle_tool_calls=True,
+                    think=think,
                 )
                 aggregate_usage.add(TokenUsage.from_response(result))
                 metrics.retry_count = attempt

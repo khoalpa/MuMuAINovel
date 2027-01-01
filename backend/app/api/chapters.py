@@ -16,6 +16,7 @@ from app.services.chapter_context_service import (
     OneToManyContextBuilder,
     OneToOneContextBuilder,
     match_characters,
+    with_address_rules,
 )
 from app.models.chapter import Chapter
 from app.models.project import Project
@@ -53,6 +54,8 @@ from app.schemas.regeneration import (
     RegenerationTaskStatus
 )
 from app.services.ai_service import AIService
+from app.services.address_check import outline_text, review as review_address_terms
+from app.services.address_terms import is_vietnamese
 from app.services.prompt_service import prompt_service, PromptService, WritingStyleManager
 from app.services.plot_analyzer import PlotAnalyzer
 from app.services.memory_service import memory_service
@@ -60,7 +63,7 @@ from app.services.foreshadow_service import foreshadow_service
 from app.services.chapter_regenerator import ChapterRegenerator
 from app.logger import get_logger
 from app.api.settings import get_user_ai_service, get_user_ai_service_from_db_by_usage
-from app.utils.sse_response import SSEResponse, create_sse_response
+from app.utils.sse_response import SSEResponse, create_sse_response, heartbeats_until_done
 
 router = APIRouter(prefix="/chapters", tags=["章节管理"])
 logger = get_logger(__name__)
@@ -217,6 +220,7 @@ async def get_project_chapters(
             "expansion_plan": chapter.expansion_plan,
             "created_at": chapter.created_at,
             "updated_at": chapter.updated_at,
+            "address_issue_count": chapter.address_issue_count,
         }
         
         # 添加大纲信息
@@ -429,6 +433,7 @@ async def update_chapter(
         "expansion_plan": chapter.expansion_plan,
         "created_at": chapter.created_at,
         "updated_at": chapter.updated_at,
+        "address_issue_count": chapter.address_issue_count,
         "outline_title": None,
         "outline_order": None
     }
@@ -1822,12 +1827,24 @@ async def generate_chapter_content_stream(
                     
                     await asyncio.sleep(0)  # 让出控制权
                 
+                # === 称呼检查（仅越南语）===
+                written_content, address_report = full_content, None
+                if is_vietnamese(full_content):
+                    yield await tracker.saving("正在检查人物称呼...", 0.1)
+                    checking = asyncio.ensure_future(review_address_terms(
+                        user_ai_service, db_session, project, current_chapter, full_content, model=custom_model
+                    ))
+                    async for _ in heartbeats_until_done(checking):
+                        yield await tracker.heartbeat()
+                    full_content, address_report = checking.result()
+
                 # === 保存阶段 ===
                 yield await tracker.saving("正在保存章节...", 0.3)
                 
                 # 更新章节内容到数据库
                 old_word_count = current_chapter.word_count or 0
                 current_chapter.content = full_content
+                current_chapter.address_check = address_report
                 new_word_count = count_words(full_content)
                 current_chapter.word_count = new_word_count
                 current_chapter.status = "completed"
@@ -1902,7 +1919,9 @@ async def generate_chapter_content_stream(
                 # 发送结果数据
                 yield await tracker.result({
                     'word_count': new_word_count,
-                    'analysis_task_id': task_id
+                    'analysis_task_id': task_id,
+                    # 称呼检查修正过时，替换已流式显示的正文
+                    **({'content': full_content} if full_content != written_content else {})
                 })
                 
                 # 发送分析开始事件（使用自定义事件）
@@ -2827,6 +2846,17 @@ async def _run_chapter_generation_bg(
 
         await asyncio.sleep(0)
 
+    # === 称呼检查（仅越南语）===
+    address_report = None
+    if is_vietnamese(full_content):
+        await tracker.saving("正在检查人物称呼...", 0.1)
+        full_content, address_report = await review_address_terms(
+            ai_service, db, project, current_chapter, full_content, model=custom_model
+        )
+        if await tracker.check_cancelled():
+            logger.info(f"🚫 后台章节生成被取消: {chapter_id}")
+            return
+
     # === 保存阶段 ===
     await tracker.saving("正在保存章节...", 0.3)
 
@@ -2842,6 +2872,7 @@ async def _run_chapter_generation_bg(
 
         old_word_count = current_chapter.word_count or 0
         current_chapter.content = full_content
+        current_chapter.address_check = address_report
         new_word_count = count_words(full_content)
         current_chapter.word_count = new_word_count
         current_chapter.status = "completed"
@@ -4350,6 +4381,10 @@ async def generate_single_chapter_for_batch(
         full_content += chunk
         chunk_count += 1
 
+    full_content, address_report = await review_address_terms(
+        ai_service, db_session, project, chapter, full_content, model=custom_model
+    )
+
     if await _is_batch_cancelled():
         logger.info(f"🛑 批量生成保存前被取消: batch={batch_id}, chapter={chapter.id}")
         raise Exception("批量生成任务已取消")
@@ -4358,6 +4393,7 @@ async def generate_single_chapter_for_batch(
     async with write_lock:
         old_word_count = chapter.word_count or 0
         chapter.content = full_content
+        chapter.address_check = address_report
         new_word_count = count_words(full_content)
         chapter.word_count = new_word_count
         chapter.status = "completed"
@@ -4534,6 +4570,10 @@ async def regenerate_chapter_stream(
                     .where(Outline.order_index == chapter.chapter_number)
                 )
             outline = outline_result.scalar_one_or_none()
+            if project:
+                characters_info_with_careers = await with_address_rules(
+                    characters_info_with_careers, project, chapter.chapter_number, outline_text(chapter, outline), [], temp_db
+                )
             
             # 获取写作风格
             style_content = ""

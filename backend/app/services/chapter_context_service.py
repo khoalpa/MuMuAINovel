@@ -16,6 +16,7 @@ from app.models.memory import StoryMemory, PlotAnalysis
 from app.models.foreshadow import Foreshadow
 from app.models.relationship import CharacterRelationship, Organization, OrganizationMember
 from app.logger import get_logger
+from app.services.address_terms import Story, mentioned, prompt_rules
 from app.services.career_data import career_bonuses, career_stages
 from app.services.prompt_language import clip, language, localized, tr
 from app.services.knowledge_service import knowledge_service
@@ -99,10 +100,22 @@ def match_characters(characters: List[Character], names: List[Any]) -> List[Char
             wanted.add(name)
         elif name:
             short = f" {name.lower()} "
-            partial = [n for n in known if short in f" {n.lower()} " or f" {n.lower()} " in short]
+            # "Mẹ của Linh" 是另一个人，不是 Linh 的全名
+            partial = [n for n in known if (short in f" {n.lower()} " and " của " not in n) or f" {n.lower()} " in short]
             if len(partial) == 1:
                 wanted.add(partial[0])
     return [c for c in characters if c.name in wanted]
+
+
+async def with_address_rules(
+    characters_info: str, project: Project, chapter_number: int, outline_text: str, names: List[str], db: AsyncSession
+) -> str:
+    """越南语人物之间没有通用的"我/你"，在角色信息后附上本章人物的互相称呼"""
+    if language.get() != "vi-VN":
+        return characters_info
+    story = await Story.load(db, project)
+    rules = prompt_rules(story.cast(outline_text or "", names, chapter_number))
+    return f"{characters_info}\n\n{rules}" if rules else characters_info
 
 
 async def _get_knowledge_context(user_id: str, project_id: str, query: str, db: AsyncSession) -> Optional[str]:
@@ -427,7 +440,9 @@ class OneToManyContextBuilder:
         characters_info, careers_info = await self._build_chapter_characters_1n(
             chapter, project, outline, db
         )
-        context.chapter_characters = characters_info
+        context.chapter_characters = await with_address_rules(
+            characters_info, project, chapter_number, context.chapter_outline, [], db
+        )
         context.chapter_careers = careers_info
         context.emotional_tone = self._extract_emotional_tone(chapter, outline)
         logger.info(f"  ✅ 角色信息: {len(context.chapter_characters)}字符")
@@ -535,6 +550,9 @@ class OneToManyContextBuilder:
         if filter_character_names:
             # 名单无法匹配时使用全部角色，避免整章缺少角色设定
             characters = match_characters(all_characters, filter_character_names) or all_characters
+            # 名单常漏掉规划里提到的角色，补上后模型才知道他们是谁
+            extra = mentioned(all_char_map.values(), self._build_chapter_outline_1n(chapter, outline) or "")
+            characters = list(characters) + [c for c in all_characters if c.name in extra and c not in characters]
         
         if not characters:
             return tr("暂无相关角色"), None
@@ -1333,13 +1351,18 @@ class OneToOneContextBuilder:
             except json.JSONDecodeError:
                 pass
         
+        # 获取角色基本信息
+        characters_result = await db.execute(
+            select(Character)
+            .where(Character.project_id == project.id)
+        )
+        all_characters = characters_result.scalars().all()
+        # 名单常漏掉大纲里提到的角色，补上后模型才知道他们是谁
+        extra = mentioned([c.name for c in all_characters], context.chapter_outline or "")
+        character_names += [name for name in extra if name not in character_names]
+
         if character_names:
-            # 获取角色基本信息
-            characters_result = await db.execute(
-                select(Character)
-                .where(Character.project_id == project.id)
-            )
-            characters = match_characters(characters_result.scalars().all(), character_names)
+            characters = match_characters(all_characters, character_names)
             
             if characters:
                 # 构建包含职业信息的角色上下文和职业详情
@@ -1361,6 +1384,10 @@ class OneToOneContextBuilder:
             context.chapter_characters = tr("暂无角色信息")
             context.chapter_careers = None
             logger.info(f"  ⚠️ P1-角色信息: 无")
+        context.chapter_characters = await with_address_rules(
+            context.chapter_characters, project, chapter_number, context.chapter_outline,
+            [c.name for c in match_characters(all_characters, character_names)], db
+        )
         
         # === P2-参考信息 ===
         # 1. 伏笔提醒

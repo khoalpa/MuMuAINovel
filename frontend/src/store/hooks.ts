@@ -376,6 +376,11 @@ export function useChapterSync() {
                 if (message.data?.analysis_task_id) {
                   analysisTaskId = message.data.analysis_task_id;
                 }
+                // 服务器修正了人物称呼，以保存的正文为准
+                if (message.data?.content) {
+                  fullContent = message.data.content;
+                  onProgress?.(fullContent);
+                }
                 if (onProgressUpdate) {
                   onProgressUpdate('生成完成', 100);
                 }

@@ -57,6 +57,12 @@ def tr(source: str, *values) -> str:
     return text.format(*values) if values else text
 
 
+def label_in(locale: str, source: str) -> str:
+    """A built-in label, such as a stored relation name, in a language other than that of the request."""
+    entry = _resources("context.json").get(source)
+    return entry[locale] if entry else source
+
+
 def premise(description: str | None) -> str:
     """The story blurb for vi/en prompts whose templates have no field for it.
 

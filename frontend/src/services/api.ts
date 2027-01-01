@@ -97,6 +97,54 @@ export interface PortraitTask {
   character_ids: string[];
 }
 
+/** What a speaker calls themselves and the listener. Several words are separated by commas. */
+export interface AddressTerms {
+  /** Null when the words were derived from the relation of the two. */
+  id: string | null;
+  speaker_id: string;
+  speaker: string;
+  listener_id: string;
+  listener: string;
+  own: string;
+  call: string;
+  sure: boolean;
+  from_chapter: number;
+}
+
+export interface AddressTable {
+  vietnamese: boolean;
+  terms: AddressTerms[];
+  /** People the story mentions only as someone's relative, without a profile. */
+  relatives: { kin: string; owner_id: string; owner: string; name: string }[];
+}
+
+export interface AddressLine {
+  id: string;
+  speaker: string;
+  listener: string;
+  own: string;
+  call: string;
+  line: string;
+  /** The original of a corrected line. */
+  before?: string;
+  /** An open line without needless titles, and its wrong words: whether each seems to mean the speaker. */
+  draft?: string;
+  words?: { start: number; end: number; speaker: boolean | null }[];
+}
+
+export interface AddressReport {
+  /** Directions between the people of the chapter with known words. */
+  pairs: number;
+  issues: AddressLine[];
+  fixed: AddressLine[];
+}
+
+interface AddressCheckResult {
+  report: AddressReport | null;
+  content: string;
+  word_count: number;
+}
+
 // A local model may need minutes for its first cover, because it loads its weights first.
 const COVER_TIMEOUT = 600000;
 
@@ -693,6 +741,29 @@ export const scenePictureApi = {
     api.post<unknown, { task_id: string }>('/scene-pictures', data),
 
   remove: (id: string) => api.delete(`/scene-pictures/${id}`),
+};
+
+export const addressTermsApi = {
+  getTable: (projectId: string) =>
+    api.get<unknown, AddressTable>(`/address-terms/project/${projectId}`),
+
+  save: (projectId: string, data: Pick<AddressTerms, 'speaker_id' | 'listener_id' | 'own' | 'call' | 'from_chapter'>) =>
+    api.put<unknown, AddressTable>(`/address-terms/project/${projectId}`, data),
+
+  remove: (id: string) => api.delete<unknown, AddressTable>(`/address-terms/${id}`),
+
+  createRelative: (projectId: string, ownerId: string, kin: string) =>
+    api.post<unknown, AddressTable>(`/address-terms/project/${projectId}/relatives`, { owner_id: ownerId, kin }),
+
+  getReport: (chapterId: string) =>
+    api.get<unknown, AddressCheckResult>(`/address-terms/chapter/${chapterId}`),
+
+  check: (chapterId: string, signal?: AbortSignal) =>
+    ssePost<AddressCheckResult>(`/api/address-terms/chapter/${chapterId}/check`, {}, { signal }),
+
+  // Without a text the line stays as it is.
+  resolve: (chapterId: string, id: string, text?: string) =>
+    api.post<unknown, AddressCheckResult>(`/address-terms/chapter/${chapterId}/resolve`, { id, text }),
 };
 
 export const characterApi = {
