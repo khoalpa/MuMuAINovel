@@ -20,6 +20,7 @@ from app.models.relationship import (
     OrganizationMember,
     RelationshipType,
 )
+from app.services.career_data import career_bonuses, career_stages
 from app.services.prompt_language import count_words
 from app.services.project_agent_selectors import (
     clean_identifier,
@@ -342,15 +343,10 @@ class ProjectAgentExtendedTools:
 
     @staticmethod
     def _career_data(career: Career) -> dict[str, Any]:
-        def parse(value: str | None, fallback: Any) -> Any:
-            try:
-                return json.loads(value) if value else fallback
-            except json.JSONDecodeError:
-                return fallback
         return {
             **_snapshot(career, {"id", "name", "type", "description", "category", "max_stage", "requirements", "special_abilities", "worldview_rules", "source"}),
-            "stages": parse(career.stages, []),
-            "attribute_bonuses": parse(career.attribute_bonuses, None),
+            "stages": career_stages(career.stages),
+            "attribute_bonuses": career_bonuses(career.attribute_bonuses),
         }
 
     async def _get_relationship_types(self, _: dict[str, Any]) -> dict[str, Any]:
@@ -1053,9 +1049,10 @@ class ProjectAgentExtendedTools:
         if "stages" in fields:
             if not isinstance(fields["stages"], list) or not fields["stages"]:
                 raise ValueError("stages 必须是非空列表")
-            fields["stages"] = json.dumps(fields["stages"], ensure_ascii=False)
+            fields["stages"] = json.dumps(career_stages(fields["stages"]), ensure_ascii=False)
         if "attribute_bonuses" in fields:
-            fields["attribute_bonuses"] = json.dumps(fields["attribute_bonuses"], ensure_ascii=False) if fields["attribute_bonuses"] is not None else None
+            bonuses = career_bonuses(fields["attribute_bonuses"])
+            fields["attribute_bonuses"] = json.dumps(bonuses, ensure_ascii=False) if bonuses else None
         return fields
 
     async def _manage_career_preview_create(self, arguments: dict[str, Any]):

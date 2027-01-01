@@ -515,10 +515,6 @@
     "vi-VN": "  Nghề phụ: {0} (cấp {1}/{2} - {3})",
     "en-US": "  Secondary career: {0} (stage {1}/{2} - {3})"
   },
-  "未命名": {
-    "vi-VN": "Chưa đặt tên",
-    "en-US": "Unnamed"
-  },
   "    {0}阶-{1}: {2}": {
     "vi-VN": "    Cấp {0} - {1}: {2}",
     "en-US": "    Stage {0} - {1}: {2}"

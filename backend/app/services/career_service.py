@@ -8,6 +8,7 @@ from app.models.project import Project
 from app.models.career import Career
 from app.services.ai_service import AIService
 from app.logger import get_logger
+from app.services.career_data import clean_career_system
 
 logger = get_logger(__name__)
 
@@ -128,6 +129,8 @@ class CareerService:
             "sub_careers": []
         }
         
+        career_data = clean_career_system(career_data)
+
         # 保存主职业
         for idx, career_info in enumerate(career_data.get("main_careers", [])):
             try:

@@ -16,6 +16,7 @@ from app.models.relationship import CharacterRelationship, Organization, Organiz
 from app.models.writing_style import WritingStyle
 from app.models.project_default_style import ProjectDefaultStyle
 from app.services.ai_service import AIService
+from app.services.career_data import clean_career_system
 from app.services.json_helper import as_text, loads_json
 from app.services.prompt_language import clip, localized, premise, tr
 from app.services.prompt_service import prompt_service, PromptService
@@ -446,7 +447,7 @@ async def career_system_generator(
                 # 清洗并解析JSON
                 try:
                     cleaned_response = user_ai_service._clean_json_response(career_response)
-                    career_data = loads_json(cleaned_response)
+                    career_data = clean_career_system(loads_json(cleaned_response))
                     logger.info(f"✅ 职业体系JSON解析成功（尝试{career_retry_count+1}/{MAX_CAREER_RETRIES}）")
                     
                     yield await tracker.saving("保存职业数据...")

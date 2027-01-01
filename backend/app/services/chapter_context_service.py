@@ -16,10 +16,16 @@ from app.models.memory import StoryMemory, PlotAnalysis
 from app.models.foreshadow import Foreshadow
 from app.models.relationship import CharacterRelationship, Organization, OrganizationMember
 from app.logger import get_logger
+from app.services.career_data import career_bonuses, career_stages
 from app.services.prompt_language import clip, language, localized, tr
 from app.services.knowledge_service import knowledge_service
 
 logger = get_logger(__name__)
+
+
+def _stage_name(career: Career, level: int) -> str:
+    """职业在指定等级的阶段名称，找不到时用等级代替"""
+    return next((stage["name"] for stage in career_stages(career.stages) if stage["level"] == level), tr("第{0}阶", level))
 
 
 def closing_passage(content: str, words: int = 80) -> str:
@@ -668,29 +674,13 @@ class OneToManyContextBuilder:
                     for cc in career_rel['main']:
                         career = careers_map.get(cc.career_id)
                         if career:
-                            try:
-                                stages = json.loads(career.stages) if isinstance(career.stages, str) else career.stages
-                                stage_name = tr("第{0}阶", cc.current_stage)
-                                for stage in (stages or []):
-                                    if stage.get('level') == cc.current_stage:
-                                        stage_name = stage.get('name', stage_name)
-                                        break
-                            except (json.JSONDecodeError, AttributeError, TypeError):
-                                stage_name = tr("第{0}阶", cc.current_stage)
+                            stage_name = _stage_name(career, cc.current_stage)
                             info_lines.append(tr("  主职业: {0} ({1}/{2}阶 - {3})", career.name, cc.current_stage, career.max_stage, stage_name))
                 if career_rel['sub']:
                     for cc in career_rel['sub']:
                         career = careers_map.get(cc.career_id)
                         if career:
-                            try:
-                                stages = json.loads(career.stages) if isinstance(career.stages, str) else career.stages
-                                stage_name = tr("第{0}阶", cc.current_stage)
-                                for stage in (stages or []):
-                                    if stage.get('level') == cc.current_stage:
-                                        stage_name = stage.get('name', stage_name)
-                                        break
-                            except (json.JSONDecodeError, AttributeError, TypeError):
-                                stage_name = tr("第{0}阶", cc.current_stage)
+                            stage_name = _stage_name(career, cc.current_stage)
                             info_lines.append(tr("  副职业: {0} ({1}/{2}阶 - {3})", career.name, cc.current_stage, career.max_stage, stage_name))
             elif not c.is_organization and c.main_career_id:
                 career = careers_map.get(c.main_career_id)
@@ -737,16 +727,12 @@ class OneToManyContextBuilder:
                     career_lines.append(tr("  描述: {0}", career.description))
                 if career.category:
                     career_lines.append(tr("  分类: {0}", career.category))
-                try:
-                    stages = json.loads(career.stages) if isinstance(career.stages, str) else career.stages
-                    if stages:
-                        career_lines.append(tr("  阶段体系: (共{0}阶)", career.max_stage))
-                        for stage in stages:
-                            level = stage.get('level', '?')
-                            name = stage.get('name', tr("未命名"))
-                            desc = stage.get('description', '')
-                            career_lines.append(tr("    {0}阶-{1}: {2}", level, name, desc))
-                except (json.JSONDecodeError, AttributeError, TypeError):
+                stages = career_stages(career.stages)
+                if stages:
+                    career_lines.append(tr("  阶段体系: (共{0}阶)", career.max_stage))
+                    for stage in stages:
+                        career_lines.append(tr("    {0}阶-{1}: {2}", stage["level"], stage["name"], stage["description"]))
+                else:
                     career_lines.append(tr("  阶段体系: 共{0}阶", career.max_stage))
                 if career.special_abilities:
                     career_lines.append(tr("  特殊能力: {0}", career.special_abilities))
@@ -1730,21 +1716,7 @@ class OneToOneContextBuilder:
                     for cc in career_relations['main']:
                         career = careers_map.get(cc.career_id)
                         if career:
-                            # 解析职业的完整阶段信息
-                            try:
-                                stages = json.loads(career.stages) if isinstance(career.stages, str) else career.stages
-                                current_stage_info = None
-                                for stage in stages:
-                                    if stage.get('level') == cc.current_stage:
-                                        current_stage_info = stage
-                                        break
-                                
-                                stage_name = current_stage_info.get('name', tr("第{0}阶", cc.current_stage)) if current_stage_info else tr("第{0}阶", cc.current_stage)
-                            except (json.JSONDecodeError, AttributeError, TypeError) as e:
-                                logger.warning(f"解析职业阶段信息失败: {e}")
-                                stage_name = tr("第{0}阶", cc.current_stage)
-                                stage_desc = ''
-                            
+                            stage_name = _stage_name(career, cc.current_stage)
                             # 构建主职业信息（只显示引用，详细信息在下面的"本章职业"部分）
                             info_lines.append(tr("  主职业: {0} ({1}/{2}阶 - {3})", career.name, cc.current_stage, career.max_stage, stage_name))
                 
@@ -1754,18 +1726,7 @@ class OneToOneContextBuilder:
                     for cc in career_relations['sub']:
                         career = careers_map.get(cc.career_id)
                         if career:
-                            # 解析副职业阶段信息
-                            try:
-                                stages = json.loads(career.stages) if isinstance(career.stages, str) else career.stages
-                                current_stage_info = None
-                                for stage in stages:
-                                    if stage.get('level') == cc.current_stage:
-                                        current_stage_info = stage
-                                        break
-                                stage_name = current_stage_info.get('name', tr("第{0}阶", cc.current_stage)) if current_stage_info else tr("第{0}阶", cc.current_stage)
-                            except (json.JSONDecodeError, AttributeError, TypeError):
-                                stage_name = tr("第{0}阶", cc.current_stage)
-                            
+                            stage_name = _stage_name(career, cc.current_stage)
                             # 副职业也只显示引用
                             info_lines.append(tr("    - {0} ({1}/{2}阶 - {3})", career.name, cc.current_stage, career.max_stage, stage_name))
             
@@ -1839,17 +1800,12 @@ class OneToOneContextBuilder:
                     career_lines.append(tr("  分类: {0}", career.category))
                 
                 # 阶段体系
-                try:
-                    stages = json.loads(career.stages) if isinstance(career.stages, str) else career.stages
-                    if stages:
-                        career_lines.append(tr("  阶段体系: (共{0}阶)", career.max_stage))
-                        for stage in stages:  # 显示所有阶段
-                            level = stage.get('level', '?')
-                            name = stage.get('name', tr("未命名"))
-                            desc = stage.get('description', '')
-                            career_lines.append(tr("    {0}阶-{1}: {2}", level, name, desc))
-                except (json.JSONDecodeError, AttributeError, TypeError) as e:
-                    logger.warning(f"解析职业阶段失败: {e}")
+                stages = career_stages(career.stages)
+                if stages:
+                    career_lines.append(tr("  阶段体系: (共{0}阶)", career.max_stage))
+                    for stage in stages:
+                        career_lines.append(tr("    {0}阶-{1}: {2}", stage["level"], stage["name"], stage["description"]))
+                else:
                     career_lines.append(tr("  阶段体系: 共{0}阶", career.max_stage))
                 
                 # 职业要求
@@ -1865,14 +1821,10 @@ class OneToOneContextBuilder:
                     career_lines.append(tr("  世界观规则: {0}", career.worldview_rules))
                 
                 # 属性加成
-                if career.attribute_bonuses:
-                    try:
-                        bonuses = json.loads(career.attribute_bonuses) if isinstance(career.attribute_bonuses, str) else career.attribute_bonuses
-                        if bonuses:
-                            bonus_str = ", ".join([f"{k}:{v}" for k, v in bonuses.items()])
-                            career_lines.append(tr("  属性加成: {0}", bonus_str))
-                    except (json.JSONDecodeError, AttributeError, TypeError):
-                        pass
+                bonuses = career_bonuses(career.attribute_bonuses)
+                if bonuses:
+                    bonus_str = ", ".join([f"{k}:{v}" for k, v in bonuses.items()])
+                    career_lines.append(tr("  属性加成: {0}", bonus_str))
                 
                 careers_info_parts.append("\n".join(career_lines))
         

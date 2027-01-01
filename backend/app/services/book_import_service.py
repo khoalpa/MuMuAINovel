@@ -19,6 +19,7 @@ from app.api.common import verify_project_access
 from app.config import settings as app_settings
 from app.database import get_engine
 from app.logger import get_logger
+from app.services.career_data import clean_career_system
 from app.services.json_helper import as_text
 from app.services.prompt_language import clip, count_words, localized, premise, tr
 from app.models.chapter import Chapter
@@ -1797,12 +1798,9 @@ class BookImportService:
         )
 
         await _notify("💼 正在解析职业数据...", 0.7)
-        main_careers = career_data.get("main_careers", [])
-        sub_careers = career_data.get("sub_careers", [])
-        if not isinstance(main_careers, list):
-            main_careers = []
-        if not isinstance(sub_careers, list):
-            sub_careers = []
+        career_data = clean_career_system(career_data)
+        main_careers = career_data["main_careers"]
+        sub_careers = career_data["sub_careers"]
 
         # 清理历史职业，避免重复（拆书导入走新建项目，但这里保持幂等）
         career_ids_result = await db.execute(select(Career.id).where(Career.project_id == project.id))

@@ -20,6 +20,7 @@ from app.schemas.character import (
     CharacterGenerateRequest
 )
 from app.services.ai_service import AIService
+from app.services.career_data import career_stages
 from app.services.json_helper import loads_json
 from app.services.prompt_service import prompt_service, PromptService
 from app.services.knowledge_service import knowledge_service
@@ -869,14 +870,12 @@ async def generate_character_stream(
                     careers_info += tr("\n\n可用主职业列表（请在career_info中填写职业名称和阶段）：\n")
                     for career in main_careers:
                         # 解析阶段信息
-                        import json as json_lib
-                        try:
-                            stages = json_lib.loads(career.stages) if career.stages else []
-                            stage_names = [s.get('name') or tr("第{0}阶", s.get("level")) for s in stages[:3]]  # 只显示前3个阶段
-                            stage_info = " → ".join(stage_names)
+                        stages = career_stages(career.stages)
+                        if stages:
+                            stage_info = " → ".join(s["name"] for s in stages[:3])  # 只显示前3个阶段
                             if len(stages) > 3:
                                 stage_info += " → ..."
-                        except Exception:
+                        else:
                             stage_info = tr("共{0}个阶段", career.max_stage)
                         
                         careers_info += tr("- 名称: {0}", career.name)

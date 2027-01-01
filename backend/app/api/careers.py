@@ -27,6 +27,7 @@ from app.schemas.career import (
     CareerStage
 )
 from app.services.ai_service import AIService
+from app.services.career_data import career_bonuses, career_stages, clean_career_system
 from app.services.json_helper import as_text, loads_json
 from app.logger import get_logger, safe_preview
 from app.api.settings import get_user_ai_service
@@ -66,8 +67,8 @@ async def get_careers(
     
     for career in careers:
         # 解析JSON字段
-        stages = json.loads(career.stages) if career.stages else []
-        attribute_bonuses = json.loads(career.attribute_bonuses) if career.attribute_bonuses else None
+        stages = career_stages(career.stages)
+        attribute_bonuses = career_bonuses(career.attribute_bonuses)
         
         career_dict = {
             "id": career.id,
@@ -372,7 +373,7 @@ async def generate_career_system(
             # 清洗并解析JSON
             try:
                 cleaned_response = user_ai_service._clean_json_response(ai_response)
-                career_data = loads_json(cleaned_response)
+                career_data = clean_career_system(loads_json(cleaned_response))
                 logger.info(f"✅ 职业体系JSON解析成功")
             except json.JSONDecodeError as e:
                 logger.error(f"❌ 职业体系JSON解析失败: {e}")
@@ -518,8 +519,8 @@ async def update_career(
     logger.info(f"✅ 更新职业成功：{career.name} (ID: {career_id})")
     
     # 解析JSON返回
-    stages = json.loads(career.stages) if career.stages else []
-    attribute_bonuses = json.loads(career.attribute_bonuses) if career.attribute_bonuses else None
+    stages = career_stages(career.stages)
+    attribute_bonuses = career_bonuses(career.attribute_bonuses)
     
     return CareerResponse(
         id=career.id,
@@ -599,8 +600,8 @@ async def get_career(
     await verify_project_access(career.project_id, user_id, db)
     
     # 解析JSON字段
-    stages = json.loads(career.stages) if career.stages else []
-    attribute_bonuses = json.loads(career.attribute_bonuses) if career.attribute_bonuses else None
+    stages = career_stages(career.stages)
+    attribute_bonuses = career_bonuses(career.attribute_bonuses)
     
     return CareerResponse(
         id=career.id,
@@ -657,7 +658,7 @@ async def get_character_careers(
     
     for char_career, career in career_relations:
         # 解析职业的阶段信息
-        stages = json.loads(career.stages) if career.stages else []
+        stages = career_stages(career.stages)
         
         # 找到当前阶段信息
         stage_name = "未知阶段"
