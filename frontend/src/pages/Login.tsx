@@ -294,7 +294,7 @@ export default function Login() {
     const tips = linuxdoEnabled ? [t('首次 LinuxDO 登录会自动创建账号。')] : [];
 
     if (localAuthEnabled) {
-      tips.unshift(t('本地登录默认账号：admin / admin123'));
+      tips.unshift(t('本地账号的初始用户名和密码见 .env 文件中的 LOCAL_AUTH_USERNAME 和 LOCAL_AUTH_PASSWORD。'));
     }
 
     if (emailAuthEnabled) {

@@ -2211,7 +2211,7 @@
   "我自己输入": "Tự nhập",
   "让AI重新生成": "Yêu cầu AI tạo lại",
   "首次 LinuxDO 登录会自动创建账号。": "Tài khoản sẽ được tạo tự động khi bạn đăng nhập lần đầu bằng LinuxDO.",
-  "本地登录默认账号：admin / admin123": "Tài khoản cục bộ mặc định: admin / admin123",
+  "本地账号的初始用户名和密码见 .env 文件中的 LOCAL_AUTH_USERNAME 和 LOCAL_AUTH_PASSWORD。": "Tên đăng nhập và mật khẩu ban đầu nằm ở dòng LOCAL_AUTH_USERNAME và LOCAL_AUTH_PASSWORD trong tệp .env.",
   "邮箱注册用户支持通过邮箱验证码重置密码。": "Nếu đã đăng ký bằng email, bạn có thể đặt lại mật khẩu bằng mã gửi qua email.",
   "登录状态已失效，请重新登录": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
   "请求失败": "Yêu cầu thất bại",
