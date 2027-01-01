@@ -14,6 +14,9 @@ interface AppFooterProps {
 export default function AppFooter({ sidebarWidth = 0 }: AppFooterProps) {
   const screens = useBreakpoint();
   const isMobile = !screens.md;
+  // 侧边栏占去部分宽度，所以有侧边栏时各档布局需要更宽的窗口
+  const isCompact = sidebarWidth > 0 ? !screens.lg : isMobile;
+  const showAllLinks = sidebarWidth > 0 ? screens.xl : screens.lg;
   const [hasUpdate, setHasUpdate] = useState(false);
   const [latestVersion, setLatestVersion] = useState('');
   const [releaseUrl, setReleaseUrl] = useState('');
@@ -47,7 +50,7 @@ export default function AppFooter({ sidebarWidth = 0 }: AppFooterProps) {
         rel="noopener noreferrer"
         title={hasUpdate ? `原项目 MuMuAINovel 已发布 v${latestVersion}，点击查看` : undefined}
         style={{
-          fontSize: isMobile ? 11 : 12,
+          fontSize: isCompact ? 11 : 12,
           color: token.colorTextSecondary,
         }}
       >
@@ -83,8 +86,8 @@ export default function AppFooter({ sidebarWidth = 0 }: AppFooterProps) {
           textAlign: 'center',
         }}
       >
-        {isMobile ? (
-          // 移动端：两行靠左，右侧留给固定在右下角的语言选择器（LanguagePicker）
+        {isCompact ? (
+          // 移动端和窄窗口：两行靠左，右侧留给固定在右下角的语言选择器（LanguagePicker）
           <div style={{ paddingRight: 126, textAlign: 'left', lineHeight: 1.5 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap' }}>
               <Text
@@ -130,96 +133,98 @@ export default function AppFooter({ sidebarWidth = 0 }: AppFooterProps) {
             {upstreamCredit}
           </div>
         ) : (
-          // PC端：完整布局
-          <Space
-            direction="horizontal"
-            size={12}
-            split={<Divider type="vertical" style={{ borderColor: token.colorBorder }} />}
-            style={{
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center'
-            }}
-          >
-            {/* 版本信息 */}
-            <Text
-              style={{
-                fontSize: 12,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 6,
-                color: token.colorTextSecondary,
-              }}
-              title="当前版本"
+          // PC端：始终一行并居中，右侧至少留出语言选择器（LanguagePicker）的位置
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr auto minmax(130px, 1fr)' }}>
+            <Space
+              direction="horizontal"
+              size={8}
+              split={<Divider type="vertical" style={{ borderColor: token.colorBorder }} />}
+              style={{ gridColumn: 2, whiteSpace: 'nowrap' }}
             >
-              <strong style={{ color: token.colorText }}>{VERSION_INFO.projectName}</strong>
-              <span>{getVersionString()}</span>
-            </Text>
+              {/* 版本信息 */}
+              <Text
+                style={{
+                  fontSize: 12,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  color: token.colorTextSecondary,
+                }}
+                title="当前版本"
+              >
+                <strong style={{ color: token.colorText }}>{VERSION_INFO.projectName}</strong>
+                <span>{getVersionString()}</span>
+              </Text>
 
-            {/* 原项目 */}
-            {upstreamCredit}
+              {/* 原项目 */}
+              {upstreamCredit}
 
-            {/* GitHub 链接 */}
-            <Link
-              href={VERSION_INFO.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                fontSize: 12,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 6,
-                color: token.colorTextSecondary,
-              }}
-            >
-              <GithubOutlined style={{ fontSize: 13 }} />
-              <span>GitHub</span>
-            </Link>
+              {/* GitHub 链接 */}
+              <Link
+                href={VERSION_INFO.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  fontSize: 12,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  color: token.colorTextSecondary,
+                }}
+              >
+                <GithubOutlined style={{ fontSize: 13 }} />
+                <span>GitHub</span>
+              </Link>
 
-            {/* LinuxDO 社区 */}
-            <Link
-              href={VERSION_INFO.linuxDoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                fontSize: 12,
-                color: token.colorTextSecondary,
-              }}
-            >
-              LinuxDO 社区
-            </Link>
+              {/* LinuxDO 社区 */}
+              {showAllLinks && (
+                <Link
+                  href={VERSION_INFO.linuxDoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    fontSize: 12,
+                    color: token.colorTextSecondary,
+                  }}
+                >
+                  LinuxDO 社区
+                </Link>
+              )}
 
-            {/* 许可证 */}
-            <Link
-              href={VERSION_INFO.licenseUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                fontSize: 12,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 6,
-                color: token.colorTextSecondary,
-              }}
-            >
-              <CopyrightOutlined style={{ fontSize: 11 }} />
-              <span>{VERSION_INFO.license}</span>
-            </Link>
+              {/* 许可证 */}
+              {showAllLinks && (
+                <Link
+                  href={VERSION_INFO.licenseUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    fontSize: 12,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    color: token.colorTextSecondary,
+                  }}
+                >
+                  <CopyrightOutlined style={{ fontSize: 11 }} />
+                  <span>{VERSION_INFO.license}</span>
+                </Link>
+              )}
 
-            {/* 更新时间 */}
-            <Text
-              style={{
-                fontSize: 12,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 4,
-                color: token.colorTextTertiary,
-              }}
-            >
-              <ClockCircleOutlined style={{ fontSize: 12 }} />
-              <span>{VERSION_INFO.buildTime}</span>
-            </Text>
-          </Space>
+              {/* 更新时间 */}
+              <Text
+                style={{
+                  fontSize: 12,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 4,
+                  color: token.colorTextTertiary,
+                }}
+              >
+                <ClockCircleOutlined style={{ fontSize: 12 }} />
+                <span>{VERSION_INFO.buildTime}</span>
+              </Text>
+            </Space>
+          </div>
         )}
       </div>
 
