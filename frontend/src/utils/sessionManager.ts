@@ -1,3 +1,4 @@
+import { t } from '../i18n/runtime';
 import { authApi } from '../services/api';
 
 /**
@@ -99,7 +100,7 @@ class SessionManager {
       if (remaining <= this.WARNING_THRESHOLD && !this.warningShown) {
         this.warningShown = true;
         console.warn(`[会话] 登录状态将在 ${remainingMinutes} 分钟后过期`);
-        this.showWarningCallback?.(`您的登录状态将在 ${remainingMinutes} 分钟后过期，请注意保存数据`);
+        this.showWarningCallback?.(t('您的登录状态将在 {0} 分钟后过期，请注意保存数据', [remainingMinutes]));
       }
       
       // 需要刷新会话

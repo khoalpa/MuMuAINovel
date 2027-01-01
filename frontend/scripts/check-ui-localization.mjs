@@ -12,6 +12,9 @@ const dialog = analyze("modal.confirm({content:'删除项目'}); const chapter =
 assert.deepEqual(dialog.map(entry => entry.key), ['删除项目']);
 const badges = analyze('const badge = <Badge count={`${n} 章`} />; const data = <Other count="章节" />;', 'badge.tsx');
 assert.deepEqual(badges.map(entry => entry.key), ['{0} 章']);
+// A table cell built by render, the text of an error, and a default for a property or a notice.
+const shown = analyze("const column = {render:(n) => n ? `第${n}章` : '-'}; if (state === '完成') throw new Error('保存失败'); const Box = ({tip = '加载中', mode = '模式'}) => null; const errorMsg = '出错了'; const other = '内部';", 'shown.tsx');
+assert.deepEqual(shown.map(entry => entry.key), ['第{0}章', '保存失败', '加载中', '出错了']);
 const catalog = JSON.parse(fs.readFileSync('src/i18n/source.json','utf8'));
 for (const locale of ['vi-VN','en-US']) {
  const map=JSON.parse(fs.readFileSync('src/i18n/'+locale+'.json','utf8'));
@@ -25,7 +28,7 @@ for (const locale of ['vi-VN','en-US']) {
 // Progress messages: run the real translator on every message with values filled in.
 const progress = JSON.parse(fs.readFileSync('src/i18n/progress.json','utf8'));
 const translator = ts.transpile(fs.readFileSync('src/i18n/progress.ts','utf8').replace(/^import .*$/gm,'').replace(/^export /gm,''), {target:ts.ScriptTarget.ES2022});
-const translate = locale => new Function('entries','getLanguage','displayText',translator+'\nreturn { progressText, localizeErrorBody };')(progress,()=>locale,text=>text);
+const translate = locale => new Function('entries','getLanguage','displayText',translator+'\nreturn { progressText, reportText, localizeErrorBody };')(progress,()=>locale,text=>text);
 const progressText = locale => translate(locale).progressText;
 const fill = (text, values) => text.replace(/\{(\d+)\}/g,(_,index)=>values[index]);
 for (const locale of ['vi-VN','en-US']) {
@@ -44,6 +47,19 @@ const looked = [panel.split('const labels:')[1].split('return displayText')[0], 
   .concat(sourceFiles('src').flatMap(file=>[...fs.readFileSync(file,'utf8').matchAll(/\bt\('([^']*[\u3400-\u9fff][^']*)'/gu)].map(match=>match[1].replaceAll('\\n','\n'))));
 assert.ok(looked.length>50,String(looked));
 for (const locale of ['vi-VN','en-US']) { const map=JSON.parse(fs.readFileSync('src/i18n/'+locale+'.json','utf8')); for (const key of looked) assert.ok(map[key],locale+' missing '+key); }
+// Values the database keeps in Chinese and a page shows through displayText.
+const stored = [...fs.readFileSync('src/pages/Relationships.tsx','utf8').split('const categoryLabels')[1].split('};')[0].matchAll(/'([^']*[\u3400-\u9fff][^']*)'/gu)].map(match=>match[1])
+  .concat('第一人称','第三人称','全知视角','未知关系','成员');
+const relationshipTypes = '../backend/app/init_relationship_types.py'; // not there when only the frontend is checked out
+if (fs.existsSync(relationshipTypes)) stored.push(...[...fs.readFileSync(relationshipTypes,'utf8').matchAll(/"(?:reverse_)?name": "([^"]+)"/g)].map(match=>match[1]));
+assert.ok(stored.length>=9,String(stored));
+for (const locale of ['vi-VN','en-US']) {
+  const map=JSON.parse(fs.readFileSync('src/i18n/'+locale+'.json','utf8'));
+  for (const key of stored) assert.ok(map[key],locale+' missing '+key);
+  // A relationship keeps the name that was on screen, so two types must not share one.
+  const names=[...new Set(stored)].map(key=>map[key]);
+  assert.equal(new Set(names).size,names.length,locale+' has two stored values with one text');
+}
 const vi = progressText('vi-VN');
 assert.equal(vi('正在创作中... 已生成 120 字 (重试 1/3)'),'Đang viết... đã được 120 từ (thử lại 1/3)');
 assert.equal(vi('生成大纲中... (0字符)'),'Đang tạo dàn ý... (0 ký tự)');
@@ -65,6 +81,9 @@ assert.equal(vi('已更新第3章《A、B》'),'Đã cập nhật chương 3 “
 assert.equal(vi('已删除组织《Hội Đèn Lồng》'),'Đã xóa tổ chức “Hội Đèn Lồng”');
 assert.equal(progressText('en-US')('已更新大纲《Night Rain》'),'Updated outline “Night Rain”');
 assert.equal(vi('项目工具调用失败：当前项目中未找到指定角色'),'Gọi công cụ dự án thất bại: Không tìm thấy nhân vật đã chọn trong dự án này');
+const report = '=== 章节分析报告 ===\n\n【整体评分】\n  整体质量: 7/10\n【钩子分析】共1个\n  • [悬念] Ai đang gõ cửa... (强度:8)\n【改进建议】\n  1. Giữ nhịp.';
+assert.equal(translate('vi-VN').reportText(report),'=== Báo cáo phân tích chương ===\n\n[Điểm tổng quan]\n  Chất lượng chung: 7/10\n[Điểm thu hút] tổng cộng 1\n  • [悬念] Ai đang gõ cửa... (cường độ: 8)\n[Gợi ý cải tiến]\n  1. Giữ nhịp.');
+assert.equal(translate('zh-CN').reportText(report),report);
 const body = { detail: '角色不存在', errors: [{ msg: '角色不存在' }], id: 7 };
 assert.deepEqual(translate('en-US').localizeErrorBody(body),{ detail: 'Character not found', errors: [{ msg: '角色不存在' }], id: 7 });
 for (const other of [undefined, null, 'text', { detail: [{ loc: ['title'] }] }]) assert.deepEqual(translate('vi-VN').localizeErrorBody(other),other);

@@ -73,7 +73,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({ character, onEdit,
         ...(onExport ? [<ExportOutlined key="export" onClick={onExport} />] : []),
         <Popconfirm
           key="delete"
-          title={`确定删除这个${isOrganization ? '组织' : '角色'}吗？`}
+          title={isOrganization ? '确定删除这个组织吗？' : '确定删除这个角色吗？'}
           onConfirm={() => onDelete(character.id)}
           okText="确定"
           cancelText="取消"
@@ -119,7 +119,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({ character, onEdit,
                 {character.gender && (
                   <div style={{ marginBottom: 8, display: 'flex', alignItems: 'flex-start' }}>
                     <Text type="secondary" style={{ flexShrink: 0 }}>性别：</Text>
-                    <Text style={{ flex: 1 }}>{character.gender}</Text>
+                    <Text style={{ flex: 1 }}>{displayText(character.gender)}</Text>
                   </div>
                 )}
                 {character.personality && (

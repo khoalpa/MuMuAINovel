@@ -1,3 +1,4 @@
+import { memoryText } from '../i18n/runtime';
 import React, { useMemo, useEffect, useRef } from 'react';
 import { Card, Tag, Badge, Empty, Collapse, Divider, theme } from 'antd';
 import {
@@ -135,7 +136,7 @@ const MemorySidebar: React.FC<MemorySidebarProps> = ({
             }}
           />
           <div style={{ fontWeight: 600, fontSize: 14, paddingRight: 50 }}>
-            {config.icon} {annotation.title}
+            {config.icon} {memoryText(annotation.title)}
           </div>
         </div>
 
@@ -156,7 +157,7 @@ const MemorySidebar: React.FC<MemorySidebarProps> = ({
           <div>
             {annotation.tags.map((tag, index) => (
               <Tag key={index} style={{ fontSize: 11, margin: '2px 4px 2px 0' }}>
-                {tag}
+                {memoryText(tag)}
               </Tag>
             ))}
           </div>

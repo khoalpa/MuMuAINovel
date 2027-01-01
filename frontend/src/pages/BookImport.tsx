@@ -1,3 +1,4 @@
+import { t } from '../i18n/runtime';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { progressText } from '../i18n/progress';
 import { useNavigate } from 'react-router-dom';
@@ -192,7 +193,7 @@ export default function BookImport() {
     { title: '预览修改' },
     { title: '生成导入' },
   ];
-  const currentStepText = stepItems[currentStep]?.title || '上传文件';
+  const currentStepText = stepItems[currentStep]?.title || t('上传文件');
 
   useEffect(() => {
     const cache = loadBookImportCache();
@@ -1076,7 +1077,7 @@ export default function BookImport() {
                               <Space>
                                 <Tag color="error">{progressText(item.step_label)}</Tag>
                                 {(item.retry_count ?? 0) > 0 && (
-                                  <Tag color="orange">已重试 {item.retry_count} 次</Tag>
+                                  <Tag color="orange">{`已重试 ${item.retry_count} 次`}</Tag>
                                 )}
                               </Space>
                             }

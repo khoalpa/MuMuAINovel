@@ -285,7 +285,7 @@ export default function Careers() {
         >
             <Paragraph ellipsis={{ rows: 2 }}>{career.description || '暂无描述'}</Paragraph>
             <Divider style={{ margin: '12px 0' }} />
-            <Text strong>阶段体系（共{career.max_stage}个）：</Text>
+            <Text strong>{`阶段体系（共${career.max_stage}个）：`}</Text>
             <div style={{ maxHeight: 120, overflowY: 'auto', marginTop: 8 }}>
                 {career.stages.slice(0, 5).map(stage => (
                     <div key={stage.level} style={{ marginLeft: 16, marginBottom: 4 }}>
@@ -294,7 +294,7 @@ export default function Careers() {
                     </div>
                 ))}
                 {career.stages.length > 5 && (
-                    <Text type="secondary" style={{ marginLeft: 16 }}>...还有{career.stages.length - 5}个阶段</Text>
+                    <Text type="secondary" style={{ marginLeft: 16 }}>{`...还有${career.stages.length - 5}个阶段`}</Text>
                 )}
             </div>
             {career.special_abilities && (

@@ -31,6 +31,8 @@ NAMES = {"msg", "messages", "status_message", "retry_suffix", "error_msg", "batc
 PROBLEMS = {"errors", "warnings", "suggestions"}
 # Functions whose result is inserted into a message.
 LABELS = {"_entity_label", "_preview_value", "_display_value", "_get_extract_mode_label", "validate_options_response", "check_prerequisites", "check_previous_analysis_ready"}
+# Functions that build a stored text of several lines, which the client translates line by line.
+REPORTS = {"generate_analysis_summary"}
 # The assistant shows its steps, its previews and the replies it writes itself.
 AGENT_CALLS = {"_create_step", "_update_step", "AgentMessage", "values"}
 AGENT_FIELDS = {"title", "content", "label", "before", "after"}
@@ -153,6 +155,16 @@ def messages():
                 for inner in ast.walk(node):
                     if isinstance(inner, ast.Return) and inner.value:
                         add(inner.value)
+            elif isinstance(node, ast.FunctionDef) and node.name in REPORTS:
+                for inner in ast.walk(node):
+                    if isinstance(inner, ast.Call) and getattr(inner.func, "attr", "") == "append":
+                        lines = texts(inner.args[0])
+                    elif isinstance(inner, ast.Assign) and isinstance(inner.value, ast.List) or isinstance(inner, ast.Return):
+                        lines = texts(inner.value)
+                    else:
+                        continue
+                    for line in lines:
+                        found[line.strip()].append(f"{name}:{inner.lineno}")
             elif isinstance(node, ast.Return) and isinstance(node.value, ast.Tuple) and agent:
                 add(node.value)  # (before, after, label, id) of a preview or (id, after, message) of a change
             elif isinstance(node, ast.Raise) and isinstance(node.exc, ast.Call) and node.exc.args:
@@ -181,7 +193,7 @@ class ProgressMessageTests(unittest.TestCase):
         """Guards the test itself: a renamed helper must not empty the list unnoticed."""
         self.assertGreater(len(self.messages), 300)
         for known in ("正在创作中... 已生成 {0} 字", "生成{0}中... ({1}字符){2}", "🌍 正在生成世界观...",
-                      "失败: {0}", "排队中，前方还有 {0} 个任务等待...", "世界观生成", "末{0}章"):
+                      "失败: {0}", "排队中，前方还有 {0} 个任务等待...", "世界观生成", "末{0}章", "整体质量: {0}/10"):
             self.assertIn(known, self.messages)
 
     def test_translations_keep_the_values_and_leave_no_chinese(self):

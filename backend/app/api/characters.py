@@ -105,7 +105,7 @@ async def _build_org_members_summary(character_id: str, db: AsyncSession) -> str
     member_items = []
     for m in members:
         name = name_map.get(m.character_id, tr("未知"))
-        position = m.position or tr("成员")
+        position = tr(m.position or "成员")
         member_items.append(tr("{0}（{1}）", name, position))
 
     return json.dumps(member_items, ensure_ascii=False)
@@ -1069,7 +1069,7 @@ async def generate_character_stream(
             # 创建角色（不再写入 relationships 文本字段，关系统一由 character_relationships 表管理）
             character = Character(
                 project_id=request.project_id,
-                name=character_data.get("name", request.name or "未命名角色"),
+                name=character_data.get("name", request.name or tr("未命名角色")),
                 age=str(character_data.get("age", "")),
                 gender=character_data.get("gender"),
                 is_organization=is_organization,
@@ -1226,7 +1226,7 @@ async def generate_character_stream(
                                     project_id=request.project_id,
                                     character_from_id=character.id,
                                     character_to_id=target_char.id,
-                                    relationship_name=rel.get("relationship_type", "未知关系"),
+                                    relationship_name=rel.get("relationship_type", tr("未知关系")),
                                     intimacy_level=rel.get("intimacy_level", 50),
                                     description=rel.get("description", ""),
                                     started_at=rel.get("started_at"),
@@ -1311,7 +1311,7 @@ async def generate_character_stream(
                                 member = OrganizationMember(
                                     organization_id=org.id,
                                     character_id=character.id,
-                                    position=membership.get("position", "成员"),
+                                    position=membership.get("position", tr("成员")),
                                     rank=membership.get("rank", 0),
                                     loyalty=membership.get("loyalty", 50),
                                     joined_at=membership.get("joined_at"),

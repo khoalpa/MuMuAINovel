@@ -196,7 +196,7 @@ const SkillChat: React.FC = () => {
           {messages.length === 0 && (
             <div style={{ textAlign: 'center', padding: '60px 20px', color: '#999' }}>
               <RobotOutlined style={{ fontSize: 48, marginBottom: 16 }} />
-              <div style={{ fontSize: 16, marginBottom: 8 }}>{'已选择「'}{displayText(selectedSkill.template_name)}{'」'}</div>
+              <div style={{ fontSize: 16, marginBottom: 8 }}>{`已选择「${displayText(selectedSkill.template_name)}」`}</div>
               <div>输入你的需求开始对话，或直接使用触发词：{displayTriggers(selectedSkill.triggers).join(', ')}</div>
             </div>
           )}

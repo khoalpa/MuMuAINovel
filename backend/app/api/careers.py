@@ -661,11 +661,12 @@ async def get_character_careers(
         stages = career_stages(career.stages)
         
         # 找到当前阶段信息
-        stage_name = "未知阶段"
+        stage_name = localized("Giai đoạn không xác định", "Unknown stage", "未知阶段")
         stage_description = None
         for stage in stages:
             if stage.get("level") == char_career.current_stage:
-                stage_name = stage.get("name", f"第{char_career.current_stage}阶段")
+                number = char_career.current_stage
+                stage_name = stage.get("name", localized(f"Giai đoạn {number}", f"Stage {number}", f"第{number}阶段"))
                 stage_description = stage.get("description")
                 break
         

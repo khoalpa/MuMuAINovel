@@ -240,15 +240,14 @@ export default function UserManagement() {
   // 切换用户状态
   const handleToggleStatus = async (user: UserWithStatus) => {
     const isActive = user.is_active !== false;
-    const action = isActive ? '禁用' : '启用';
 
     try {
       await adminApi.toggleUserStatus(user.user_id, !isActive);
-      message.success(`用户已${action}`);
+      message.success(isActive ? '用户已禁用' : '用户已启用');
       loadUsers();
     } catch (error) {
-      console.error(`${action}用户失败:`, error);
-      message.error(`${action}用户失败`);
+      console.error('切换用户状态失败:', error);
+      message.error(isActive ? '禁用用户失败' : '启用用户失败');
     }
   };
 
@@ -417,7 +416,7 @@ export default function UserManagement() {
               danger: isActive,
               onClick: () => {
                 modal.confirm({
-                  title: `确定${isActive ? '禁用' : '启用'}该用户吗？`,
+                  title: isActive ? '确定禁用该用户吗？' : '确定启用该用户吗？',
                   onOk: () => handleToggleStatus(record),
                   okText: '确定',
                   cancelText: '取消',
@@ -470,7 +469,7 @@ export default function UserManagement() {
             </Button>
 
             <Popconfirm
-              title={`确定${isActive ? '禁用' : '启用'}该用户吗？`}
+              title={isActive ? '确定禁用该用户吗？' : '确定启用该用户吗？'}
               onConfirm={() => handleToggleStatus(record)}
               okText="确定"
               cancelText="取消"

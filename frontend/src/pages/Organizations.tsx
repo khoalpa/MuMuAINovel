@@ -1,3 +1,4 @@
+import { displayText } from '../i18n/runtime';
 import { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { Card, Table, Tag, Button, Space, message, Modal, Form, Select, InputNumber, Input, Descriptions, Drawer, theme } from 'antd';
@@ -222,7 +223,7 @@ export default function Organizations() {
       expelled: '除名',
       deceased: '已故'
     };
-    return texts[status] || status;
+    return displayText(texts[status] || status);
   };
 
   const memberColumns = [
@@ -243,7 +244,7 @@ export default function Organizations() {
       dataIndex: 'position',
       key: 'position',
       render: (position: string, record: OrganizationMember) => (
-        <Tag color="blue">{position} {!isMobile && `(级别 ${record.rank})`}</Tag>
+        <Tag color="blue">{displayText(position)} {!isMobile && `(级别 ${record.rank})`}</Tag>
       ),
       width: isMobile ? 120 : undefined,
     },

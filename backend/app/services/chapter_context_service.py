@@ -67,7 +67,7 @@ def describe_relationships(character_id: str, relationships: List[Any], names: D
         outgoing = r.character_from_id == character_id
         other = r.character_to_id if outgoing else r.character_from_id
         name = names.get(other, tr("未知"))
-        label = r.relationship_name or tr("相关")
+        label = tr(r.relationship_name or "相关")  # 内置关系类型以中文保存
         reverse = "" if outgoing else localized(f"theo {name}: {label}", f"as {name} sees it: {label}", "")
         if not reverse:
             parts.append(tr("与{0}：{1}", name, label))

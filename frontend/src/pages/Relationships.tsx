@@ -1,3 +1,4 @@
+import { displayText } from '../i18n/runtime';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Card, Table, Tag, Button, Space, message, Modal, Form, Select, Slider, Input, Tabs, AutoComplete, theme } from 'antd';
@@ -115,7 +116,7 @@ export default function Relationships() {
     form.setFieldsValue({
       character_from_id: record.character_from_id,
       character_to_id: record.character_to_id,
-      relationship_name: record.relationship_name,
+      relationship_name: displayText(record.relationship_name),
       intimacy_level: record.intimacy_level,
       status: record.status,
       description: record.description,
@@ -175,7 +176,7 @@ export default function Relationships() {
 
   const getCharacterName = (id: string) => {
     const char = characters.find(c => c.id === id);
-    return char?.name || '未知';
+    return char?.name || displayText('未知');
   };
 
   const getIntimacyColor = (level: number) => {
@@ -194,6 +195,13 @@ export default function Relationships() {
       complicated: 'orange'
     };
     return colors[status] || 'default';
+  };
+
+  const statusLabels: Record<string, string> = {
+    active: '活跃',
+    broken: '破裂',
+    past: '过去',
+    complicated: '复杂'
   };
 
   const getCategoryColor = (category: string) => {
@@ -222,7 +230,7 @@ export default function Relationships() {
       title: '关系',
       dataIndex: 'relationship_name',
       key: 'relationship',
-      render: (name: string) => <strong>{name}</strong>,
+      render: (name: string) => <strong>{displayText(name)}</strong>,
       width: 120,
     },
     {
@@ -250,7 +258,7 @@ export default function Relationships() {
       dataIndex: 'status',
       key: 'status',
       render: (status: string) => (
-        <Tag color={getStatusColor(status)}>{status}</Tag>
+        <Tag color={getStatusColor(status)}>{displayText(statusLabels[status] || status)}</Tag>
       ),
       width: 80,
     },
@@ -393,14 +401,14 @@ export default function Relationships() {
                     <Card
                       key={category}
                       size="small"
-                      title={categoryLabels[category] || category}
+                      title={displayText(categoryLabels[category] || category)}
                       headStyle={{ backgroundColor: token.colorFillAlter }}
                     >
                       <Space direction="vertical" style={{ width: '100%' }}>
                         {types.map(type => (
                           <Tag key={type.id} color={getCategoryColor(category)}>
-                            {type.icon} {type.name}
-                            {type.reverse_name && ` ↔ ${type.reverse_name}`}
+                            {type.icon} {displayText(type.name)}
+                            {type.reverse_name && ` ↔ ${displayText(type.reverse_name)}`}
                           </Tag>
                         ))}
                       </Space>
@@ -459,8 +467,8 @@ export default function Relationships() {
             <AutoComplete
               placeholder="选择预定义类型或输入自定义关系"
               options={relationshipTypes.map(t => ({
-                label: `${t.icon || ''} ${t.name} (${categoryLabels[t.category]})`,
-                value: t.name
+                label: `${t.icon || ''} ${displayText(t.name)} (${displayText(categoryLabels[t.category])})`,
+                value: displayText(t.name)
               }))}
               filterOption={(inputValue, option) =>
                 option!.value.toUpperCase().indexOf(inputValue.toUpperCase()) !== -1

@@ -17,7 +17,7 @@ from app.services.chapter_context_service import closing_passage, describe_relat
 from app.services.prose_guard import stop_loops
 from app.services.prompt_language import (
     premise,
-    PromptLanguageMiddleware, catalog, clip, count_words, language, localized_skill, style_text, text_length, tr, with_language,
+    PromptLanguageMiddleware, catalog, clip, count_words, language, localized, localized_skill, style_text, text_length, tr, with_language,
 )
 from app.services.prompt_service import PromptService
 from app.services.skill_loader import get_all_skills_cached
@@ -64,6 +64,9 @@ class PromptLanguageTests(unittest.IsolatedAsyncioTestCase):
             and node.args and isinstance(node.args[0], ast.Constant)
         }
         self.assertEqual(used - set(entries), set())
+        # The built-in relationship types are stored in Chinese and looked up by value.
+        types = (app / "init_relationship_types.py").read_text(encoding="utf-8")
+        self.assertEqual(set(re.findall(r'"(?:reverse_)?name": "([^"]+)"', types)) - set(entries), set())
         placeholders = lambda text: sorted(re.findall(r"\{\d[^}]*\}", text))
         for source, entry in entries.items():
             self.assertEqual(set(entry), {"vi-VN", "en-US"}, source)
@@ -126,6 +129,8 @@ class PromptLanguageTests(unittest.IsolatedAsyncioTestCase):
             token = language.set(locale)
             try:
                 self.assertEqual(describe_relationships("ba", rels, names), expected)
+                stored = describe_relationships("ha", [rel("ha", "hung", "朋友")], names)
+                self.assertEqual(stored, localized("với Hùng: bạn bè", "with Hùng: friend", "与Hùng：朋友"))
             finally:
                 language.reset(token)
 

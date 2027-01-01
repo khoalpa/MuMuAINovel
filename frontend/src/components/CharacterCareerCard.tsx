@@ -212,7 +212,7 @@ export const CharacterCareerCard: React.FC<Props> = ({
 
             <div style={{ marginLeft: 24, marginTop: 8 }}>
                 <Text type="secondary">
-                    {career.stage_name}（第{career.current_stage}/{career.max_stage}阶段）
+                    {`${career.stage_name}（第${career.current_stage}/${career.max_stage}阶段）`}
                 </Text>
                 {career.stage_description && (
                     <Paragraph type="secondary" style={{ fontSize: 12, marginTop: 4 }}>
@@ -316,7 +316,7 @@ export const CharacterCareerCard: React.FC<Props> = ({
                         <Select placeholder="选择职业">
                             {allCareers.filter(c => c.type === 'main').map(career => (
                                 <Select.Option key={career.id} value={career.id}>
-                                    {career.name}（{career.max_stage}个阶段）
+                                    {`${career.name}（${career.max_stage}个阶段）`}
                                 </Select.Option>
                             ))}
                         </Select>
@@ -348,7 +348,7 @@ export const CharacterCareerCard: React.FC<Props> = ({
                         <Select placeholder="选择职业">
                             {allCareers.filter(c => c.type === 'sub').map(career => (
                                 <Select.Option key={career.id} value={career.id}>
-                                    {career.name}（{career.max_stage}个阶段）
+                                    {`${career.name}（${career.max_stage}个阶段）`}
                                 </Select.Option>
                             ))}
                         </Select>

@@ -1,3 +1,4 @@
+import { displayText, t } from '../i18n/runtime';
 import { progressText } from '../i18n/progress';
 import { useCallback, useEffect, useState } from 'react';
 import dayjs, { Dayjs } from 'dayjs';
@@ -409,7 +410,7 @@ export default function SystemSettingsPage() {
       dataIndex: 'level',
       key: 'level',
       width: 100,
-      render: (level: AnnouncementLevel) => <Tag color={announcementLevelColor[level]}>{announcementLevelText[level]}</Tag>,
+      render: (level: AnnouncementLevel) => <Tag color={announcementLevelColor[level]}>{displayText(announcementLevelText[level])}</Tag>,
     },
     {
       title: '状态',
@@ -418,7 +419,7 @@ export default function SystemSettingsPage() {
       width: 100,
       render: (status?: AnnouncementStatus) => {
         const currentStatus = status || 'published';
-        return <Tag color={announcementStatusColor[currentStatus]}>{announcementStatusText[currentStatus]}</Tag>;
+        return <Tag color={announcementStatusColor[currentStatus]}>{displayText(announcementStatusText[currentStatus])}</Tag>;
       },
     },
     {
@@ -675,7 +676,9 @@ export default function SystemSettingsPage() {
                     message={announcementAdminAvailable ? '公告发布入口' : '当前实例不是公告发布端'}
                     description={announcementAdminAvailable
                       ? '公告只能由服务端模式下的管理员发布、编辑、隐藏或删除；客户端实例会定时从服务端同步已发布且未过期的公告。'
-                      : `公告发布仅在云端服务端可用。当前模式：${announcementStatus?.mode || '未知'}${announcementStatus?.cloud_url ? `，云端地址：${announcementStatus.cloud_url}` : ''}`}
+                      : announcementStatus?.cloud_url
+                        ? `公告发布仅在云端服务端可用。当前模式：${announcementStatus.mode || t('未知')}，云端地址：${announcementStatus.cloud_url}`
+                        : `公告发布仅在云端服务端可用。当前模式：${announcementStatus?.mode || t('未知')}`}
                   />
 
                   <Row gutter={[16, 16]} justify="space-between" align="middle">
@@ -796,13 +799,13 @@ export default function SystemSettingsPage() {
           >
             <Space direction="vertical" size={12} style={{ width: '100%' }}>
               <Space wrap>
-                <Button size="small" onClick={() => appendMarkdownSnippet('## 小标题')}>标题</Button>
-                <Button size="small" onClick={() => appendMarkdownSnippet('**重点内容**')}>粗体</Button>
-                <Button size="small" onClick={() => appendMarkdownSnippet('- 列表项\n- 列表项')}>列表</Button>
-                <Button size="small" onClick={() => appendMarkdownSnippet('> 引用说明')}>引用</Button>
-                <Button size="small" onClick={() => appendMarkdownSnippet('[链接文字](https://example.com)')}>链接</Button>
-                <Button size="small" onClick={() => appendMarkdownSnippet('<p align="center">\n  <img src="https://avatars.githubusercontent.com/u/283105808?s=48&v=4" alt="DolOffer Logo" width="200"/>\n  <br>\n  <em>专注于优质数字产品推荐与超值优惠分享的领先平台</em>\n</p>')}>居中图片</Button>
-                <Button size="small" onClick={() => appendMarkdownSnippet('```\n代码内容\n```')}>代码块</Button>
+                <Button size="small" onClick={() => appendMarkdownSnippet(t('## 小标题'))}>标题</Button>
+                <Button size="small" onClick={() => appendMarkdownSnippet(t('**重点内容**'))}>粗体</Button>
+                <Button size="small" onClick={() => appendMarkdownSnippet(t('- 列表项\n- 列表项'))}>列表</Button>
+                <Button size="small" onClick={() => appendMarkdownSnippet(t('> 引用说明'))}>引用</Button>
+                <Button size="small" onClick={() => appendMarkdownSnippet(t('[链接文字](https://example.com)'))}>链接</Button>
+                <Button size="small" onClick={() => appendMarkdownSnippet('<p align="center">\n  <img src="https://avatars.githubusercontent.com/u/283105808?s=48&v=4" alt="DolOffer Logo" width="200"/>\n  <br>\n  <em>' + t('专注于优质数字产品推荐与超值优惠分享的领先平台') + '</em>\n</p>')}>居中图片</Button>
+                <Button size="small" onClick={() => appendMarkdownSnippet(t('```\n代码内容\n```'))}>代码块</Button>
               </Space>
 
               <Row gutter={16}>
@@ -819,17 +822,17 @@ export default function SystemSettingsPage() {
                     <TextArea
                       style={{ height: 420, resize: 'vertical' }}
                       placeholder={[
-                        '请输入 Markdown 或安全 HTML 公告内容，例如：',
-                        '## 更新说明',
-                        '- 支持列表',
-                        '- 支持 **重点内容**',
-                        '> 支持引用说明',
-                        '[查看详情](https://example.com)',
+                        t('请输入 Markdown 或安全 HTML 公告内容，例如：'),
+                        t('## 更新说明'),
+                        t('- 支持列表'),
+                        t('- 支持 **重点内容**'),
+                        t('> 支持引用说明'),
+                        t('[查看详情](https://example.com)'),
                         '',
                         '<p align="center">',
                         '  <img src="https://avatars.githubusercontent.com/u/283105808?s=48&v=4" alt="DolOffer Logo" width="200"/>',
                         '  <br>',
-                        '  <em>专注于优质数字产品推荐与超值优惠分享的领先平台</em>',
+                        `  <em>${t('专注于优质数字产品推荐与超值优惠分享的领先平台')}</em>`,
                         '</p>',
                       ].join('\n')}
                     />

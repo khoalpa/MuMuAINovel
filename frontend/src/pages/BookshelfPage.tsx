@@ -1,3 +1,4 @@
+import { displayText } from '../i18n/runtime';
 import { progressText } from '../i18n/progress';
 import { Card, Button, Spin, Space, Tag, Typography, Alert, theme } from 'antd';
 import { BookOutlined, RocketOutlined, BulbOutlined, UploadOutlined, DownloadOutlined, LoadingOutlined, CalendarOutlined, DeleteOutlined, CheckCircleOutlined, EditOutlined, PauseCircleOutlined, PictureOutlined, SwapOutlined, ReloadOutlined } from '@ant-design/icons';
@@ -708,7 +709,7 @@ export default function BookshelfPage({
                                     lineHeight: isMobile ? '18px' : '20px',
                                     fontWeight: 500,
                                   }}>
-                                    {tag}
+                                    {displayText(tag)}
                                   </Tag>
                                 )) : (
                                   <Tag style={{

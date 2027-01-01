@@ -1,3 +1,4 @@
+import { getLanguage, t } from '../i18n/runtime';
 /**
  * 🧧 春节喜庆装饰组件
  * 
@@ -32,6 +33,8 @@ const SPRING_COUPLETS = [
   '新春快乐',
   '福星高照',
 ];
+
+const lanternWords = (text: string) => (getLanguage() === 'zh-CN' ? text.split('') : t(text).split(' '));
 
 interface FallingItem {
   id: number;
@@ -81,13 +84,13 @@ export default function SpringFestival() {
 
   const [showBanner, setShowBanner] = useState(true);
   const [bannerText] = useState(() => {
-    return SPRING_COUPLETS[Math.floor(Math.random() * SPRING_COUPLETS.length)];
+    return t(SPRING_COUPLETS[Math.floor(Math.random() * SPRING_COUPLETS.length)]);
   });
 
   // 灯笼文字：从 SPRING_COUPLETS 中取四字词，定时轮换
   const [lanternChars, setLanternChars] = useState<string[]>(() => {
     const text = SPRING_COUPLETS[Math.floor(Math.random() * SPRING_COUPLETS.length)];
-    return text.split('');
+    return lanternWords(text);
   });
   const [lanternFading, setLanternFading] = useState(false);
   const lanternIndexRef = useRef(Math.floor(Math.random() * SPRING_COUPLETS.length));
@@ -223,7 +226,7 @@ export default function SpringFestival() {
       setTimeout(() => {
         lanternIndexRef.current = (lanternIndexRef.current + 1) % SPRING_COUPLETS.length;
         const newText = SPRING_COUPLETS[lanternIndexRef.current];
-        setLanternChars(newText.split(''));
+        setLanternChars(lanternWords(newText));
         setLanternFading(false);
       }, 500);
     }, 10000);
@@ -409,7 +412,7 @@ export default function SpringFestival() {
     setTimeout(() => {
       lanternIndexRef.current = (lanternIndexRef.current + 1) % SPRING_COUPLETS.length;
       const newText = SPRING_COUPLETS[lanternIndexRef.current];
-      setLanternChars(newText.split(''));
+      setLanternChars(lanternWords(newText));
       setLanternFading(false);
     }, 400);
   }, []);

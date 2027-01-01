@@ -1,7 +1,7 @@
-import { apiFetch } from '../i18n/apiFetch';
+﻿import { apiFetch } from '../i18n/apiFetch';
 import { progressText } from '../i18n/progress';
-import { displayText, t } from '../i18n/runtime';
-﻿import { useState, useEffect, useMemo } from 'react';
+import { displayText, t, joinList } from '../i18n/runtime';
+import { useState, useEffect, useMemo } from 'react';
 import { Button, List, Modal, Form, Input, message, Empty, Space, Popconfirm, Card, Select, Radio, Tag, InputNumber, Tabs, Pagination, theme, Upload, Alert, Divider } from 'antd';
 import { EditOutlined, DeleteOutlined, ThunderboltOutlined, BranchesOutlined, AppstoreAddOutlined, CheckCircleOutlined, ExclamationCircleOutlined, PlusOutlined, FileTextOutlined, UploadOutlined, DownloadOutlined } from '@ant-design/icons';
 import { useStore } from '../store';
@@ -280,7 +280,7 @@ export default function Outline() {
         } else {
           // 对象数组格式
           scenesText = (structureData.scenes as Array<{location: string; characters: string[]; purpose: string}>)
-            .map(s => `${s.location}|${(s.characters || []).join('、')}|${s.purpose}`)
+            .map(s => `${s.location}|${joinList(s.characters || [])}|${s.purpose}`)
             .join('\n');
         }
       }
@@ -446,7 +446,7 @@ export default function Outline() {
                     if (parts.length >= 3) {
                       return {
                         location: parts[0].trim(),
-                        characters: parts[1].split('、').map(c => c.trim()).filter(c => c),
+                        characters: parts[1].split(/[、,，]/).map(c => c.trim()).filter(c => c),
                         purpose: parts[2].trim()
                       };
                     }
@@ -629,7 +629,7 @@ export default function Outline() {
       title: hasOutlines ? (
         <Space>
           <span>AI生成/续写大纲</span>
-          <Tag color="blue">当前已有 {outlines.length} 卷</Tag>
+          <Tag color="blue">{`当前已有 ${outlines.length} 卷`}</Tag>
         </Space>
       ) : 'AI生成大纲',
       width: 700,
@@ -864,9 +864,8 @@ export default function Outline() {
                 }}>
                   <div style={{ fontWeight: 500, color: token.colorWarning }}>
                     {currentProject?.outline_mode === 'one-to-one'
-                      ? `第${existingOutline.order_index}章`
-                      : `第${existingOutline.order_index}卷`
-                    }：{existingOutline.title}
+                      ? `第${existingOutline.order_index}章：${existingOutline.title}`
+                      : `第${existingOutline.order_index}卷：${existingOutline.title}`}
                   </div>
                 </div>
                 <p style={{ marginTop: 12, color: token.colorTextSecondary }}>
@@ -940,7 +939,7 @@ export default function Outline() {
                         ⚠️ 需要先展开：
                       </div>
                       <div style={{ color: token.colorTextSecondary }}>
-                        第{prevOutline.order_index}卷：《{prevOutline.title}》
+                        {`第${prevOutline.order_index}卷：《${prevOutline.title}》`}
                       </div>
                     </div>
                     <p style={{ marginTop: 12, color: token.colorTextSecondary, fontSize: 13 }}>
@@ -1116,7 +1115,7 @@ export default function Outline() {
       title: (
         <Space style={{ flexWrap: 'wrap' }}>
           <CheckCircleOutlined style={{ color: token.colorSuccess }} />
-          <span>《{outlineTitle}》展开信息</span>
+          <span>{`《${outlineTitle}》展开信息`}</span>
         </Space>
       ),
       width: isMobile ? '95%' : 900,
@@ -1146,7 +1145,7 @@ export default function Outline() {
                 centered: true,
                 content: (
                   <div>
-                    <p>此操作将删除大纲《{outlineTitle}》展开的所有 <strong>{data.chapter_count}</strong> 个章节。</p>
+                    <p>{`此操作将删除大纲《${outlineTitle}》展开的所有 ${data.chapter_count} 个章节。`}</p>
                     <p style={{ color: token.colorPrimary, marginTop: 8 }}>
                       📝 注意：大纲本身会保留，您可以重新展开
                     </p>
@@ -1164,7 +1163,7 @@ export default function Outline() {
             block={isMobile}
             size={isMobile ? 'middle' : undefined}
           >
-            删除所有展开的章节 ({data.chapter_count}章)
+            {`删除所有展开的章节 (${data.chapter_count}章)`}
           </Button>
           <Button onClick={() => Modal.destroyAll()}>
             关闭
@@ -1239,7 +1238,7 @@ export default function Outline() {
                         >
                           {plan.conflict_type}
                         </Tag>
-                        <Tag color="green">约{plan.estimated_words} 字</Tag>
+                        <Tag color="green">{`约${plan.estimated_words} 字`}</Tag>
                       </Space>
                     </Card>
 
@@ -1324,7 +1323,7 @@ export default function Outline() {
                                 whiteSpace: 'normal',
                                 overflowWrap: 'break-word'
                               }}>
-                                <strong>角色：</strong>{scene.characters.join('、')}
+                                <strong>角色：</strong>{joinList(scene.characters)}
                               </div>
                               <div style={{
                                 wordBreak: 'break-word',
@@ -1377,7 +1376,7 @@ export default function Outline() {
             }}
           >
             <div style={{ color: token.colorWarningText }}>
-              ⚠️ 将对当前项目的所有 {outlines.length} 个大纲进行展开
+              {`⚠️ 将对当前项目的所有 ${outlines.length} 个大纲进行展开`}
             </div>
           </div>
           <Form
@@ -2181,7 +2180,7 @@ export default function Outline() {
                                                   borderRadius: 4
                                                 }}
                                               >
-                                                场景{idx + 1}
+                                                {`场景${idx + 1}`}
                                               </Tag>
                                               <span style={{
                                                 fontWeight: 600,

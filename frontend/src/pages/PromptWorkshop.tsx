@@ -1,3 +1,4 @@
+import { displayText, getLanguage } from '../i18n/runtime';
 import { useState, useEffect, useCallback } from 'react';
 import {
   Card,
@@ -320,13 +321,13 @@ export default function PromptWorkshop() {
 
   // 获取分类名称
   const getCategoryName = (cat: string) => {
-    return PROMPT_CATEGORIES[cat] || cat;
+    return displayText(PROMPT_CATEGORIES[cat] || cat);
   };
   
   // 获取分类选项列表
   const categoryOptions = Object.entries(PROMPT_CATEGORIES).map(([value, label]) => ({
     value,
-    label,
+    label: displayText(label),
   }));
 
   // 获取提交状态标签
@@ -613,7 +614,7 @@ export default function PromptWorkshop() {
                     )}
                     
                     <div style={{ fontSize: 12, color: token.colorTextTertiary }}>
-                      提交时间: {sub.created_at ? new Date(sub.created_at).toLocaleDateString() : '-'}
+                      提交时间: {sub.created_at ? new Date(sub.created_at).toLocaleDateString(getLanguage()) : '-'}
                     </div>
                     
                     <Space>
@@ -903,7 +904,7 @@ export default function PromptWorkshop() {
                     <div style={{ fontSize: 11, color: token.colorTextTertiary }}>
                       <div>提交者: {sub.submitter_name || '未知'}</div>
                       <div>来源: {sub.source_instance}</div>
-                      <div>时间: {sub.created_at ? new Date(sub.created_at).toLocaleDateString() : '-'}</div>
+                      <div>时间: {sub.created_at ? new Date(sub.created_at).toLocaleDateString(getLanguage()) : '-'}</div>
                     </div>
                   </Space>
                 </Card>

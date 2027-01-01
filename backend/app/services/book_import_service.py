@@ -1033,7 +1033,7 @@ class BookImportService:
     ) -> BookImportPreviewResponse:
         suggestion = ProjectSuggestion(
             title=Path(filename).stem[:200] or tr("拆书导入项目"),
-            description="由拆书功能自动生成，可在导入前修改",
+            description=tr("由拆书功能自动生成，可在导入前修改"),
             theme=None,
             genre=None,
             narrative_perspective="第三人称",
@@ -2136,7 +2136,7 @@ class BookImportService:
                 if pair in relationship_pairs:
                     continue
 
-                relationship_name = (rel.get("relationship_type") or "未知关系").strip()[:100]
+                relationship_name = (rel.get("relationship_type") or tr("未知关系")).strip()[:100]
                 intimacy_level = max(-100, min(_to_int(rel.get("intimacy_level", 50), 50), 100))
                 status = (rel.get("status") or "active")[:20]
                 description = rel.get("description")
@@ -2187,7 +2187,7 @@ class BookImportService:
                     OrganizationMember(
                         organization_id=org.id,
                         character_id=character.id,
-                        position=(membership.get("position") or "成员")[:100],
+                        position=(membership.get("position") or tr("成员"))[:100],
                         rank=max(0, min(_to_int(membership.get("rank", 0), 0), 10)),
                         loyalty=max(0, min(_to_int(membership.get("loyalty", 50), 50), 100)),
                         joined_at=membership.get("joined_at"),
@@ -2227,7 +2227,7 @@ class BookImportService:
                     OrganizationMember(
                         organization_id=org.id,
                         character_id=member_char.id,
-                        position="成员",
+                        position=tr("成员"),
                         rank=0,
                         loyalty=50,
                         status="active",

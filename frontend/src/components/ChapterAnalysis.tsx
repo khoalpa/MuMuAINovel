@@ -1,5 +1,6 @@
+import { displayText, memoryText } from '../i18n/runtime';
 import { apiFetch } from '../i18n/apiFetch';
-import { progressText } from '../i18n/progress';
+import { progressText, reportText } from '../i18n/progress';
 import { useState, useEffect, useRef } from 'react';
 import { Modal, Spin, Alert, Tabs, Card, Tag, List, Empty, Statistic, Row, Col, Button, theme } from 'antd';
 import {
@@ -21,6 +22,14 @@ import ChapterContentComparison from './ChapterContentComparison';
 
 // 判断是否为移动设备
 const isMobileDevice = () => window.innerWidth < 768;
+
+const MEMORY_TYPES: Record<string, string> = {
+  hook: '钩子',
+  foreshadow: '伏笔',
+  plot_point: '情节点',
+  character_event: '角色事件',
+  chapter_summary: '章节摘要',
+};
 
 interface ChapterAnalysisProps {
   chapterId: string;
@@ -464,7 +473,7 @@ export default function ChapterAnalysis({ chapterId, visible, onClose }: Chapter
                 {analysis_data.analysis_report && (
                   <Card title="分析摘要" style={{ marginBottom: 16 }} size={isMobile ? 'small' : 'default'}>
                     <pre style={{ whiteSpace: 'pre-wrap', fontFamily: 'inherit', fontSize: isMobile ? 13 : 14 }}>
-                      {analysis_data.analysis_report}
+                      {reportText(analysis_data.analysis_report)}
                     </pre>
                   </Card>
                 )}
@@ -602,7 +611,7 @@ export default function ChapterAnalysis({ chapterId, visible, onClose }: Chapter
                                 <Tag>强度: {foreshadow.strength}/10</Tag>
                                 <Tag>隐藏度: {foreshadow.subtlety}/10</Tag>
                                 {foreshadow.reference_chapter && (
-                                  <Tag color="cyan">呼应第{foreshadow.reference_chapter}章</Tag>
+                                  <Tag color="cyan">{`呼应第${foreshadow.reference_chapter}章`}</Tag>
                                 )}
                               </div>
                             }
@@ -690,7 +699,7 @@ export default function ChapterAnalysis({ chapterId, visible, onClose }: Chapter
                                 <strong>关系变化：</strong>
                                 {Object.entries(char.relationship_changes).map(([name, change]) => (
                                   <Tag key={name} color="blue" style={{ margin: 4 }}>
-                                    与{name}: {change}
+                                    {`与${name}: ${change}`}
                                   </Tag>
                                 ))}
                               </div>
@@ -721,11 +730,11 @@ export default function ChapterAnalysis({ chapterId, visible, onClose }: Chapter
                           <List.Item.Meta
                             title={
                               <div>
-                                <Tag color="blue">{memory.type}</Tag>
+                                <Tag color="blue">{displayText(MEMORY_TYPES[memory.type] || memory.type)}</Tag>
                                 <Tag color="orange">重要性: {memory.importance.toFixed(1)}</Tag>
                                 {memory.is_foreshadow === 1 && <Tag color="green">已埋下伏笔</Tag>}
                                 {memory.is_foreshadow === 2 && <Tag color="purple">已回收伏笔</Tag>}
-                                <span style={{ marginLeft: 8 }}>{memory.title}</span>
+                                <span style={{ marginLeft: 8 }}>{memoryText(memory.title)}</span>
                               </div>
                             }
                             description={
@@ -733,7 +742,7 @@ export default function ChapterAnalysis({ chapterId, visible, onClose }: Chapter
                                 <p>{memory.content}</p>
                                 <div>
                                   {memory.tags.map((tag, idx) => (
-                                    <Tag key={idx} style={{ margin: 2 }}>{tag}</Tag>
+                                    <Tag key={idx} style={{ margin: 2 }}>{memoryText(tag)}</Tag>
                                   ))}
                                 </div>
                               </div>

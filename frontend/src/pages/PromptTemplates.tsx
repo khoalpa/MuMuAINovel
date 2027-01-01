@@ -1,4 +1,4 @@
-import { displayText } from '../i18n/runtime';
+import { displayText, t } from '../i18n/runtime';
 import { useState, useEffect } from 'react';
 import {
   Card,
@@ -201,13 +201,13 @@ export default function PromptTemplates() {
       const stats = result.statistics;
       
       // 构建详细的成功消息
-      let successMsg = `导入成功！\n`;
+      let successMsg = t('导入成功！') + '\n';
       if (stats) {
-        successMsg += `• 保持系统默认：${stats.kept_system_default} 个\n`;
-        successMsg += `• 创建/更新自定义：${stats.created_or_updated} 个`;
+        successMsg += t('• 保持系统默认：{0} 个', [stats.kept_system_default]) + '\n';
+        successMsg += t('• 创建/更新自定义：{0} 个', [stats.created_or_updated]);
         
         if (stats.converted_to_custom > 0) {
-          successMsg += `\n• 检测到修改（已转为自定义）：${stats.converted_to_custom} 个`;
+          successMsg += '\n' + t('• 检测到修改（已转为自定义）：{0} 个', [stats.converted_to_custom]);
         }
       }
       

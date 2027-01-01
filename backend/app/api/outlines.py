@@ -612,7 +612,7 @@ async def _build_outline_continue_context(
                                 target_name = name_map.get(r.character_to_id, tr("未知"))
                             else:
                                 target_name = name_map.get(r.character_from_id, tr("未知"))
-                            rel_name = r.relationship_name or tr("相关")
+                            rel_name = tr(r.relationship_name or "相关")
                             rel_parts.append(tr("与{0}：{1}", target_name, rel_name))
                         char_text += tr("\n  关系网络：{0}", tr("；").join(rel_parts))
                 
@@ -928,7 +928,7 @@ def _parse_ai_response(ai_response: str, raise_on_error: bool = False) -> list:
             if raise_on_error:
                 raise JSONParseError(error_msg, ai_response)
             return [{
-                "title": "AI生成的大纲",
+                "title": tr("AI生成的大纲"),
                 "content": ai_response[:1000],
                 "summary": ai_response[:1000]
             }]
@@ -945,7 +945,7 @@ def _parse_ai_response(ai_response: str, raise_on_error: bool = False) -> list:
         
         # 返回一个包含原始内容的章节
         return [{
-            "title": "AI生成的大纲",
+            "title": tr("AI生成的大纲"),
             "content": ai_response[:1000],
             "summary": ai_response[:1000]
         }]
@@ -960,9 +960,9 @@ def _parse_ai_response(ai_response: str, raise_on_error: bool = False) -> list:
             raise JSONParseError(error_msg, ai_response)
         
         return [{
-            "title": "解析异常的大纲",
-            "content": "系统错误",
-            "summary": "系统错误"
+            "title": tr("解析异常的大纲"),
+            "content": tr("系统错误"),
+            "summary": tr("系统错误")
         }]
 
 

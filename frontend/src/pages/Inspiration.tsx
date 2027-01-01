@@ -1,5 +1,5 @@
 import { progressText } from '../i18n/progress';
-import { t } from '../i18n/runtime';
+import { t, joinList } from '../i18n/runtime';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, Input, Button, Space, Typography, message, Spin, Modal, theme } from 'antd';
@@ -703,7 +703,7 @@ const Inspiration: React.FC = () => {
 
     const userMessage: Message = {
       type: 'user',
-      content: selectedOptions.join('、'),
+      content: joinList(selectedOptions),
     };
     setMessages(prev => [...prev, userMessage]);
 

@@ -1,6 +1,6 @@
 import { apiFetch } from '../i18n/apiFetch';
 import { progressText } from '../i18n/progress';
-import { displayText, t } from '../i18n/runtime';
+import { displayText, t, joinList } from '../i18n/runtime';
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { List, Button, Modal, Form, Input, Select, message, Empty, Space, Badge, Tag, Card, InputNumber, Alert, Radio, Descriptions, Collapse, Popconfirm, Pagination, theme } from 'antd';
 import { EditOutlined, FileTextOutlined, ThunderboltOutlined, LockOutlined, DownloadOutlined, SettingOutlined, FundOutlined, SyncOutlined, CheckCircleOutlined, CloseCircleOutlined, RocketOutlined, StopOutlined, InfoCircleOutlined, CaretRightOutlined, DeleteOutlined, BookOutlined, FormOutlined, PlusOutlined, ReadOutlined } from '@ant-design/icons';
@@ -630,7 +630,7 @@ export default function Chapters() {
       if (!groups[key]) {
         groups[key] = {
           outlineId: chapter.outline_id || null,
-          outlineTitle: chapter.outline_title || '未分类章节',
+          outlineTitle: chapter.outline_title || t('未分类章节'),
           outlineOrder: chapter.outline_order ?? 999,
           chapters: []
         };
@@ -676,7 +676,7 @@ export default function Chapters() {
       if (!groups[key]) {
         groups[key] = {
           outlineId: chapter.outline_id || null,
-          outlineTitle: chapter.outline_title || '未分类章节',
+          outlineTitle: chapter.outline_title || t('未分类章节'),
           outlineOrder: chapter.outline_order ?? 999,
           chapters: []
         };
@@ -710,12 +710,15 @@ export default function Chapters() {
       if (incompleteChapterNumbers.length > 0) {
         gateMap[chapter.id] = {
           canGenerate: false,
-          reason: `需要先完成前置章节：第 ${incompleteChapterNumbers.join('、')} 章`
+          reason: t('需要先完成前置章节：第 {0} 章', [joinList(incompleteChapterNumbers)])
         };
       } else if (unanalyzedChapters.length > 0) {
         gateMap[chapter.id] = {
           canGenerate: false,
-          reason: `需要先分析前置章节：第 ${unanalyzedChapters.map(c => c.chapterNumber).join('、')} 章 (${unanalyzedChapters.map(c => c.reason).join('、')})`
+          reason: t('需要先分析前置章节：第 {0} 章 ({1})', [
+            joinList(unanalyzedChapters.map(c => c.chapterNumber)),
+            joinList(unanalyzedChapters.map(c => c.reason)),
+          ])
         };
       } else {
         gateMap[chapter.id] = { canGenerate: true, reason: '' };
@@ -728,15 +731,15 @@ export default function Chapters() {
 
       const task = analysisTasksMap[chapter.id];
       if (!task || !task.has_task) {
-        unanalyzedChapters.push({ chapterNumber: chapter.chapter_number, reason: '未分析' });
+        unanalyzedChapters.push({ chapterNumber: chapter.chapter_number, reason: t('未分析') });
       } else if (task.status === 'pending') {
-        unanalyzedChapters.push({ chapterNumber: chapter.chapter_number, reason: '等待分析' });
+        unanalyzedChapters.push({ chapterNumber: chapter.chapter_number, reason: t('等待分析') });
       } else if (task.status === 'running') {
-        unanalyzedChapters.push({ chapterNumber: chapter.chapter_number, reason: '分析中' });
+        unanalyzedChapters.push({ chapterNumber: chapter.chapter_number, reason: t('分析中') });
       } else if (task.status === 'failed') {
-        unanalyzedChapters.push({ chapterNumber: chapter.chapter_number, reason: '分析失败' });
+        unanalyzedChapters.push({ chapterNumber: chapter.chapter_number, reason: t('分析失败') });
       } else if (task.status !== 'completed') {
-        unanalyzedChapters.push({ chapterNumber: chapter.chapter_number, reason: '状态未知' });
+        unanalyzedChapters.push({ chapterNumber: chapter.chapter_number, reason: t('状态未知') });
       }
     });
 
@@ -767,8 +770,11 @@ export default function Chapters() {
       '第三人称': '第三人称（他/她）',
       '全知视角': '全知视角',
     };
-    return texts[perspective || ''] || '第三人称（默认）';
+    return displayText(texts[perspective || ''] || '第三人称（默认）');
   };
+
+  // Built-in styles are stored in Chinese; the name of a custom style belongs to the user.
+  const styleName = (style: WritingStyle) => (style.style_type === 'preset' ? displayText(style.name) : style.name);
 
   const canGenerateChapter = (chapter: Chapter): boolean => {
     return chapterGenerateGateMap[chapter.id]?.canGenerate ?? true;
@@ -922,7 +928,7 @@ export default function Chapters() {
             <li>相关角色信息</li>
             <li><strong>前面已完成章节的内容（确保剧情连贯）</strong></li>
             {selectedStyle && (
-              <li><strong>写作风格：{selectedStyle.name}</strong></li>
+              <li><strong>写作风格：{styleName(selectedStyle)}</strong></li>
             )}
             <li><strong>目标字数：{targetWordCount} 字</strong></li>
           </ul>
@@ -936,12 +942,12 @@ export default function Chapters() {
               border: `1px solid ${token.colorInfoBorder}`
             }}>
               <div style={{ marginBottom: 8, fontWeight: 500, color: token.colorPrimary }}>
-                📚 将引用的前置章节（共{previousChapters.length}章）：
+                {`📚 将引用的前置章节（共${previousChapters.length}章）：`}
               </div>
               <div style={{ maxHeight: 150, overflowY: 'auto' }}>
                 {previousChapters.map(ch => (
                   <div key={ch.id} style={{ padding: '4px 0', fontSize: 13 }}>
-                    ✓ 第{ch.chapter_number}章：{ch.title} ({ch.word_count || 0} 字)
+                    {`✓ 第${ch.chapter_number}章：${ch.title} (${ch.word_count || 0} 字)`}
                   </div>
                 ))}
               </div>
@@ -1317,7 +1323,7 @@ export default function Chapters() {
             // 🔔 触发浏览器通知
             showBrowserNotification(
               '批量生成完成',
-              `《${currentProject?.title || '项目'}》成功生成 ${status.completed} 章节`,
+              `《${currentProject?.title || t('项目')}》成功生成 ${status.completed} 章节`,
               'success'
             );
           } else if (status.status === 'failed') {
@@ -1472,7 +1478,7 @@ export default function Chapters() {
                 .sort((a, b) => a.order_index - b.order_index)
                 .map(outline => (
                   <Select.Option key={outline.id} value={outline.id}>
-                    第{outline.order_index}卷：{outline.title}
+                    {`第${outline.order_index}卷：${outline.title}`}
                   </Select.Option>
                 ))}
             </Select>
@@ -1662,7 +1668,7 @@ export default function Chapters() {
         title: (
           <Space style={{ flexWrap: 'wrap' }}>
             <InfoCircleOutlined style={{ color: token.colorPrimary }} />
-            <span style={{ wordBreak: 'break-word' }}>第{chapter.chapter_number}章展开规划</span>
+            <span style={{ wordBreak: 'break-word' }}>{`第${chapter.chapter_number}章展开规划`}</span>
           </Space>
         ),
         width: isMobile ? 'calc(100vw - 32px)' : 800,
@@ -2659,7 +2665,7 @@ export default function Chapters() {
               >
                 {writingStyles.map(style => (
                   <Select.Option key={style.id} value={style.id}>
-                    {style.name}{style.is_default && ' (默认)'}
+                    {styleName(style)}{style.is_default && ' (默认)'}
                   </Select.Option>
                 ))}
               </Select>
@@ -2713,10 +2719,10 @@ export default function Chapters() {
                 optionFilterProp="label"
               >
                 {availableSkills.map(skill => (
-                  <Select.Option key={skill.template_key} value={skill.template_key} label={skill.template_name}>
+                  <Select.Option key={skill.template_key} value={skill.template_key} label={displayText(skill.template_name)}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <span>{skill.template_name}</span>
-                      <Tag style={{ fontSize: 11, lineHeight: '18px', padding: '0 4px' }}>{skill.category}</Tag>
+                      <span>{displayText(skill.template_name)}</span>
+                      <Tag style={{ fontSize: 11, lineHeight: '18px', padding: '0 4px' }}>{displayText(skill.category)}</Tag>
                     </div>
                   </Select.Option>
                 ))}
@@ -2945,7 +2951,7 @@ export default function Chapters() {
                     .filter(ch => canGenerateChapter(ch))
                     .map(ch => (
                       <Select.Option key={ch.id} value={ch.chapter_number}>
-                        第{ch.chapter_number}章：{ch.title}
+                        {`第${ch.chapter_number}章：${ch.title}`}
                       </Select.Option>
                     ))}
                 </Select>
@@ -2977,7 +2983,7 @@ export default function Chapters() {
                 <Select placeholder="请选择写作风格" showSearch optionFilterProp="children">
                   {writingStyles.map(style => (
                     <Select.Option key={style.id} value={style.id}>
-                      {style.name}{style.is_default && ' (默认)'}
+                      {styleName(style)}{style.is_default && ' (默认)'}
                     </Select.Option>
                   ))}
                 </Select>
@@ -3043,10 +3049,10 @@ export default function Chapters() {
                   optionFilterProp="label"
                 >
                   {availableSkills.map(skill => (
-                    <Select.Option key={skill.template_key} value={skill.template_key} label={skill.template_name}>
+                    <Select.Option key={skill.template_key} value={skill.template_key} label={displayText(skill.template_name)}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <span>{skill.template_name}</span>
-                        <Tag style={{ fontSize: 11, lineHeight: '18px', padding: '0 4px' }}>{skill.category}</Tag>
+                        <span>{displayText(skill.template_name)}</span>
+                        <Tag style={{ fontSize: 11, lineHeight: '18px', padding: '0 4px' }}>{displayText(skill.category)}</Tag>
                       </div>
                     </Select.Option>
                   ))}
@@ -3078,7 +3084,7 @@ export default function Chapters() {
                   <li>关闭页面后重新打开，会自动恢复任务进度</li>
                   <li>可以随时点击"取消任务"按钮中止生成</li>
                   {batchProgress?.estimated_time_minutes && batchProgress.completed === 0 && (
-                    <li>⏱️ 预计耗时：约 {batchProgress.estimated_time_minutes} 分钟</li>
+                    <li>{`⏱️ 预计耗时：约 ${batchProgress.estimated_time_minutes} 分钟`}</li>
                   )}
                 </ul>
               }

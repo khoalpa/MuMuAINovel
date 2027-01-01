@@ -1125,7 +1125,7 @@ export const AIProjectGenerator: React.FC<AIProjectGeneratorProps> = ({
             overflowWrap: 'break-word',
           }}
         >
-          正在为《{config.title}》生成内容
+          {`正在为《${config.title}》生成内容`}
         </Title>
 
         <Paragraph

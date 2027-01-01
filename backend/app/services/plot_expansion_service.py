@@ -563,14 +563,14 @@ class PlotExpansionService:
             return [{
                 "outline_id": outline_id,
                 "sub_index": 1,
-                "title": "AI解析失败的默认章节",
+                "title": tr("AI解析失败的默认章节"),
                 "plot_summary": ai_response[:500],
-                "key_events": ["解析失败"],
+                "key_events": [tr("解析失败")],
                 "character_focus": [],
-                "emotional_tone": "未知",
-                "narrative_goal": "需要重新生成",
-                "conflict_type": "未知",
-                "ending_type": "未知",
+                "emotional_tone": tr("未知"),
+                "narrative_goal": tr("需要重新生成"),
+                "conflict_type": tr("未知"),
+                "ending_type": tr("未知"),
                 "estimated_words": 3000
             }]
         except Exception as e:
@@ -578,14 +578,14 @@ class PlotExpansionService:
             return [{
                 "outline_id": outline_id,
                 "sub_index": 1,
-                "title": "解析异常的默认章节",
-                "plot_summary": "系统错误",
+                "title": tr("解析异常的默认章节"),
+                "plot_summary": tr("系统错误"),
                 "key_events": [],
                 "character_focus": [],
-                "emotional_tone": "未知",
-                "narrative_goal": "需要重新生成",
-                "conflict_type": "未知",
-                "ending_type": "未知",
+                "emotional_tone": tr("未知"),
+                "narrative_goal": tr("需要重新生成"),
+                "conflict_type": tr("未知"),
+                "ending_type": tr("未知"),
                 "estimated_words": 3000
             }]
 

@@ -287,7 +287,7 @@ export default function Characters() {
       }
 
       await characterApi.createCharacter(createData);
-      message.success(`${createType === 'character' ? '角色' : '组织'}创建成功`);
+      message.success(createType === 'character' ? '角色创建成功' : '组织创建成功');
       setIsCreateModalOpen(false);
       createForm.resetFields();
       await refreshCharacters();
@@ -1037,7 +1037,7 @@ export default function Characters() {
                           <Select placeholder="选择主职业" allowClear size="small">
                             {mainCareers.map(career => (
                               <Select.Option key={career.id} value={career.id}>
-                                {career.name}（最高{career.max_stage}阶）
+                                {`${career.name}（最高${career.max_stage}阶）`}
                               </Select.Option>
                             ))}
                           </Select>
@@ -1078,7 +1078,7 @@ export default function Characters() {
                                     <Select placeholder="选择副职业" size="small">
                                       {subCareers.map(career => (
                                         <Select.Option key={career.id} value={career.id}>
-                                          {career.name}（最高{career.max_stage}阶）
+                                          {`${career.name}（最高${career.max_stage}阶）`}
                                         </Select.Option>
                                       ))}
                                     </Select>
@@ -1316,7 +1316,7 @@ export default function Characters() {
                           <Select placeholder="选择主职业" allowClear size="small">
                             {mainCareers.map(career => (
                               <Select.Option key={career.id} value={career.id}>
-                                {career.name}（最高{career.max_stage}阶）
+                                {`${career.name}（最高${career.max_stage}阶）`}
                               </Select.Option>
                             ))}
                           </Select>
@@ -1357,7 +1357,7 @@ export default function Characters() {
                                     <Select placeholder="选择副职业" size="small">
                                       {subCareers.map(career => (
                                         <Select.Option key={career.id} value={career.id}>
-                                          {career.name}（最高{career.max_stage}阶）
+                                          {`${career.name}（最高${career.max_stage}阶）`}
                                         </Select.Option>
                                       ))}
                                     </Select>

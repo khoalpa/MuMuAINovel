@@ -325,7 +325,7 @@ class AutoCharacterService:
                     project_id=project_id,
                     character_from_id=new_character.id,
                     character_to_id=target_char.id,
-                    relationship_name=rel_spec.get("relationship_type", "未知关系"),
+                    relationship_name=rel_spec.get("relationship_type", tr("未知关系")),
                     intimacy_level=rel_spec.get("intimacy_level", 50),
                     description=rel_spec.get("description", ""),
                     status=rel_spec.get("status", "active"),

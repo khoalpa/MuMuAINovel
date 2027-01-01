@@ -1,3 +1,4 @@
+import { displayList, displayText, getLanguage } from '../i18n/runtime';
 import { Card, Descriptions, Empty, Typography, Button, Modal, Form, Input, message, Flex, InputNumber, Select, theme } from 'antd';
 import { GlobalOutlined, EditOutlined, SyncOutlined, FormOutlined } from '@ant-design/icons';
 import { useState } from 'react';
@@ -261,10 +262,10 @@ export default function WorldSetting() {
               <Descriptions.Item label="小说简介">{currentProject.description}</Descriptions.Item>
             )}
             <Descriptions.Item label="小说主题">{currentProject.theme || '未设定'}</Descriptions.Item>
-            <Descriptions.Item label="小说类型">{currentProject.genre || '未设定'}</Descriptions.Item>
-            <Descriptions.Item label="叙事视角">{currentProject.narrative_perspective || '未设定'}</Descriptions.Item>
+            <Descriptions.Item label="小说类型">{displayList(currentProject.genre) || '未设定'}</Descriptions.Item>
+            <Descriptions.Item label="叙事视角">{displayText(currentProject.narrative_perspective) || '未设定'}</Descriptions.Item>
             <Descriptions.Item label="目标字数">
-              {currentProject.target_words ? `${currentProject.target_words.toLocaleString()} 字` : '未设定'}
+              {currentProject.target_words ? `${currentProject.target_words.toLocaleString(getLanguage())} 字` : '未设定'}
             </Descriptions.Item>
           </Descriptions>
         </Card>

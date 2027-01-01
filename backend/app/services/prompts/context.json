@@ -1210,5 +1210,129 @@
   "成员": {
     "vi-VN": "Thành viên",
     "en-US": "Member"
+  },
+  "未知关系": {
+    "vi-VN": "Quan hệ không xác định",
+    "en-US": "Unknown relationship"
+  },
+  "AI生成的大纲": {
+    "vi-VN": "Dàn ý do AI tạo",
+    "en-US": "AI-generated outline"
+  },
+  "解析异常的大纲": {
+    "vi-VN": "Dàn ý không đọc được",
+    "en-US": "Unreadable outline"
+  },
+  "系统错误": {
+    "vi-VN": "Lỗi hệ thống",
+    "en-US": "System error"
+  },
+  "由拆书功能自动生成，可在导入前修改": {
+    "vi-VN": "Được tạo tự động khi tách sách, có thể sửa trước khi nhập",
+    "en-US": "Created automatically from the imported book. You can edit it before importing."
+  },
+  "AI解析失败的默认章节": {
+    "vi-VN": "Chương mặc định (không đọc được kết quả của AI)",
+    "en-US": "Default chapter (the AI result could not be read)"
+  },
+  "解析异常的默认章节": {
+    "vi-VN": "Chương mặc định (lỗi khi đọc kết quả)",
+    "en-US": "Default chapter (error while reading the result)"
+  },
+  "解析失败": {
+    "vi-VN": "Không đọc được kết quả",
+    "en-US": "The result could not be read"
+  },
+  "需要重新生成": {
+    "vi-VN": "Cần tạo lại",
+    "en-US": "Needs to be regenerated"
+  },
+  "父亲": {
+    "vi-VN": "cha",
+    "en-US": "father"
+  },
+  "子女": {
+    "vi-VN": "con cái",
+    "en-US": "child"
+  },
+  "母亲": {
+    "vi-VN": "mẹ",
+    "en-US": "mother"
+  },
+  "兄弟": {
+    "vi-VN": "anh em trai",
+    "en-US": "brother"
+  },
+  "姐妹": {
+    "vi-VN": "chị em gái",
+    "en-US": "sister"
+  },
+  "父母": {
+    "vi-VN": "cha mẹ",
+    "en-US": "parent"
+  },
+  "配偶": {
+    "vi-VN": "vợ chồng",
+    "en-US": "spouse"
+  },
+  "恋人": {
+    "vi-VN": "người yêu",
+    "en-US": "lover"
+  },
+  "师父": {
+    "vi-VN": "sư phụ",
+    "en-US": "master"
+  },
+  "徒弟": {
+    "vi-VN": "đồ đệ",
+    "en-US": "disciple"
+  },
+  "朋友": {
+    "vi-VN": "bạn bè",
+    "en-US": "friend"
+  },
+  "同学": {
+    "vi-VN": "bạn học",
+    "en-US": "classmate"
+  },
+  "邻居": {
+    "vi-VN": "hàng xóm",
+    "en-US": "neighbor"
+  },
+  "知己": {
+    "vi-VN": "tri kỷ",
+    "en-US": "confidant"
+  },
+  "上司": {
+    "vi-VN": "cấp trên",
+    "en-US": "superior"
+  },
+  "下属": {
+    "vi-VN": "cấp dưới",
+    "en-US": "subordinate"
+  },
+  "同事": {
+    "vi-VN": "đồng nghiệp",
+    "en-US": "colleague"
+  },
+  "合作伙伴": {
+    "vi-VN": "đối tác",
+    "en-US": "partner"
+  },
+  "敌人": {
+    "vi-VN": "kẻ địch",
+    "en-US": "enemy"
+  },
+  "仇人": {
+    "vi-VN": "kẻ thù",
+    "en-US": "sworn enemy"
+  },
+  "竞争对手": {
+    "vi-VN": "đối thủ cạnh tranh",
+    "en-US": "competitor"
+  },
+  "宿敌": {
+    "vi-VN": "kẻ thù truyền kiếp",
+    "en-US": "nemesis"
   }
 }

@@ -1,4 +1,4 @@
-import { countWords } from '../i18n/runtime';
+import { countWords, displayText } from '../i18n/runtime';
 import React, { useState, useEffect } from 'react';
 import {
   Modal,
@@ -319,7 +319,7 @@ const ChapterRegenerationModal: React.FC<ChapterRegenerationModalProps> = ({
                         suggestion.priority === 'high' ? 'red' :
                         suggestion.priority === 'medium' ? 'orange' : 'blue'
                       }>
-                        {suggestion.category}
+                        {displayText(suggestion.category)}
                       </Tag>
                       <span style={{ fontSize: 13 }}>{suggestion.content}</span>
                     </Space>

@@ -181,8 +181,8 @@ export default function ExpansionPlanEditor({
         form={form}
         layout="vertical"
         initialValues={{
-          emotional_tone: '紧张激烈',
-          conflict_type: '人物冲突',
+          emotional_tone: t('紧张激烈'),
+          conflict_type: t('人物冲突'),
           estimated_words: 3000
         }}
       >

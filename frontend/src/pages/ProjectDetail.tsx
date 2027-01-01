@@ -1,4 +1,4 @@
-import { formatCount, getLanguage } from '../i18n/runtime';
+import { formatCount, getLanguage, displayText } from '../i18n/runtime';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams, useNavigate, Outlet, Link, useLocation } from 'react-router-dom';
 import { Layout, Menu, Spin, Button, Drawer, Space, theme } from 'antd';
@@ -642,7 +642,7 @@ export default function ProjectDetail() {
                       type="text"
                       icon={collapsedThemeIcon}
                       onClick={cycleThemeMode}
-                      title={`主题模式：${mode === 'light' ? '浅色' : mode === 'dark' ? '深色' : '跟随系统'}（点击切换）`}
+                      title={`主题模式：${displayText(mode === 'light' ? '浅色' : mode === 'dark' ? '深色' : '跟随系统')}（点击切换）`}
                       style={{
                         width: 40,
                         height: 40,

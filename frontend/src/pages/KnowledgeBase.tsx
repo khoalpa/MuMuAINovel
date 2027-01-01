@@ -1,4 +1,4 @@
-import { displayText } from '../i18n/runtime';
+import { displayText, getLanguage } from '../i18n/runtime';
 import { progressText } from '../i18n/progress';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -262,7 +262,7 @@ export default function KnowledgeBasePage() {
                           <Space direction="vertical" size={0}>
                             <Text type="secondary">{document.original_filename}</Text>
                             <Text type="secondary">
-                              {document.chunk_count} 个文本块 · {document.extracted_char_count.toLocaleString()} 字
+                              {document.chunk_count} 个文本块 · {document.extracted_char_count.toLocaleString(getLanguage())} 字
                             </Text>
                             {document.error_message && <Text type="danger">{progressText(document.error_message)}</Text>}
                           </Space>

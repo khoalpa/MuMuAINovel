@@ -560,7 +560,7 @@ async def generate_organization_stream(
             # 创建角色记录（组织也是角色的一种）
             character = Character(
                 project_id=gen_request.project_id,
-                name=organization_data.get("name", gen_request.name or "未命名组织"),
+                name=organization_data.get("name", gen_request.name or tr("未命名组织")),
                 is_organization=True,
                 role_type="supporting",
                 personality=organization_data.get("personality", ""),

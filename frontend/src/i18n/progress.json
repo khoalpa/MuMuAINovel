@@ -4594,5 +4594,69 @@
   "本地绘图服务未返回图片": {
     "vi-VN": "Dịch vụ vẽ ảnh trên máy không trả về ảnh nào",
     "en-US": "The local image service returned no image"
+  },
+  "=== 章节分析报告 ===": {
+    "vi-VN": "=== Báo cáo phân tích chương ===",
+    "en-US": "=== Chapter analysis report ==="
+  },
+  "【整体评分】": {
+    "vi-VN": "[Điểm tổng quan]",
+    "en-US": "[Overall scores]"
+  },
+  "整体质量: {0}/10": {
+    "vi-VN": "Chất lượng chung: {0}/10",
+    "en-US": "Overall quality: {0}/10"
+  },
+  "节奏把控: {0}/10": {
+    "vi-VN": "Nhịp truyện: {0}/10",
+    "en-US": "Pacing: {0}/10"
+  },
+  "吸引力: {0}/10": {
+    "vi-VN": "Sức hút: {0}/10",
+    "en-US": "Engagement: {0}/10"
+  },
+  "连贯性: {0}/10": {
+    "vi-VN": "Tính liền mạch: {0}/10",
+    "en-US": "Coherence: {0}/10"
+  },
+  "【剧情阶段】{0}": {
+    "vi-VN": "[Giai đoạn cốt truyện] {0}",
+    "en-US": "[Plot stage] {0}"
+  },
+  "【钩子分析】共{0}个": {
+    "vi-VN": "[Điểm thu hút] tổng cộng {0}",
+    "en-US": "[Hooks] {0} in total"
+  },
+  "• [{0}] {1}... (强度:{2})": {
+    "vi-VN": "• [{0}] {1}... (cường độ: {2})",
+    "en-US": "• [{0}] {1}... (strength: {2})"
+  },
+  "【伏笔分析】埋下{0}个, 回收{1}个": {
+    "vi-VN": "[Tình tiết cài cắm] gieo {0}, giải đáp {1}",
+    "en-US": "[Foreshadowing] {0} planted, {1} resolved"
+  },
+  "【冲突分析】": {
+    "vi-VN": "[Xung đột]",
+    "en-US": "[Conflict]"
+  },
+  "类型: {0}": {
+    "vi-VN": "Loại: {0}",
+    "en-US": "Type: {0}"
+  },
+  "强度: {0}/10": {
+    "vi-VN": "Cường độ: {0}/10",
+    "en-US": "Intensity: {0}/10"
+  },
+  "进度: {0}%": {
+    "vi-VN": "Tiến độ: {0}%",
+    "en-US": "Progress: {0}%"
+  },
+  "【改进建议】": {
+    "vi-VN": "[Gợi ý cải tiến]",
+    "en-US": "[Suggestions]"
+  },
+  "分析摘要生成失败": {
+    "vi-VN": "Không tạo được tóm tắt phân tích",
+    "en-US": "Couldn’t create the analysis summary"
   }
 }

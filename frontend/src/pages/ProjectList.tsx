@@ -632,7 +632,7 @@ export default function ProjectList() {
                   type="text"
                   icon={collapsedThemeIcon}
                   onClick={cycleThemeMode}
-                  title={`主题模式：${mode === 'light' ? '浅色' : mode === 'dark' ? '深色' : '跟随系统'}（点击切换）`}
+                  title={`主题模式：${displayText(mode === 'light' ? '浅色' : mode === 'dark' ? '深色' : '跟随系统')}（点击切换）`}
                   style={{
                     width: 40,
                     height: 40,

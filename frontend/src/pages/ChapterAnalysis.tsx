@@ -253,13 +253,13 @@ const ChapterAnalysis: React.FC = () => {
                   <List.Item.Meta
                     title={
                       <span style={{ fontSize: 14, fontWeight: selectedChapter?.id === chapter.id ? 600 : 400 }}>
-                        第{chapter.chapter_number}章: {chapter.title}
+                        {`第${chapter.chapter_number}章: ${chapter.title}`}
                       </span>
                     }
                     description={
                       <Space size={4}>
                         <Tag color={chapter.content && chapter.content.trim() !== '' ? 'success' : 'default'}>
-                          {chapter.word_count || 0}字
+                          {`${chapter.word_count || 0} 字`}
                         </Tag>
                       </Space>
                     }
@@ -300,13 +300,13 @@ const ChapterAnalysis: React.FC = () => {
                   <List.Item.Meta
                     title={
                       <span style={{ fontSize: 14, fontWeight: selectedChapter?.id === chapter.id ? 600 : 400 }}>
-                        第{chapter.chapter_number}章: {chapter.title}
+                        {`第${chapter.chapter_number}章: ${chapter.title}`}
                       </span>
                     }
                     description={
                       <Space size={4}>
                         <Tag color={chapter.content && chapter.content.trim() !== '' ? 'success' : 'default'}>
-                          {chapter.word_count || 0}字
+                          {`${chapter.word_count || 0} 字`}
                         </Tag>
                       </Space>
                     }
@@ -355,7 +355,7 @@ const ChapterAnalysis: React.FC = () => {
                       textOverflow: 'ellipsis',
                       padding: '0 8px'
                     }}>
-                      第{selectedChapter.chapter_number}章: {selectedChapter.title}
+                      {`第${selectedChapter.chapter_number}章: ${selectedChapter.title}`}
                     </span>
                     <Button
                       icon={<RightOutlined />}
@@ -424,7 +424,7 @@ const ChapterAnalysis: React.FC = () => {
                       上一章
                     </Button>
                     <span style={{ fontSize: 16, fontWeight: 600 }}>
-                      第{selectedChapter.chapter_number}章: {selectedChapter.title}
+                      {`第${selectedChapter.chapter_number}章: ${selectedChapter.title}`}
                     </span>
                     <Button
                       icon={<RightOutlined />}

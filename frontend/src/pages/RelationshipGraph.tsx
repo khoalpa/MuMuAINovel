@@ -1,3 +1,4 @@
+import { displayText, getLanguage } from '../i18n/runtime';
 import { useState, useEffect, useCallback, useMemo, type CSSProperties } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Card, Tag, Button, Space, message, Typography, theme } from 'antd';
@@ -112,6 +113,17 @@ const EDGE_CATEGORY_META: Record<string, { label: string; colorPreset: EdgeColor
   professional: { label: '职业关系', colorPreset: 'info', order: 7 },
   social: { label: '社交关系', colorPreset: 'success', order: 8 },
   default: { label: '其他关系', colorPreset: 'textTertiary', order: 99 },
+};
+
+// A relationship can be saved under its type's own name or under the translated one.
+const findRelationshipType = (types: RelationshipType[], name: string) =>
+  types.find((type) => type.name === name || displayText(type.name) === name);
+
+// Links to organizations and careers put what the link is before a name: "组织成员·Trưởng nhóm".
+const edgeLabel = (relationship: string) => {
+  const [, kind, name] = /^(组织成员|主职业|副职业|职业分类)·([\s\S]*)$/.exec(relationship) ?? [];
+  if (!kind || getLanguage() === 'zh-CN') return displayText(relationship);
+  return `${displayText(kind)}: ${displayText(name)}`;
 };
 
 const getEdgeCategory = (edge: Edge) =>
@@ -439,7 +451,7 @@ const getCategoryColor = (
     return isActive ? token.colorTextTertiary : inactiveColor;
   }
 
-  const relType = relationshipTypes.find((rt) => rt.name === relationshipName);
+  const relType = findRelationshipType(relationshipTypes, relationshipName);
   const category = relType?.category || 'default';
 
   const categoryColors: Record<string, string> = {
@@ -684,7 +696,7 @@ export default function RelationshipGraph() {
         id: edgeId,
         source,
         target,
-        label: relationship,
+        label: edgeLabel(relationship),
         type: 'smoothstep',
         animated: opts?.animated,
         style: {
@@ -718,7 +730,7 @@ export default function RelationshipGraph() {
                 ? 'career_sub'
                 : isCareerClassLink
                   ? 'career_group'
-                  : relationshipTypes.find((rt) => rt.name === relationship)?.category || 'social',
+                  : findRelationshipType(relationshipTypes, relationship)?.category || 'social',
         },
       };
     },
@@ -920,7 +932,7 @@ export default function RelationshipGraph() {
           if (character.main_career_id) {
             const careerNodeId = `career-main-${character.main_career_id}`;
             if (mainCareerNodes.some((node) => node.id === careerNodeId)) {
-              const careerName = localCareerNameMap[character.main_career_id] || '未知职业';
+              const careerName = localCareerNameMap[character.main_career_id] || displayText('未知职业');
               careerToCharacterEdges.push(
                 buildFlowEdge(
                   `${careerNodeId}-${character.id}-main`,
@@ -939,7 +951,7 @@ export default function RelationshipGraph() {
           subCareerData.forEach((sub) => {
             const careerNodeId = `career-sub-${sub.career_id}`;
             if (subCareerNodes.some((node) => node.id === careerNodeId)) {
-              const careerName = localCareerNameMap[sub.career_id] || '未知副职业';
+              const careerName = localCareerNameMap[sub.career_id] || displayText('未知副职业');
               careerToCharacterEdges.push(
                 buildFlowEdge(
                   `${careerNodeId}-${character.id}-sub-${sub.stage || 1}`,
@@ -1090,7 +1102,7 @@ export default function RelationshipGraph() {
               <Tag color="gold" style={{ margin: 0, borderRadius: 12, padding: '0 10px', fontWeight: 500 }}>主职业</Tag>
               <span style={{ fontSize: 14, color: token.colorText }}>
                 {careerNameMap[nodeDetail.main_career_id]?.name || nodeDetail.main_career_id}
-                {nodeDetail.main_career_stage ? <span style={{ color: token.colorTextTertiary, marginLeft: 4 }}>第{nodeDetail.main_career_stage}阶</span> : ''}
+                {nodeDetail.main_career_stage ? <span style={{ color: token.colorTextTertiary, marginLeft: 4 }}>{`第${nodeDetail.main_career_stage}阶`}</span> : ''}
               </span>
             </div>
           ) : (
@@ -1107,7 +1119,7 @@ export default function RelationshipGraph() {
                 {subCareerData.map((sub, index) => (
                   <span key={`${sub.career_id}-${index}`} style={{ fontSize: 14, color: token.colorText, background: token.colorBgContainer, border: `1px solid ${token.colorBorderSecondary}`, borderRadius: token.borderRadiusSM, padding: '0 6px' }}>
                     {careerNameMap[sub.career_id]?.name || sub.career_id}
-                    {sub.stage ? <span style={{ color: token.colorTextTertiary, marginLeft: 4 }}>阶{sub.stage}</span> : ''}
+                    {sub.stage ? <span style={{ color: token.colorTextTertiary, marginLeft: 4 }}>{`阶${sub.stage}`}</span> : ''}
                   </span>
                 ))}
                </div>
@@ -1160,7 +1172,7 @@ export default function RelationshipGraph() {
             </Button>
             <span>关系图谱</span>
             <Tag color="processing" style={{ marginInlineStart: 4 }}>
-              {graphData?.nodes?.length || 0} 节点 / {graphData?.links?.length || 0} 关系
+              {`${graphData?.nodes?.length || 0} 节点 / ${graphData?.links?.length || 0} 关系`}
             </Tag>
           </Space>
         }
@@ -1221,7 +1233,7 @@ export default function RelationshipGraph() {
                           : { color: token.colorTextSecondary }
                       }
                     >
-                      {option.label}（{option.count}）
+                      {`${option.label} (${option.count})`}
                     </Button>
                   );
                 })}
@@ -1439,8 +1451,8 @@ export default function RelationshipGraph() {
                           : '配角'}
                     </Tag>
                   )}
-                  {nodeDetail.gender && !nodeDetail.is_organization && <Tag style={{ borderRadius: 12, padding: '0 10px' }}>{nodeDetail.gender}</Tag>}
-                  {nodeDetail.age && !nodeDetail.is_organization && <Tag style={{ borderRadius: 12, padding: '0 10px' }}>{nodeDetail.age}岁</Tag>}
+                  {nodeDetail.gender && !nodeDetail.is_organization && <Tag style={{ borderRadius: 12, padding: '0 10px' }}>{displayText(nodeDetail.gender)}</Tag>}
+                  {nodeDetail.age && !nodeDetail.is_organization && <Tag style={{ borderRadius: 12, padding: '0 10px' }}>{`${nodeDetail.age}岁`}</Tag>}
                 </Space>
               </div>
 

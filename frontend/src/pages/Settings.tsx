@@ -1,3 +1,4 @@
+import { getLanguage, t } from '../i18n/runtime';
 import { progressText } from '../i18n/progress';
 import { useState, useEffect } from 'react';
 import { Card, Form, Input, Button, Select, Slider, InputNumber, message, Space, Typography, Spin, Modal, Alert, Grid, Tabs, List, Tag, Popconfirm, Empty, Row, Col, Switch, theme } from 'antd';
@@ -343,13 +344,13 @@ export default function SettingsPage() {
         message={`${label} 专属供应商`}
         description={
           <Space direction="vertical" size={8} style={{ width: '100%' }}>
-            <Text>已自动填入专属地址，API Key 保持留空。{registerDescription ?? '注册后可在站点获取 API Key。'}</Text>
+            <Text>已自动填入专属地址，API Key 保持留空。 {registerDescription ?? '注册后可在站点获取 API Key。'}</Text>
             <div>
               <Button
                 type="primary"
                 onClick={() => window.open(registerUrl, '_blank', 'noopener,noreferrer')}
               >
-                打开 {label} 站点{registerAction ?? '注册'}
+                {`打开 ${label} 站点${registerAction ?? t('注册')}`}
               </Button>
             </div>
           </Space>
@@ -1125,7 +1126,7 @@ export default function SettingsPage() {
                           <Tag>Tokens: {preset.config.max_tokens}</Tag>
                         </Space>
                         <div style={{ fontSize: '12px', color: token.colorTextTertiary }}>
-                          创建于: {new Date(preset.created_at).toLocaleString()}
+                          创建于: {new Date(preset.created_at).toLocaleString(getLanguage())}
                         </div>
                       </Space>
                     }
@@ -1431,14 +1432,14 @@ export default function SettingsPage() {
                               optionRender={(option) => (
                                 <div>
                                   <div style={{ fontWeight: 500, fontSize: isMobile ? '13px' : '14px' }}>
-                                    {option.data.description === '手动输入的模型名称' ? (
+                                    {option.data.description === t('手动输入的模型名称') ? (
                                       <Space size={4}>
                                         <EditOutlined style={{ color: token.colorPrimary }} />
-                                        <span>使用 "{option.data.label}"</span>
+                                        <span>{`使用 "${option.data.label}"`}</span>
                                       </Space>
                                     ) : option.data.label}
                                   </div>
-                                  {option.data.description && option.data.description !== '手动输入的模型名称' && (
+                                  {option.data.description && option.data.description !== t('手动输入的模型名称') && (
                                     <div style={{ fontSize: isMobile ? '11px' : '12px', color: token.colorTextTertiary, marginTop: '2px' }}>
                                       {option.data.description}
                                     </div>
@@ -2086,14 +2087,14 @@ export default function SettingsPage() {
                     optionRender={(option) => (
                       <div>
                         <div style={{ fontWeight: 500, fontSize: '13px' }}>
-                          {option.data.description === '手动输入的模型名称' ? (
+                          {option.data.description === t('手动输入的模型名称') ? (
                             <Space size={4}>
                               <EditOutlined style={{ color: token.colorPrimary }} />
-                              <span>使用 "{option.data.label}"</span>
+                              <span>{`使用 "${option.data.label}"`}</span>
                             </Space>
                           ) : option.data.label}
                         </div>
-                        {option.data.description && option.data.description !== '手动输入的模型名称' && (
+                        {option.data.description && option.data.description !== t('手动输入的模型名称') && (
                           <div style={{ fontSize: '11px', color: token.colorTextTertiary, marginTop: '2px' }}>
                             {option.data.description}
                           </div>

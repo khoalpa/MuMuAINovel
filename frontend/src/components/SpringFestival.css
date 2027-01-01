@@ -178,6 +178,20 @@
   text-shadow: 0 0 8px rgba(255, 215, 0, 0.8);
 }
 
+/* The fonts and sizes above suit single Chinese characters, not words. */
+html:not([lang^='zh']) .sf-banner-content {
+  letter-spacing: 1px;
+}
+
+html:not([lang^='zh']) .sf-banner-text,
+html:not([lang^='zh']) .sf-lantern-middle span {
+  font-family: inherit;
+}
+
+html:not([lang^='zh']) .sf-lantern-middle span {
+  font-size: 12px;
+}
+
 /* 灯笼文字淡入淡出过渡 */
 .sf-lantern-char {
   transition: opacity 0.5s ease, transform 0.5s ease;

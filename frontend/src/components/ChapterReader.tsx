@@ -284,7 +284,7 @@ export default function ChapterReader({
             fontSize: isMobile ? 14 : 16
           }}
         >
-          第{chapter.chapter_number}章：{chapter.title}
+          {`第${chapter.chapter_number}章：${chapter.title}`}
         </Typography.Title>
         
         <Button

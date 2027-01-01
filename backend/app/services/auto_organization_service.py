@@ -212,7 +212,7 @@ class AutoOrganizationService:
                 member = OrganizationMember(
                     organization_id=organization.id,
                     character_id=target_char.id,
-                    position=member_spec.get("position", "成员"),
+                    position=member_spec.get("position", tr("成员")),
                     rank=member_spec.get("rank", 0),
                     loyalty=member_spec.get("loyalty", 50),
                     status=member_spec.get("status", "active"),

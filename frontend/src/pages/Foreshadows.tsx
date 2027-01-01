@@ -1,3 +1,4 @@
+import { displayText } from '../i18n/runtime';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import {
@@ -41,6 +42,8 @@ const CATEGORY_CONFIG: Record<string, { label: string; color: string }> = {
   ability: { label: '能力', color: 'green' },
   prophecy: { label: '预言', color: 'volcano' },
 };
+
+const ROLE_LABELS: Record<string, string> = { protagonist: '主角', supporting: '配角', antagonist: '反派' };
 
 export default function Foreshadows() {
   const { projectId } = useParams<{ projectId: string }>();
@@ -369,7 +372,7 @@ export default function Foreshadows() {
       title: '状态',
       dataIndex: 'status',
       key: 'status',
-      width: 100,
+      width: 130,
       sorter: (a: Foreshadow, b: Foreshadow) => statusOrder[a.status] - statusOrder[b.status],
       render: (status: ForeshadowStatus) => {
         const config = STATUS_CONFIG[status];
@@ -402,7 +405,7 @@ export default function Foreshadows() {
       title: '分类',
       dataIndex: 'category',
       key: 'category',
-      width: 80,
+      width: 100,
       sorter: (a: Foreshadow, b: Foreshadow) => {
         const catA = a.category || '';
         const catB = b.category || '';
@@ -418,7 +421,7 @@ export default function Foreshadows() {
       title: '埋入章节',
       dataIndex: 'plant_chapter_number',
       key: 'plant_chapter_number',
-      width: 120,
+      width: 100,
       sorter: (a: Foreshadow, b: Foreshadow) => {
         const valA = a.plant_chapter_number ?? 999999;
         const valB = b.plant_chapter_number ?? 999999;
@@ -454,7 +457,7 @@ export default function Foreshadows() {
       title: '来源',
       dataIndex: 'source_type',
       key: 'source_type',
-      width: 80,
+      width: 100,
       sorter: (a: Foreshadow, b: Foreshadow) => {
         const srcA = a.source_type || '';
         const srcB = b.source_type || '';
@@ -469,7 +472,7 @@ export default function Foreshadows() {
     {
       title: '操作',
       key: 'actions',
-      width: 200,
+      width: 180,
       render: (_: unknown, record: Foreshadow) => (
         <Space size="small">
           <Tooltip title="查看详情">
@@ -769,7 +772,7 @@ export default function Foreshadows() {
                     .filter(char => !char.is_organization)
                     .map(char => (
                       <Option key={char.name} value={char.name}>
-                        {char.name} {char.role_type ? `(${char.role_type})` : ''}
+                        {char.name} {char.role_type ? `(${displayText(ROLE_LABELS[char.role_type] || char.role_type)})` : ''}
                       </Option>
                     ))}
                 </Select>
@@ -907,7 +910,7 @@ export default function Foreshadows() {
               
               {currentForeshadow.actual_resolve_chapter_number && (
                 <Col span={24}>
-                  <strong>实际回收：</strong> 第{currentForeshadow.actual_resolve_chapter_number}章
+                  <strong>实际回收：</strong> {`第${currentForeshadow.actual_resolve_chapter_number}章`}
                 </Col>
               )}
               
@@ -965,7 +968,7 @@ export default function Foreshadows() {
             <Select placeholder="选择章节">
               {chapters.map(chapter => (
                 <Option key={chapter.id} value={chapter.id}>
-                  第{chapter.chapter_number}章 - {chapter.title}
+                  {`第${chapter.chapter_number}章 - ${chapter.title}`}
                 </Option>
               ))}
             </Select>
@@ -994,7 +997,7 @@ export default function Foreshadows() {
             <Select placeholder="选择章节">
               {chapters.map(chapter => (
                 <Option key={chapter.id} value={chapter.id}>
-                  第{chapter.chapter_number}章 - {chapter.title}
+                  {`第${chapter.chapter_number}章 - ${chapter.title}`}
                 </Option>
               ))}
             </Select>

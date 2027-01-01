@@ -919,7 +919,7 @@ async def characters_generator(
             
             character = Character(
                 project_id=project_id,
-                name=char_data.get("name", "未命名角色"),
+                name=char_data.get("name", tr("未命名角色")),
                 age=str(char_data.get("age", "")) if not is_organization else None,
                 gender=char_data.get("gender") if not is_organization else None,
                 is_organization=is_organization,
@@ -1110,7 +1110,7 @@ async def characters_generator(
                                 project_id=project_id,
                                 character_from_id=character.id,
                                 character_to_id=target_char.id,
-                                relationship_name=rel.get("relationship_type", "未知关系"),
+                                relationship_name=rel.get("relationship_type", tr("未知关系")),
                                 intimacy_level=rel.get("intimacy_level", 50),
                                 description=rel.get("description", ""),
                                 started_at=rel.get("started_at"),
@@ -1174,7 +1174,7 @@ async def characters_generator(
                             member = OrganizationMember(
                                 organization_id=org.id,
                                 character_id=character.id,
-                                position=membership.get("position", "成员"),
+                                position=membership.get("position", tr("成员")),
                                 rank=membership.get("rank", 0),
                                 loyalty=membership.get("loyalty", 50),
                                 joined_at=membership.get("joined_at"),

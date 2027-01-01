@@ -46,6 +46,23 @@ export function displayText(value?: string | null): string {
   return translated === key ? value : translated;
 }
 
+// A list in the language's own style: "1、2" or "1, 2".
+export const joinList = (items: (string | number)[]) => items.join(getLanguage() === 'zh-CN' ? '、' : ', ');
+
+// A field such as the genre holds several names in one text ("玄幻、都市").
+export function displayList(value?: string | null): string {
+  if (!value || getLanguage() === 'zh-CN') return value ?? '';
+  return joinList(value.split(/[、,，]/).map(part => displayText(part.trim())).filter(Boolean));
+}
+
+// The analysis stores some kinds as codes, in titles ("Điểm cốt truyện - conflict") and tags.
+const MEMORY_CODES = new Map(Object.entries({
+  revelation: '揭示', conflict: '冲突', resolution: '解决', transition: '过渡', planted: '已埋下', resolved: '已回收',
+}));
+export function memoryText(value: string): string {
+  return displayText(value).replace(/(^| - )([a-z]+)$/, (whole, lead, code) => (MEMORY_CODES.has(code) ? lead + displayText(MEMORY_CODES.get(code)) : whole));
+}
+
 // Show usable command aliases instead of translating commands into invalid triggers.
 export function displayTriggers(triggers: string[]): string[] {
   if (getLanguage() === 'zh-CN' || !triggers.some(trigger =>

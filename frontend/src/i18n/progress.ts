@@ -51,6 +51,14 @@ export function progressText(value?: string | null): string {
   return displayText(value);
 }
 
+// The analysis report is stored as lines of Chinese labels around the text the model wrote.
+export function reportText(value?: string | null): string {
+  return (value ?? '').split('\n').map(line => {
+    const text = line.trimStart();
+    return line.slice(0, line.length - text.length) + progressText(text);
+  }).join('\n');
+}
+
 // The reason in the body of a failed HTTP request is only ever shown, never compared, once the
 // request layer has handled it. Translating it there serves every page, however it shows the error.
 export function localizeErrorBody<T>(body: T): T {

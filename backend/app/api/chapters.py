@@ -818,7 +818,7 @@ async def build_characters_info_with_careers(
                     continue
                 seen_pairs.add(pair_key)
                 
-                rel_name = r.relationship_name or tr("关联")
+                rel_name = tr(r.relationship_name or "关联")
                 rel_desc = f"{other_name}({rel_name})"
                 if r.intimacy_level is not None and r.intimacy_level != 50:
                     rel_desc += tr("[亲密度:{0}]", r.intimacy_level)
