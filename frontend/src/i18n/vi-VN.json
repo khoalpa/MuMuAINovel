@@ -2746,5 +2746,11 @@
   "人物称呼 ({0})": "Xưng hô ({0})",
   "点击更换称呼": "Bấm để đổi từ xưng hô",
   "自行编辑": "Tự sửa",
-  "点击带框的词，可在自称、称呼对方和原词之间切换。本句和下面这两人的对白中相同的词会一起切换。": "Bấm vào từ trong khung để đổi giữa từ tự xưng, từ gọi người nghe và từ gốc. Cùng từ đó trong câu này và các câu bên dưới giữa hai người sẽ đổi theo."
+  "点击带框的词，可在自称、称呼对方和原词之间切换。本句和下面这两人的对白中相同的词会一起切换。": "Bấm vào từ trong khung để đổi giữa từ tự xưng, từ gọi người nghe và từ gốc. Cùng từ đó trong câu này và các câu bên dưới giữa hai người sẽ đổi theo.",
+  "族裔": "Nguồn gốc",
+  "人物族裔": "Nguồn gốc nhân vật",
+  "与故事相同：{0}": "Theo truyện: {0}",
+  "如：越南人、日本人、精灵族": "Ví dụ: người Việt Nam, người Nhật, tộc tiên",
+  "留空则与故事相同，可在“世界设定”的基础信息中修改。来自别处的角色在此单独填写。": "Để trống thì theo nguồn gốc chung của truyện, đặt trong Thiết lập thế giới, phần Thông tin cơ bản. Chỉ ghi ở đây khi nhân vật đến từ nơi khác.",
+  "用于AI撰写外貌和绘制图像。来自别处的角色可在其资料中单独填写。": "Dùng khi AI viết ngoại hình và vẽ ảnh. Nhân vật đến từ nơi khác thì ghi riêng trong hồ sơ của người đó."
 }

@@ -8,8 +8,12 @@ import random
 import re
 from typing import Any, Iterable, Optional
 
+from sqlalchemy import or_, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.models.character import Character
 from app.models.project import Project
+from app.models.relationship import CharacterRelationship
 from app.services.json_helper import as_text
 from app.services.prompt_language import clip, language, localized, tr
 from app.services.prompt_service import PromptService
@@ -19,6 +23,18 @@ _PARTS = re.compile(r"(?<!\d)[,.]|[,.](?!\d)|[;，。；、\n]")  # "1,75 m" is 
 _END = (".", "!", "?", "…", "。", "！", "？")
 # Words that say nothing about the look itself ("always carries a brush" and "always carries a pencil").
 _FILLERS = set("thường luôn hay mặc mang theo có và với always often usually wears wearing carries carrying has with and a an the of in".split())
+
+# Names of relations between people who share natural colors and features. In-laws and adopted relatives do not.
+_BLOOD = re.compile(
+    r"(mẹ|má|bố|ba|cha|con|anh em|chị em)\b"
+    r"|(anh|chị|em|cháu) (trai|gái|ruột|họ|cả|út|sinh đôi|song sinh|nội|ngoại)\b"
+    r"|(ông|bà) (nội|ngoại|cố|cháu)\b|(chú|bác|cô|dì|cậu) (ruột|họ)\b"
+    r"|(\w+ )?(mother|father|mom|mum|dad|parent|son|daughter|child|brother|sister|sibling|twin|aunt|uncle|niece|nephew|cousin"
+    r"|grand(mother|father|parent|son|daughter|child))s?\b"
+    r"|.*([父母爸妈兄弟姐妹哥孙]|儿子|女儿|子女|爷爷|奶奶|外公|外婆)", re.I)
+_NOT_BLOOD = re.compile(
+    r"\b(kế|chồng|vợ|nuôi|dượng|dâu|rể|riêng|đỡ đầu|kết nghĩa|nợ)\b|\b(adopt\w*|foster|sworn|step)\b|in-law"
+    r"|[养继义岳媳婿师徒]|干[爸妈儿女]|结拜|公公|婆婆", re.I)
 
 
 def _marks() -> str:
@@ -58,10 +74,28 @@ def join_features(reply: dict, before: Optional[str]) -> str:
     return _sentences(lost + features) if features else ""
 
 
+async def blood_relatives(character_id: Optional[str], db: AsyncSession) -> set[str]:
+    """IDs of the characters whose relation with this one, seen from either side, is one by blood."""
+    relation = CharacterRelationship
+    result = await db.execute(
+        select(relation.character_from_id, relation.character_to_id, relation.relationship_name)
+        .where(or_(relation.character_from_id == character_id, relation.character_to_id == character_id)))
+    return {
+        other for one, two, name in result.all() for other in (one, two)
+        if other != character_id and is_blood(name)
+    }
+
+
+def is_blood(relation: Optional[str]) -> bool:
+    name = (relation or "").strip()
+    return bool(_BLOOD.match(name)) and not _NOT_BLOOD.search(name)
+
+
 async def build_prompt(
-    project: Project, subject: Any, others: Iterable[Character], user_id: str = None, db: Any = None
+    project: Project, subject: Any, others: Iterable[Character], user_id: str = None, db: Any = None,
+    family: Iterable[Character] = (),
 ) -> str:
-    """subject: the fields of the form, which may differ from what is saved."""
+    """subject: the fields of the form, which may differ from what is saved. family: relatives by blood."""
     def line(label: str, value: Optional[str], limit: int = 50) -> str:
         return tr(label, clip(" ".join((value or "").split()), limit)).strip() if (value or "").strip() else ""
 
@@ -80,12 +114,17 @@ async def build_prompt(
             line("- 名称: {0}", subject.name).lstrip("- "),
             line("  年龄: {0}", subject.age),
             line("  性别: {0}", "" if subject.gender == "其他" else tr(subject.gender or "")),
+            line("  族裔: {0}", (subject.origin or "").strip() or project.people_origin),
             line("  职业: {0}", subject.career),
             line("  性格: {0}", subject.personality),
         ]
     details.append(line("  背景: {0}", subject.background, 100))
     template = await PromptService.get_template_with_fallback(key, user_id=user_id, db=db)
     nothing = tr("未设定")
+
+    def looks(characters: Iterable[Character]) -> str:
+        return "\n".join(f"- {item.name}: {clip(item.appearance, 50)}" for item in characters) or nothing
+
     return PromptService.format_prompt(
         template,
         title=project.title,
@@ -94,7 +133,8 @@ async def build_prompt(
         location=clip(project.world_location, 60) or nothing,
         details="\n".join(filter(None, details)) or nothing,
         appearance="\n".join(f"- {part}" for part in _parts(subject.appearance)) or nothing,
-        others="\n".join(f"- {other.name}: {clip(other.appearance, 50)}" for other in others) or nothing,
+        family=looks(family),
+        others=looks(others),
         marks=_marks(),
     )
 

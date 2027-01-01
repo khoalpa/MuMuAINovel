@@ -85,7 +85,8 @@ class PromptService:
         else:
             age = (character.age or "").strip()
             gender = character.gender if character.gender != "其他" else None
-            person = [tr(gender) if gender else "", tr("{0}岁", age) if age.isdigit() else age]
+            person = [tr(gender) if gender else "", tr("{0}岁", age) if age.isdigit() else age,
+                      getattr(character, "origin_or_default", None)]
             lines = [", ".join(filter(None, person)), clip(character.appearance or character.background, 200)]
         return [line.strip() for line in lines if line and line.strip()]
 
@@ -298,6 +299,7 @@ class PromptService:
 【世界观信息】
 时间背景：{time_period}
 地理位置：{location}
+人物族裔：{origin}
 氛围基调：{atmosphere}
 世界规则：{rules}
 
@@ -319,6 +321,7 @@ class PromptService:
   "name": "角色姓名",
   "age": 25,
   "gender": "男/女/其他",
+  "origin": "族裔",
   "is_organization": false,
   "role_type": "protagonist/supporting/antagonist",
   "personality": "性格特点（100-200字）：核心性格、优缺点、特殊习惯",
@@ -378,6 +381,8 @@ class PromptService:
 【必须遵守】
 ✅ 数量精确：数组必须包含{count}个对象
 ✅ 符合世界观：角色设定与世界观一致
+✅ 族裔：origin 为该角色的族裔，例如“越南人”：照抄给出的人物族裔，没有给出时根据地点判断；只有用户或剧情说明此人来自别处或为混血时才填写不同的内容
+✅ 天生的颜色：外貌中的发色、瞳色和肤色必须是该族裔天生的颜色（越南人、中国人、日本人：黑发、深棕色眼睛），父母、子女和兄弟姐妹之间保持一致；除非用户要求，不写染发；每个人的脸型、发型和体型各不相同
 ✅ 有深度：性格和背景要立体
 ✅ 关系网络：角色间形成合理关系
 ✅ 组织合理：组织是推动剧情的关键力量
@@ -413,7 +418,9 @@ class PromptService:
 - clothes：常穿的衣着，写明颜色和材质。
 - belongings：常带在身边的物品。
 - bearing：走路姿态或习惯动作。
-只写眼睛看得到的内容。不提角色姓名，不解释原因，不写过去或性格，不用比喻。身高、体型、脸型和特征必须与以下人物明显不同：
+补充的肤色、发色和瞳色必须是该族裔天生的颜色，没有族裔时以地点为准。只写眼睛看得到的内容。不提角色姓名，不解释原因，不写过去或性格，不用比喻。五官、肤色、瞳色和天生的发色必须与以下血亲相似，但不要照抄他们的衣着、特征或染过的发色：
+{family}
+身高、体型、脸型和特征必须与以下人物明显不同：
 {others}
 
 类型：{genre}
@@ -1037,7 +1044,8 @@ class PromptService:
   "name": "角色姓名（如用户未提供则生成符合世界观的名字）",
   "age": "年龄（具体数字或年龄段）",
   "gender": "男/女/其他",
-  "appearance": "外貌描述（100-150字）：身高体型、面容特征、着装风格",
+  "origin": "族裔（照抄项目的人物族裔，没有时根据地点判断；来自别处或混血的角色另行填写）",
+  "appearance": "外貌描述（100-150字）：身高体型、面容特征、着装风格；发色、瞳色和肤色为该族裔天生的颜色，与血亲一致，除非用户要求，不写染发",
   "personality": "性格特点（150-200字）：核心性格特质、优缺点、特殊习惯",
   "background": "背景故事（200-300字）：家庭背景、成长经历、重要转折、与主题关联",
   "traits": ["特长1", "特长2", "特长3"],
@@ -2090,6 +2098,7 @@ class PromptService:
 【世界观】
 时间背景：{time_period}
 地理位置：{location}
+人物族裔：{origin}
 氛围基调：{atmosphere}
 世界规则：{rules}
 </project>
@@ -2115,8 +2124,8 @@ class PromptService:
 1. 角色必须符合剧情需求和世界观设定
 2. **必须分析新角色与已有角色的关系**，至少建立1-3个有意义的关系
 3. 性格、背景要有深度和独特性
-4. 外貌描写要具体生动
-5. 特长和能力要符合角色定位
+4. 外貌描写要具体生动；外貌中的发色、瞳色和肤色必须是该族裔天生的颜色（越南人、中国人、日本人：黑发、深棕色眼睛），父母、子女和兄弟姐妹之间保持一致；除非用户要求，不写染发；每个人的脸型、发型和体型各不相同
+5. 特长和能力要符合角色定位；origin 为该角色的族裔，例如“越南人”：照抄给出的人物族裔，没有给出时根据地点判断；只有用户或剧情说明此人来自别处或为混血时才填写不同的内容
 6. **如果【已有角色】中包含职业列表，必须为角色设定职业**
 
 【关系建立指导】
@@ -2144,6 +2153,7 @@ class PromptService:
   "name": "角色姓名",
   "age": 25,
   "gender": "男/女/其他",
+  "origin": "族裔",
   "role_type": "supporting",
   "personality": "性格特点的详细描述（100-200字）",
   "background": "背景故事的详细描述（100-200字）",
@@ -3125,7 +3135,7 @@ class PromptService:
                 "name": "批量角色生成",
                 "category": "角色生成",
                 "description": "批量生成多个角色和组织，建立角色关系网络",
-                "parameters": ["count", "time_period", "location", "atmosphere", "rules", "theme", "genre", "requirements"]
+                "parameters": ["count", "time_period", "location", "origin", "atmosphere", "rules", "theme", "genre", "requirements"]
             },
             "SINGLE_CHARACTER_GENERATION": {
                 "name": "单个角色生成",
@@ -3143,7 +3153,7 @@ class PromptService:
                 "name": "角色外貌描写",
                 "category": "角色生成",
                 "description": "根据角色资料和已有描写补全外貌，回答中的各个字段按顺序连成一段文字",
-                "parameters": ["title", "genre", "time_period", "location", "details", "appearance", "others", "marks"]
+                "parameters": ["title", "genre", "time_period", "location", "details", "appearance", "family", "others", "marks"]
             },
             "ORGANIZATION_APPEARANCE": {
                 "name": "组织外观描写",
@@ -3272,7 +3282,7 @@ class PromptService:
                 "name": "自动角色生成",
                 "category": "自动角色引入",
                 "description": "根据剧情需求自动生成新角色的完整设定",
-                "parameters": ["title", "genre", "theme", "time_period", "location", "atmosphere", "rules",
+                "parameters": ["title", "genre", "theme", "time_period", "location", "origin", "atmosphere", "rules",
                              "existing_characters", "plot_context", "character_specification", "mcp_references"]
             },
             "AUTO_ORGANIZATION_ANALYSIS": {

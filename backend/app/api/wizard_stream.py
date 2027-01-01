@@ -17,7 +17,7 @@ from app.models.writing_style import WritingStyle
 from app.models.project_default_style import ProjectDefaultStyle
 from app.services.ai_service import AIService
 from app.services.career_data import assigned_careers, clean_career_system
-from app.services.character_data import fill_missing_details, identity, incomplete
+from app.services.character_data import correct_colors, fill_missing_details, identity, incomplete, settle_origins
 from app.services.json_helper import as_text, loads_json
 from app.services.prompt_language import clip, localized, premise, tr
 from app.services.prompt_service import prompt_service, PromptService
@@ -753,6 +753,7 @@ async def characters_generator(
                         rules=world_context.get("rules", ""),
                         theme=theme or project.theme or "",
                         genre=genre or project.genre or "",
+                        origin=project.people_origin or "未设定",
                         requirements=premise(project.description) + batch_requirements + careers_context  # 添加职业上下文
                     )
                     
@@ -805,7 +806,8 @@ async def characters_generator(
                     cleaned_text = user_ai_service._clean_json_response(accumulated_text)
                     characters_data = loads_json(cleaned_text)
                     if not isinstance(characters_data, list):
-                        characters_data = [characters_data]
+                        # 小模型有时漏掉数组的方括号，只写 {...}, {...}
+                        characters_data = loads_json(user_ai_service._clean_json_response(f"[{accumulated_text}]"))
                     
                     # 严格验证生成数量是否精确匹配
                     if len(characters_data) != current_batch_size:
@@ -823,6 +825,7 @@ async def characters_generator(
                             return
                     
                     # 补全缺少的年龄、性别等信息
+                    settle_origins(project, characters_data)
                     if incomplete(characters_data):
                         yield await tracker.generating(
                             current_chars=len(accumulated_text),
@@ -834,6 +837,7 @@ async def characters_generator(
                             provider=provider, model=model,
                         )):
                             yield await tracker.heartbeat()
+                    correct_colors(project, characters_data, f"{project.description or ''}\n{requirements}")
 
                     all_characters.extend(characters_data)
                     batch_success = True
@@ -943,6 +947,7 @@ async def characters_generator(
                 name=char_data.get("name", tr("未命名角色")),
                 age=str(char_data.get("age", "")) if not is_organization else None,
                 gender=char_data.get("gender") if not is_organization else None,
+                origin=char_data.get("origin") if not is_organization else None,
                 is_organization=is_organization,
                 role_type=char_data.get("role_type", "supporting"),
                 personality=char_data.get("personality", ""),
@@ -1202,6 +1207,7 @@ async def characters_generator(
                     "name": char.name,
                     "age": char.age,
                     "gender": char.gender,
+                    "origin": char.origin,
                     "is_organization": char.is_organization,
                     "role_type": char.role_type,
                     "personality": char.personality,

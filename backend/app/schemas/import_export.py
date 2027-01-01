@@ -34,6 +34,7 @@ class CharacterExportData(BaseModel):
     name: str
     age: Optional[str] = None
     gender: Optional[str] = None
+    origin: Optional[str] = None
     is_organization: bool = False
     role_type: Optional[str] = None
     personality: Optional[str] = None

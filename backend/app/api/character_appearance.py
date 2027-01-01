@@ -29,6 +29,7 @@ class AppearanceRequest(BaseModel):
     name: Optional[str] = None
     age: Optional[str] = None
     gender: Optional[str] = None
+    origin: Optional[str] = Field(None, description="族裔，为空时与项目的设置相同")
     career: Optional[str] = Field(None, description="主职业名称")
     personality: Optional[str] = None
     background: Optional[str] = None
@@ -49,7 +50,8 @@ async def write_appearance(
     """Returns the text for the form. Nothing is saved."""
     user_id = get_user_id(request)
     project = await verify_project_access(payload.project_id, user_id, db)
-    others = await db.execute(
+    relatives = await appearance_service.blood_relatives(payload.character_id, db)
+    result = await db.execute(
         select(Character)
         .where(
             Character.project_id == project.id,
@@ -58,10 +60,12 @@ async def write_appearance(
             func.coalesce(Character.appearance, "") != "",
         )
         .order_by(Character.created_at, Character.id)
-        .limit(MAX_OTHERS)
     )
+    people = result.scalars().all()
+    family = [person for person in people if person.id in relatives][:MAX_OTHERS]
+    others = [person for person in people if person.id not in relatives][:MAX_OTHERS]
     try:
-        prompt = await appearance_service.build_prompt(project, payload, others.scalars(), user_id, db)
+        prompt = await appearance_service.build_prompt(project, payload, others, user_id, db, family)
     except (ValueError, IndexError) as exc:
         # Only a template edited by the user can be malformed.
         raise HTTPException(status_code=400, detail=f"提示词模板格式错误：{exc}") from exc

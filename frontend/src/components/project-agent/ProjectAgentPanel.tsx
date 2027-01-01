@@ -105,10 +105,10 @@ function fieldLabel(field: string): string {
   const labels: Record<string, string> = {
     title: '标题', description: '简介', theme: '主题', genre: '类型',
     target_words: '目标字数', status: '状态', content: '内容', summary: '摘要',
-    name: '名称', age: '年龄', gender: '性别', role_type: '角色类型',
+    name: '名称', age: '年龄', gender: '性别', origin: '族裔', role_type: '角色类型',
     personality: '性格', background: '背景', appearance: '外貌', traits: '特征',
     world_time_period: '时代背景', world_location: '地点',
-    world_atmosphere: '世界氛围', world_rules: '世界规则',
+    world_atmosphere: '世界氛围', world_rules: '世界规则', people_origin: '人物族裔',
     chapter_count: '章节数', narrative_perspective: '叙事视角',
     character_count: '角色数', execution: '外部工具调用',
   };

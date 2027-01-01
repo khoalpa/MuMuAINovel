@@ -21,7 +21,7 @@ from app.schemas.character import (
 )
 from app.services.ai_service import AIService
 from app.services.career_data import career_stages
-from app.services.character_data import fill_missing_details, identity, incomplete
+from app.services.character_data import correct_colors, fill_missing_details, identity, incomplete, settle_origins
 from app.services.json_helper import loads_json
 from app.services.prompt_service import prompt_service, PromptService
 from app.services.knowledge_service import knowledge_service
@@ -150,6 +150,7 @@ async def get_characters(
             "name": char.name,
             "age": char.age,
             "gender": char.gender,
+            "origin": char.origin,
             "is_organization": char.is_organization,
             "role_type": char.role_type,
             "personality": char.personality,
@@ -228,6 +229,7 @@ async def get_project_characters(
             "name": char.name,
             "age": char.age,
             "gender": char.gender,
+            "origin": char.origin,
             "is_organization": char.is_organization,
             "role_type": char.role_type,
             "personality": char.personality,
@@ -297,6 +299,7 @@ async def get_character(
         "name": character.name,
         "age": character.age,
         "gender": character.gender,
+        "origin": character.origin,
         "is_organization": character.is_organization,
         "role_type": character.role_type,
         "personality": character.personality,
@@ -548,6 +551,7 @@ async def update_character(
         "name": character.name,
         "age": character.age,
         "gender": character.gender,
+        "origin": character.origin,
         "is_organization": character.is_organization,
         "role_type": character.role_type,
         "personality": character.personality,
@@ -656,6 +660,7 @@ async def create_character(
             name=character_data.name,
             age=character_data.age,
             gender=character_data.gender,
+            origin=character_data.origin,
             is_organization=character_data.is_organization,
             role_type=character_data.role_type or "supporting",
             personality=character_data.personality,
@@ -768,6 +773,7 @@ async def create_character(
             "name": character.name,
             "age": character.age,
             "gender": character.gender,
+            "origin": character.origin,
             "is_organization": character.is_organization,
             "role_type": character.role_type,
             "personality": character.personality,
@@ -852,7 +858,7 @@ async def generate_character_stream(
                     if c.is_organization:
                         organization_list.append(f"- {c.name} [{c.organization_type or tr('组织')}]")
                     else:
-                        character_list.append(tr("- {0}（{1}）", c.name, identity(c.role_type or tr("未知"), c.age, c.gender)))
+                        character_list.append(tr("- {0}（{1}）", c.name, identity(c.role_type or tr("未知"), c.age, c.gender, c.origin)))
                 
                 if character_list:
                     existing_chars_info += tr("\n已有角色：\n") + "\n".join(character_list)
@@ -903,11 +909,12 @@ async def generate_character_stream(
             
             # 构建项目上下文
             project_context = tr(
-                "\n项目信息：\n- 书名：{0}\n- 主题：{1}\n- 类型：{2}\n- 时间背景：{3}\n- 地理位置：{4}\n- 氛围基调：{5}\n- 世界规则：{6}\n",
+                "\n项目信息：\n- 书名：{0}\n- 主题：{1}\n- 类型：{2}\n- 时间背景：{3}\n- 地理位置：{4}\n- 氛围基调：{5}\n- 世界规则：{6}\n- 人物族裔：{7}\n",
                 project.title,
                 *(tr(value or "未设定") for value in (
                     project.theme, project.genre, project.world_time_period,
                     project.world_location, project.world_atmosphere, project.world_rules,
+                    project.people_origin,
                 )),
             ) + f"{existing_chars_info}\n{careers_info}\n"
             
@@ -1014,12 +1021,14 @@ async def generate_character_stream(
             
             # 补全缺少的年龄、性别等信息
             character_data.setdefault("role_type", request.role_type or "supporting")
+            settle_origins(project, [character_data])
             if incomplete([character_data]):
                 yield await tracker.parsing("正在补全角色缺少的信息...", 0.8)
                 async for _ in heartbeats_until_done(
                     fill_missing_details(user_ai_service, project, [character_data], existing_characters)
                 ):
                     yield await tracker.heartbeat()
+            correct_colors(project, [character_data], f"{project.description or ''}\n{user_input}")
 
             yield await tracker.saving("创建角色记录...", 0.3)
             
@@ -1089,6 +1098,7 @@ async def generate_character_stream(
                 name=character_data.get("name", request.name or tr("未命名角色")),
                 age=str(character_data.get("age", "")),
                 gender=character_data.get("gender"),
+                origin=character_data.get("origin"),
                 is_organization=is_organization,
                 role_type=request.role_type or "supporting",
                 personality=character_data.get("personality", ""),

@@ -3,6 +3,7 @@ import { Button, Form, Input, Space, Typography, message } from 'antd';
 import type { FormInstance } from 'antd';
 import { ThunderboltOutlined, UndoOutlined } from '@ant-design/icons';
 import { characterApi } from '../services/api';
+import { useStore } from '../store';
 
 interface AppearanceFieldProps {
   /** The form around the field. The AI gets what is filled in there, saved or not. */
@@ -15,11 +16,13 @@ interface AppearanceFieldProps {
 
 /**
  * The description of how a character or an organization looks, with a button that lets the AI complete it.
+ * Characters also have an origin, which decides their natural colors in the description and in pictures.
  * Its dialog needs destroyOnHidden: removing the field stops the AI, so that a late answer does not reach the next form.
  */
 export const AppearanceField: React.FC<AppearanceFieldProps> = ({ form, projectId, characterId, organization = false, careers = [] }) => {
   const [writing, setWriting] = useState(false);
   const [before, setBefore] = useState<string | null>(null);
+  const storyOrigin = useStore(state => state.currentProject?.people_origin);
   const request = useRef<AbortController | null>(null);
 
   useEffect(() => () => request.current?.abort(), []);
@@ -37,6 +40,7 @@ export const AppearanceField: React.FC<AppearanceFieldProps> = ({ form, projectI
         name: values.name,
         age: values.age,
         gender: values.gender,
+        origin: values.origin,
         career: careers.find(career => career.id === values.main_career_id)?.name,
         personality: values.personality,
         background: values.background,
@@ -62,6 +66,20 @@ export const AppearanceField: React.FC<AppearanceFieldProps> = ({ form, projectI
 
   return (
     <>
+      {!organization && (
+        <Form.Item
+          label="族裔"
+          name="origin"
+          tooltip="留空则与故事相同，可在“世界设定”的基础信息中修改。来自别处的角色在此单独填写。"
+          style={{ marginBottom: 12 }}
+        >
+          <Input
+            disabled={writing}
+            maxLength={100}
+            placeholder={storyOrigin ? `与故事相同：${storyOrigin}` : '如：越南人、日本人、精灵族'}
+          />
+        </Form.Item>
+      )}
       <Form.Item label={organization ? '外观描写' : '外貌描写'} name="appearance" style={{ marginBottom: 4 }}>
         <Input.TextArea
           disabled={writing}

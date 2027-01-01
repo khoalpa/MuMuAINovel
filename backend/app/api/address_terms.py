@@ -21,6 +21,7 @@ from app.models.relationship import CharacterRelationship
 from app.services import address_check
 from app.services.address_terms import Story, is_vietnamese, split_terms
 from app.services.ai_service import AIService
+from app.services.appearance_service import is_blood
 from app.services.prompt_language import count_words
 from app.utils.sse_response import SSEResponse, create_sse_response, heartbeats_until_done
 
@@ -128,7 +129,9 @@ async def create_relative(project_id: str, payload: RelativeCreate, request: Req
     if not found:
         raise HTTPException(status_code=404, detail="故事中没有这位亲属，或其档案已存在")
     male = payload.kin.split()[0] in ("bố", "cha", "ông")
+    owner = await db.get(Character, payload.owner_id)
     character = Character(project_id=project.id, name=found["name"], gender="男" if male else "女",
+                          origin=owner.origin if is_blood(payload.kin) else None,
                           is_organization=False, role_type="supporting")
     db.add(character)
     await db.flush()

@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 from fastapi import HTTPException
-from sqlalchemy import text
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.pool import StaticPool
 
@@ -392,7 +392,9 @@ class DatabaseTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(HTTPException):
                 await api.set_terms("p", update.model_copy(update=wrong), self.request, self.db)
 
+        (await self.db.get(Character, "linh")).origin = "người Pháp"
         table = await api.create_relative("p", api.RelativeCreate(owner_id="linh", kin="mẹ"), self.request, self.db)
+        self.assertEqual(await self.db.scalar(select(Character.origin).where(Character.name == "Mẹ của Linh")), "người Pháp")
         self.assertEqual(table["relatives"], [])
         self.assertIn(("Mẹ của Linh", "Linh", "mẹ", "con"), [(row["speaker"], row["listener"], row["own"], row["call"]) for row in table["terms"]])
         with self.assertRaises(HTTPException):

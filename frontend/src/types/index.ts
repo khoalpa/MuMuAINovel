@@ -171,6 +171,7 @@ export interface Project {
   world_location?: string;
   world_atmosphere?: string;
   world_rules?: string;
+  people_origin?: string;
   chapter_count?: number;
   narrative_perspective?: string;
   character_count?: number;
@@ -209,6 +210,7 @@ export interface ProjectUpdate {
   world_location?: string;
   world_atmosphere?: string;
   world_rules?: string;
+  people_origin?: string;
   chapter_count?: number;
   narrative_perspective?: string;
   character_count?: number;
@@ -394,6 +396,7 @@ export interface Character {
   name: string;
   age?: string;
   gender?: string;
+  origin?: string;  // 为空时与项目的 people_origin 相同
   is_organization: boolean;
   role_type?: string;
   personality?: string;
@@ -431,6 +434,7 @@ export interface CharacterUpdate {
   name?: string;
   age?: string;
   gender?: string;
+  origin?: string;
   is_organization?: boolean;
   role_type?: string;
   personality?: string;

@@ -777,6 +777,7 @@ export const characterApi = {
     name: string;
     age?: string;
     gender?: string;
+    origin?: string;
     is_organization?: boolean;
     role_type?: string;
     personality?: string;

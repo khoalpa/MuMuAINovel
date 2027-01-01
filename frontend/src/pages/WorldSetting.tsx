@@ -210,6 +210,7 @@ export default function WorldSetting() {
                   genre: currentProject.genre || '',
                   narrative_perspective: currentProject.narrative_perspective || '',
                   target_words: currentProject.target_words || 0,
+                  people_origin: currentProject.people_origin || '',
                 });
                 setIsEditProjectModalVisible(true);
               }}
@@ -263,6 +264,7 @@ export default function WorldSetting() {
             )}
             <Descriptions.Item label="小说主题">{currentProject.theme || '未设定'}</Descriptions.Item>
             <Descriptions.Item label="小说类型">{displayList(currentProject.genre) || '未设定'}</Descriptions.Item>
+            <Descriptions.Item label="人物族裔">{currentProject.people_origin || '未设定'}</Descriptions.Item>
             <Descriptions.Item label="叙事视角">{displayText(currentProject.narrative_perspective) || '未设定'}</Descriptions.Item>
             <Descriptions.Item label="目标字数">
               {currentProject.target_words ? `${currentProject.target_words.toLocaleString(getLanguage())} 字` : '未设定'}
@@ -475,6 +477,7 @@ export default function WorldSetting() {
               genre: values.genre,
               narrative_perspective: values.narrative_perspective,
               target_words: values.target_words,
+              people_origin: values.people_origin?.trim(),
             });
 
             setCurrentProject(updatedProject);
@@ -555,6 +558,14 @@ export default function WorldSetting() {
               showCount
               maxLength={100}
             />
+          </Form.Item>
+
+          <Form.Item
+            label="人物族裔"
+            name="people_origin"
+            extra="用于AI撰写外貌和绘制图像。来自别处的角色可在其资料中单独填写。"
+          >
+            <Input placeholder="如：越南人、日本人、精灵族" showCount maxLength={100} />
           </Form.Item>
 
           <Form.Item

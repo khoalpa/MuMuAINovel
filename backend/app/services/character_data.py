@@ -4,6 +4,8 @@ Small models sometimes drop the age or gender of supporting characters, whatever
 Every flow that saves generated characters goes through here first.
 """
 import json
+import re
+from collections import Counter
 from typing import Any, Iterable
 
 from app.logger import get_logger
@@ -16,7 +18,19 @@ DETAILS = ("age", "gender", "personality", "background", "appearance")
 # What the examples in the prompts show in place of a value, and how models write "no value".
 _BLANK = {"", "0", "…", "...", "none", "null"}
 # What the follow-up request may use to work out the missing details.
-_KNOWN = ("name", "role_type", *DETAILS, "traits", "relationships_array", "relationships", "relationships_text")
+_KNOWN = ("name", "role_type", "origin", *DETAILS, "traits", "relationships_array", "relationships", "relationships_text")
+
+# qwen3:8b often gives little girls "mái tóc vàng óng", whatever the prompt says about their origin.
+_DARK_HAIRED = re.compile(
+    r"(?:(?:người|dân)\s+)?(?:gốc\s+)?(?:việt(?: nam)?|kinh|hoa|hán|trung quốc|đài loan|hồng kông|nhật(?: bản)?|hàn(?: quốc)?|"
+    r"triều tiên|thái(?: lan)?|lào|campuchia|khmer|châu á|á đông|đông á|đông nam á)", re.I)
+_FAIR_HAIR = re.compile(
+    r"\b(tóc(?: (?:dài|ngắn|dày|mượt|mềm|xoăn|thẳng|tơ|có|màu))*) (?:vàng|bạch kim|đỏ|hung)\b"
+    r"(?: (?:hoe|nhạt|kim|ươm|rực|hung|cam|cháy|mật ong|bạch kim)\b)*( óng\b)?(?: (?:vì|do) nắng\b)?", re.I)
+_LIGHT_EYES = re.compile(
+    r"(?<!quầng )\b(mắt(?: (?:to|tròn|sáng|long lanh|có|màu))*)(?: trong)? xanh\b(?! xao)"
+    r"(?: (?:biếc|lam|lục|lơ|ngọc|nhạt|thẳm|dương|nước biển|lá cây|da trời)\b)*", re.I)
+_DYED = re.compile(r"nhuộm|tẩy tóc|tóc giả|áp tròng|\blens\b", re.I)
 
 
 def _text(value: Any) -> str:
@@ -48,17 +62,66 @@ def incomplete(characters: Any) -> list[dict]:
     return [person for person in people if _missing(person)]
 
 
-def identity(role: str | None, age: Any, gender: Any) -> str:
-    """Role, age and gender for a list of characters, so that new relatives get a fitting age."""
-    age, gender = _text(age), _text(gender)
-    parts = [role, age and tr("  年龄: {0}", age).strip(), gender and tr("  性别: {0}", gender).strip()]
+def _same(origin: str | None) -> str:
+    """ "Việt Nam" and "Người Việt Nam" are one origin."""
+    return (origin or "").strip().casefold().removeprefix("người ")
+
+
+def settle_origins(project: Any, characters: Any) -> None:
+    """Keep the origin only with characters who differ from the others of the story.
+
+    A story without an origin gets the one that most of its first characters share, so that
+    its later characters follow it. One new character says too little about a story.
+    """
+    people = []
+    for item in characters if isinstance(characters, list) else []:
+        if isinstance(item, dict):
+            origin = " ".join(_text(item.pop("origin", None)).split())[:100]
+            # Small models also copy the label that stands for a missing value.
+            if origin and not item.get("is_organization") and origin != tr("未设定"):
+                item["origin"] = origin
+                people.append(item)
+    if not (project.people_origin or "").strip():
+        common = Counter(_same(person["origin"]) for person in people).most_common(1)
+        if common and common[0][1] > 1:
+            project.people_origin = next(p["origin"] for p in people if _same(p["origin"]) == common[0][0])
+    default = _same(project.people_origin)
+    for person in people:
+        if _same(person["origin"]) == default:
+            del person["origin"]
+
+
+def correct_colors(project: Any, characters: Any, asked: str | None = "") -> None:
+    """Give generated East and Southeast Asian people black hair and brown eyes in Vietnamese descriptions.
+
+    The picture follows the colors in the description, not the origin. Dyed hair and contact lenses
+    stay, and nothing changes when ``asked``, the words of the author, already has such colors.
+    """
+    if any(pattern.search(asked or "") for pattern in (_FAIR_HAIR, _LIGHT_EYES, _DYED)):
+        return
+    for person in characters if isinstance(characters, list) else []:
+        if not isinstance(person, dict) or person.get("is_organization"):
+            continue
+        looks = _text(person.get("appearance"))
+        if looks and _DARK_HAIRED.fullmatch(_text(person.get("origin")) or (project.people_origin or "").strip()):
+            person["appearance"] = "".join(
+                part if _DYED.search(part) else _LIGHT_EYES.sub(r"\1 nâu", _FAIR_HAIR.sub(r"\1 đen\2", part))
+                for part in re.split(r"(?<=[.!?;\n])", looks)
+            )
+
+
+def identity(role: str | None, age: Any, gender: Any, origin: Any = None) -> str:
+    """Role, age, gender and own origin for a list of characters, so that new relatives fit them."""
+    age, gender, origin = _text(age), _text(gender), _text(origin)
+    parts = [role, age and tr("  年龄: {0}", age).strip(), gender and tr("  性别: {0}", gender).strip(),
+             origin and tr("  族裔: {0}", origin).strip()]
     return tr("、").join(part for part in parts if part)
 
 
 def _line(character: Any) -> str:
     """One generated (dict) or saved character in a list of other characters."""
     get = character.get if isinstance(character, dict) else lambda field: getattr(character, field, None)
-    return f"- {get('name')}: {identity(get('role_type'), get('age'), get('gender'))}"
+    return f"- {get('name')}: {identity(get('role_type'), get('age'), get('gender'), get('origin'))}"
 
 
 def _rules(fields: Iterable[str]) -> str:
@@ -84,9 +147,9 @@ def _rules(fields: Iterable[str]) -> str:
             "background 写3-4句：家庭、经历、现状、目前的愿望。",
         ),
         "appearance": localized(
-            "appearance viết 2–3 câu: vóc dáng, gương mặt, mái tóc, quần áo thường mặc và một dấu hiệu dễ nhận ra.",
-            "appearance takes 2–3 sentences: build, face, hair, usual clothes and one recognizable mark.",
-            "appearance 写2-3句：体型、面容、发型、常穿的衣着和一个易于辨认的特征。",
+            "appearance viết 2–3 câu: vóc dáng, gương mặt, mái tóc, quần áo thường mặc và một dấu hiệu dễ nhận ra; màu tóc, mắt và da tự nhiên theo nguồn gốc của nhân vật.",
+            "appearance takes 2–3 sentences: build, face, hair, usual clothes and one recognizable mark; natural hair, eye and skin color follow the character's origin.",
+            "appearance 写2-3句：体型、面容、发型、常穿的衣着和一个易于辨认的特征；天生的发色、瞳色和肤色符合角色的族裔。",
         ),
     }
     return " ".join(rules[field] for field in DETAILS if field in fields)
@@ -100,15 +163,15 @@ def _request(project: Any, people: list[dict], others: list[str]) -> str:
     ]
     template = localized(
         "Bổ sung thông tin còn thiếu của các nhân vật trong truyện “{title}”. Chỉ viết những trường có trong mẫu ở cuối, không đổi thông tin đã có. {rules}\n\n"
-        "Thể loại: {genre}\nThời đại: {period}\nCác nhân vật khác:\n{others}\nThông tin đã có: {known}\n\n"
+        "Thể loại: {genre}\nThời đại: {period}\nNguồn gốc nhân vật: {origin}\nCác nhân vật khác:\n{others}\nThông tin đã có: {known}\n\n"
         "Chỉ trả về một mảng JSON hợp lệ theo mẫu, không dùng Markdown hoặc lời dẫn. Giữ nguyên name và tên trường. "
         "Thay dấu … và số 0 bằng giá trị hợp với riêng từng nhân vật, viết bằng tiếng Việt.\n{example}",
         "Supply the details missing from these characters of the story “{title}”. Write only the fields shown in the example at the end and leave the known details as they are. {rules}\n\n"
-        "Genre: {genre}\nTime period: {period}\nOther characters:\n{others}\nKnown details: {known}\n\n"
+        "Genre: {genre}\nTime period: {period}\nOrigin of the characters: {origin}\nOther characters:\n{others}\nKnown details: {known}\n\n"
         "Return only a valid JSON array shaped like the example, without Markdown or commentary. Keep name and the field names. "
         "Replace every … and 0 with a value that fits that particular character, in English.\n{example}",
         "补全小说《{title}》中以下角色缺少的信息。只填写末尾示例中的字段，不要改动已有信息。{rules}\n\n"
-        "类型：{genre}\n时间背景：{period}\n其他角色：\n{others}\n已有信息：{known}\n\n"
+        "类型：{genre}\n时间背景：{period}\n人物族裔：{origin}\n其他角色：\n{others}\n已有信息：{known}\n\n"
         "只返回与示例结构一致的JSON数组，不要markdown或说明。保持 name 和字段名不变，"
         "把 … 和 0 替换为符合该角色的内容。\n{example}",
     )
@@ -117,6 +180,7 @@ def _request(project: Any, people: list[dict], others: list[str]) -> str:
         rules=_rules({field for person in people for field in _missing(person)}),
         genre=project.genre or "-",
         period=project.world_time_period or "-",
+        origin=project.people_origin or "-",
         others="\n".join(others) or "-",
         known=json.dumps(known, ensure_ascii=False),
         example=json.dumps(example, ensure_ascii=False, indent=2),

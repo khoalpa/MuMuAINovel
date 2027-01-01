@@ -2746,5 +2746,11 @@
   "人物称呼 ({0})": "Forms of address ({0})",
   "点击更换称呼": "Click to change the word",
   "自行编辑": "Edit text",
-  "点击带框的词，可在自称、称呼对方和原词之间切换。本句和下面这两人的对白中相同的词会一起切换。": "Click a framed word to switch between the speaker's word, the listener's word and the original. The same word in this line and in the lines below between these two people switches with it."
+  "点击带框的词，可在自称、称呼对方和原词之间切换。本句和下面这两人的对白中相同的词会一起切换。": "Click a framed word to switch between the speaker's word, the listener's word and the original. The same word in this line and in the lines below between these two people switches with it.",
+  "族裔": "Origin",
+  "人物族裔": "Characters' origin",
+  "与故事相同：{0}": "Same as the story: {0}",
+  "如：越南人、日本人、精灵族": "Example: Vietnamese, Japanese, elf",
+  "留空则与故事相同，可在“世界设定”的基础信息中修改。来自别处的角色在此单独填写。": "Leave blank to use the origin of the story, set under World setting, Basic information. Fill it in only for a character from elsewhere.",
+  "用于AI撰写外貌和绘制图像。来自别处的角色可在其资料中单独填写。": "Used when the AI describes looks and draws pictures. A character from elsewhere can have their own in their profile."
 }

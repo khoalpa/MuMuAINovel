@@ -1,7 +1,9 @@
 """角色数据模型"""
-from sqlalchemy import Column, String, Text, DateTime, ForeignKey, Boolean, Integer, false
+from sqlalchemy import Column, String, Text, DateTime, ForeignKey, Boolean, Integer, false, select
+from sqlalchemy.orm import column_property
 from sqlalchemy.sql import func
 from app.database import Base
+from app.models.project import Project
 import uuid
 
 
@@ -16,6 +18,7 @@ class Character(Base):
     name = Column(String(100), nullable=False, comment="角色/组织名称")
     age = Column(String(50), comment="年龄")
     gender = Column(String(50), comment="性别")
+    origin = Column(String(100), comment="族裔，为空时与项目的设置相同")
     is_organization = Column(Boolean, default=False, comment="是否为组织")
     
     # 角色类型：protagonist(主角)/supporting(配角)/antagonist(反派)
@@ -57,3 +60,12 @@ class Character(Base):
     def __repr__(self):
         entity_type = "组织" if self.is_organization else "角色"
         return f"<Character(id={self.id}, name={self.name}, type={entity_type})>"
+
+
+# Loaded together with every character: the prompts for pictures are built from characters alone.
+Character.origin_or_default = column_property(
+    func.coalesce(
+        func.nullif(func.trim(Character.origin), ""),
+        select(Project.people_origin).where(Project.id == Character.project_id).correlate_except(Project).scalar_subquery(),
+    )
+)
