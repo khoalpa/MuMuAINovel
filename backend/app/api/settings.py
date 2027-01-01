@@ -36,7 +36,7 @@ router = APIRouter(prefix="/settings", tags=["设置管理"])
 
 class CoverSettingsTestRequest(BaseModel):
     cover_api_provider: str
-    cover_api_key: str
+    cover_api_key: Optional[str] = None
     cover_api_base_url: Optional[str] = None
     cover_image_model: str
 

@@ -4,7 +4,8 @@ param(
     [ValidatePattern('^[a-zA-Z0-9][a-zA-Z0-9._:-]*$')][string]$Model = 'qwen3:8b',
     [switch]$SkipCatalogTranslation,
     [switch]$Offline,
-    [switch]$Gpu
+    [switch]$Gpu,
+    [switch]$Cover  # offline cover images; needs an NVIDIA GPU and downloads about 9 GB once
 )
 $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
@@ -94,7 +95,9 @@ if (-not (Test-Path '.env')) {
     Write-Host 'Created .env. Login credentials: LOCAL_AUTH_USERNAME / LOCAL_AUTH_PASSWORD (keep private).'
 } else { Write-Host 'Existing .env preserved. Model and settings are not overwritten.' }
 $compose=@('compose')
-if ($Gpu) { $compose+=@('-f','docker-compose.yml','-f','docker-compose.gpu.yml') }
+if ($Gpu -or $Cover) { $compose+=@('-f','docker-compose.yml') }
+if ($Gpu) { $compose+=@('-f','docker-compose.gpu.yml') }
+if ($Cover) { $compose+=@('-f','docker-compose.cover.yml') }
 function Compose([string[]]$Arguments) { Run $DockerExe ($compose + $Arguments) }
 if ($Offline) {
     Compose @('up','-d','--no-build','--pull','never')
@@ -116,6 +119,11 @@ if ($Offline) {
         Compose @('--profile','tools','run','--rm','-T','ui-translator')
     }
     Compose @('build','mumuainovel')
+    if ($Cover) {
+        Compose @('pull','sd-server')
+        Write-Host 'Downloading the cover model (about 7.1 GB, first run only)...'
+        Compose @('run','--rm','-T','--no-deps','sd-models')
+    }
     Compose @('up','-d','--no-build','--pull','never')
 }
 $ready=$false

@@ -2503,5 +2503,9 @@
   "请求失败：{0}": "Yêu cầu thất bại: {0}",
   "思考摘要": "Suy luận",
   "项目工具": "Công cụ dự án",
-  "，同步创建 {0} 个章节": ", đồng thời tạo {0} chương"
+  "，同步创建 {0} 个章节": ", đồng thời tạo {0} chương",
+  "在本机离线生成，无需 API Key": "Tạo ảnh ngay trên máy này, không cần khóa API",
+  "需要 NVIDIA 显卡，并用 docker-compose.cover.yml 启动 sd-server。模型只绘制插图，书名由应用排印到封面上。首次生成需加载模型，耗时较长。": "Cần GPU NVIDIA và dịch vụ sd-server chạy bằng docker-compose.cover.yml. Mô hình chỉ vẽ tranh, ứng dụng tự ghép tên truyện lên bìa. Lần tạo đầu lâu hơn vì phải nạp mô hình.",
+  "小说封面插图（本地模型）": "Tranh bìa tiểu thuyết (mô hình cục bộ)",
+  "供本地 Stable Diffusion 绘制不含文字的封面插图，书名由应用排印到图上": "Prompt để Stable Diffusion trên máy vẽ tranh bìa không có chữ; ứng dụng tự ghép tên truyện lên tranh."
 }

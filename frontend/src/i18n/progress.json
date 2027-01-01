@@ -2271,9 +2271,9 @@
     "vi-VN": "Bạn không có quyền xem tác vụ này",
     "en-US": "You do not have access to this task"
   },
-  "当前版本仅支持 Gemini、Grok 或 MuMuのAPI 作为封面图片 Provider": {
-    "vi-VN": "Phiên bản này chỉ hỗ trợ Gemini, Grok hoặc MuMu API để tạo ảnh bìa",
-    "en-US": "This version only supports Gemini, Grok or the MuMu API as the cover image provider"
+  "当前版本仅支持本地 Stable Diffusion、Gemini、Grok 或 MuMuのAPI 作为封面图片 Provider": {
+    "vi-VN": "Phiên bản này chỉ hỗ trợ Stable Diffusion trên máy, Gemini, Grok hoặc MuMu API để tạo ảnh bìa",
+    "en-US": "This version only supports local Stable Diffusion, Gemini, Grok or the MuMu API as the cover image provider"
   },
   "封面文件路径无效，请重新生成": {
     "vi-VN": "Đường dẫn ảnh bìa không hợp lệ, hãy tạo lại",
@@ -4582,5 +4582,13 @@
   "用户已{0}": {
     "vi-VN": "Đã cập nhật người dùng: {0}",
     "en-US": "User updated: {0}"
+  },
+  "无法连接本地绘图服务，请确认 sd-server 已启动": {
+    "vi-VN": "Không kết nối được dịch vụ vẽ ảnh trên máy, hãy kiểm tra sd-server đã chạy chưa",
+    "en-US": "Could not reach the local image service, check that sd-server is running"
+  },
+  "本地绘图服务未返回图片": {
+    "vi-VN": "Dịch vụ vẽ ảnh trên máy không trả về ảnh nào",
+    "en-US": "The local image service returned no image"
   }
 }

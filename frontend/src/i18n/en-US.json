@@ -2503,5 +2503,9 @@
   "请求失败：{0}": "The request failed: {0}",
   "思考摘要": "Reasoning",
   "项目工具": "Project tool",
-  "，同步创建 {0} 个章节": ", with {0} chapters created"
+  "，同步创建 {0} 个章节": ", with {0} chapters created",
+  "在本机离线生成，无需 API Key": "Runs offline on this computer, no API key needed",
+  "需要 NVIDIA 显卡，并用 docker-compose.cover.yml 启动 sd-server。模型只绘制插图，书名由应用排印到封面上。首次生成需加载模型，耗时较长。": "Needs an NVIDIA GPU and the sd-server service from docker-compose.cover.yml. The model only paints the picture and the app sets the title on it. The first cover takes longer because the model has to load.",
+  "小说封面插图（本地模型）": "Novel cover art (local model)",
+  "供本地 Stable Diffusion 绘制不含文字的封面插图，书名由应用排印到图上": "Prompt for the local Stable Diffusion to paint a cover without lettering; the app sets the title on it."
 }

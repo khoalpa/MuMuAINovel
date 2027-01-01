@@ -82,6 +82,9 @@ interface MCPPluginSimpleCreate {
   enabled: boolean;
 }
 
+// A local model may need minutes for its first cover, because it loads its weights first.
+const COVER_TIMEOUT = 600000;
+
 const api = axios.create({
   baseURL: '/api',
   timeout: 120000,
@@ -270,13 +273,13 @@ export const settingsApi = {
       suggestions?: string[];
     }>('/settings/test', params),
 
-  testCoverConnection: (params: { cover_api_provider: string; cover_api_key: string; cover_api_base_url?: string; cover_image_model: string }) =>
+  testCoverConnection: (params: { cover_api_provider: string; cover_api_key?: string; cover_api_base_url?: string; cover_image_model: string }) =>
     api.post<unknown, {
       success: boolean;
       message: string;
       provider?: string;
       model?: string;
-    }>('/settings/cover/test', params),
+    }>('/settings/cover/test', params, { timeout: COVER_TIMEOUT }),
 
   checkFunctionCalling: (params: { api_key?: string; api_base_url?: string; provider: string; llm_model: string }) =>
     api.post<unknown, {
@@ -379,7 +382,7 @@ export const projectApi = {
       provider?: string;
       model?: string;
       message: string;
-    }>(`/projects/${id}/cover/generate`, { overwrite }),
+    }>(`/projects/${id}/cover/generate`, { overwrite }, { timeout: COVER_TIMEOUT }),
 
   downloadCover: async (id: string, filename?: string) => {
     const response = await axios.get(`/api/projects/${id}/cover/download`, {

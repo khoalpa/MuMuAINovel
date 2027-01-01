@@ -1,0 +1,64 @@
+# Offline cover images: stable-diffusion.cpp with FLUX.2 klein 4B. Needs an NVIDIA GPU.
+# docker compose -f docker-compose.yml -f docker-compose.gpu.yml -f docker-compose.cover.yml up -d
+services:
+  mumuainovel:
+    environment:
+      - ALLOWED_AI_HOSTS=${ALLOWED_AI_HOSTS:-ollama},sd-server
+
+  # Downloads the model once (about 7.1 GB) and exits.
+  sd-models:
+    image: mumuainovel-local:1.5.9
+    entrypoint: ["bash", "/download-cover-models.sh", "/models"]
+    restart: "no"
+    volumes:
+      - ./scripts/download-cover-models.sh:/download-cover-models.sh:ro
+      - sd_models:/models
+    networks:
+      - ai-story-network
+
+  # Reachable only from the containers of this stack: no port is published.
+  sd-server:
+    # Build master-1352-400a530, pinned because the tag moves with every commit.
+    image: ghcr.io/leejet/stable-diffusion.cpp:master-cuda@sha256:9e03f801d3a8f2e0953a95d026aa9c6f9d8407ecefeb6754a5e2ddb934f2d0c5
+    init: true
+    restart: unless-stopped
+    depends_on:
+      sd-models:
+        condition: service_completed_successfully
+    entrypoint: ["/sd-server"]
+    command:
+      - --listen-ip
+      - 0.0.0.0
+      # The server refuses requests for a host name it was not told about.
+      - --cors-origins
+      - http://sd-server:8368
+      - --diffusion-model
+      - /models/flux-2-klein-4b-Q8_0.gguf
+      - --llm
+      - /models/Qwen3-4B-Q4_K_M.gguf
+      - --vae
+      - /models/flux2-vae.safetensors
+      # Keep weights in RAM and on the GPU only while drawing, so that Ollama can use the GPU.
+      - --offload-to-cpu
+      - --cfg-scale
+      - "1.0"
+      - --steps
+      - "4"
+      # Free that RAM after ten idle minutes.
+      - --weight-residency-ttl
+      - "600"
+    volumes:
+      - sd_models:/models:ro
+    networks:
+      - ai-story-network
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+volumes:
+  sd_models:
+    driver: local

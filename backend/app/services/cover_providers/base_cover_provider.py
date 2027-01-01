@@ -19,6 +19,9 @@ class CoverGenerationResult(TypedDict):
 class BaseCoverProvider(ABC):
     """封面图片 Provider 抽象基类"""
 
+    # False: the prompt asks for a picture without lettering and the app sets the title on it.
+    draws_title = True
+
     @abstractmethod
     async def generate_cover(
         self,

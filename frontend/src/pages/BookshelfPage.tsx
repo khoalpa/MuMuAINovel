@@ -434,7 +434,7 @@ export default function BookshelfPage({
                   }}>
                     {showCoverFace && (
                       <>
-                        <div style={{
+                        <div role="img" aria-label={project.title} style={{
                           position: 'absolute',
                           inset: 0,
                           backgroundImage: `url(${project.cover_image_url})`,
@@ -483,69 +483,8 @@ export default function BookshelfPage({
                         minHeight: 0,
                         width: '100%',
                       }}>
-                        <div style={{
-                          minHeight: isMobile ? 82 : 90,
-                          width: '100%',
-                          marginBottom: isMobile ? 10 : 12,
-                        }}>
-                          <div style={{
-                            fontSize: isMobile ? 18 : 22,
-                            fontWeight: 700,
-                            color: token.colorWhite,
-                            lineHeight: 1.3,
-                            display: '-webkit-box',
-                            WebkitLineClamp: 2,
-                            WebkitBoxOrient: 'vertical',
-                            overflow: 'hidden',
-                            wordBreak: 'break-word',
-                            fontFamily: 'Georgia, "Times New Roman", "Noto Serif SC", serif',
-                            textShadow: '0 2px 12px rgba(0,0,0,0.35)',
-                          }}>
-                            {project.title}
-                          </div>
-                          <div style={{
-                            display: 'flex',
-                            flexWrap: 'wrap',
-                            gap: 6,
-                            marginTop: 10,
-                            minHeight: isMobile ? 20 : 22,
-                            alignItems: 'flex-start',
-                          }}>
-                            {tags.length > 0 ? tags.slice(0, 3).map((tag: string, idx: number) => (
-                              <Tag key={idx} style={{
-                                margin: 0,
-                                padding: isMobile ? '0 7px' : '0 8px',
-                                borderRadius: 999,
-                                border: '1px solid rgba(255,255,255,0.24)',
-                                background: 'rgba(255,255,255,0.14)',
-                                color: token.colorWhite,
-                                fontSize: isMobile ? 10 : 11,
-                                lineHeight: isMobile ? '18px' : '20px',
-                                fontWeight: 500,
-                                backdropFilter: 'blur(8px)',
-                              }}>
-                                {tag}
-                              </Tag>
-                            )) : (
-                              <Tag style={{
-                                margin: 0,
-                                padding: isMobile ? '0 7px' : '0 8px',
-                                borderRadius: 999,
-                                border: '1px solid rgba(255,255,255,0.24)',
-                                background: 'rgba(255,255,255,0.14)',
-                                color: token.colorWhite,
-                                fontSize: isMobile ? 10 : 11,
-                                lineHeight: isMobile ? '18px' : '20px',
-                                fontWeight: 500,
-                                backdropFilter: 'blur(8px)',
-                              }}>
-                                未分类
-                              </Tag>
-                            )}
-                          </div>
-                        </div>
-
-                        <div style={{ flex: 1, minHeight: isMobile ? 54 : 72 }} />
+                        {/* The cover carries the title, so nothing is written over it here. */}
+                        <div style={{ flex: 1, minHeight: isMobile ? 146 : 174 }} />
 
                         <div style={{
                           display: 'flex',

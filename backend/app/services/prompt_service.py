@@ -55,12 +55,19 @@ class PromptService:
 
 最终图像必须是一张完整、专业的书籍封面艺术作品，背景插画与标题排版需相得益彰。"""
 
+    # For local image models, which misspell titles. They also paint labels such as "类型：" on the
+    # picture, so the story is given in sentences.
+    NOVEL_COVER_ART_PROMPT_TEMPLATE = """竖版满幅电影感插画，画面中没有文字。{description}
+
+画面带有{genre}的氛围，让人联想到{theme}。只有一个完整连贯的场景，主体完整清晰地位于下半部，上方是安静开阔的背景。光影富有氛围，色彩浓郁。"""
+
     @classmethod
     async def build_novel_cover_prompt(
         cls,
         project: Any,
         user_id: str = None,
         db = None,
+        with_title: bool = True,
     ) -> str:
         """基于项目基础信息构建小说封面提示词，支持用户自定义模板"""
         title = (getattr(project, "title", "") or "未命名小说").strip()
@@ -70,7 +77,7 @@ class PromptService:
 
         compact_description = description[:300]
         template = await cls.get_template_with_fallback(
-            "NOVEL_COVER_PROMPT_TEMPLATE",
+            "NOVEL_COVER_PROMPT_TEMPLATE" if with_title else "NOVEL_COVER_ART_PROMPT_TEMPLATE",
             user_id=user_id,
             db=db,
         )
@@ -2938,6 +2945,12 @@ class PromptService:
                 "category": "封面生成",
                 "description": "根据项目基础信息生成小说封面绘制提示词，适用于竖版书籍封面",
                 "parameters": ["title", "genre", "theme", "description"]
+            },
+            "NOVEL_COVER_ART_PROMPT_TEMPLATE": {
+                "name": "小说封面插图（本地模型）",
+                "category": "封面生成",
+                "description": "供本地 Stable Diffusion 绘制不含文字的封面插图，书名由应用排印到图上",
+                "parameters": ["genre", "theme", "description"]
             },
             "WORLD_BUILDING": {
                 "name": "世界构建",

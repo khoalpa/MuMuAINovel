@@ -1,6 +1,7 @@
 """小说封面生成服务"""
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass
 from datetime import datetime
 import json
@@ -17,9 +18,12 @@ from app.config import PROJECT_ROOT
 from app.logger import get_logger
 from app.models.project import Project
 from app.models.settings import Settings
+from app.security import validate_ai_http_url
 from app.services.cover_providers.base_cover_provider import BaseCoverProvider, CoverGenerationResult
 from app.services.cover_providers.gemini_cover_provider import GeminiCoverProvider
 from app.services.cover_providers.grok_cover_provider import GrokCoverProvider
+from app.services.cover_providers.local_cover_provider import DEFAULT_BASE_URL, UNAVAILABLE, LocalCoverProvider
+from app.services.cover_title import can_draw_title, draw_title
 from app.services.prompt_service import PromptService
 
 logger = get_logger(__name__)
@@ -58,10 +62,14 @@ class CoverGenerationService:
         if project.cover_status == "ready" and project.cover_image_url and not overwrite:
             raise HTTPException(status_code=400, detail="当前项目已存在封面，如需覆盖请传入 overwrite=true")
 
+        provider = self._build_provider(settings)
+        # A title the bundled font has no letters for, such as a Chinese one, is left to the model.
+        add_title = not provider.draws_title and can_draw_title(project.title)
         prompt = await PromptService.build_novel_cover_prompt(
             project,
             user_id=user_id,
             db=db,
+            with_title=not add_title,
         )
         project.cover_status = "generating"
         project.cover_error = None
@@ -70,13 +78,15 @@ class CoverGenerationService:
         await db.refresh(project)
 
         try:
-            provider = self._build_provider(settings)
             result = await provider.generate_cover(
                 prompt=prompt,
                 model=settings.cover_image_model or "",
                 width=COVER_WIDTH,
                 height=COVER_HEIGHT,
             )
+            if add_title:
+                result["content"] = await asyncio.to_thread(draw_title, result["content"], project.title)
+                result["file_extension"] = "jpg"
             image_url = self._save_cover_file(
                 user_id=user_id,
                 project_id=project.id,
@@ -125,16 +135,16 @@ class CoverGenerationService:
         self,
         *,
         provider: str,
-        api_key: str,
+        api_key: Optional[str],
         api_base_url: Optional[str],
         model: str,
     ) -> CoverTestResult:
-        if not provider or not api_key or not model:
+        if not provider or not model or (not api_key and provider != "local"):
             raise HTTPException(status_code=400, detail="封面图片配置不完整，请填写 provider、api_key 和 model")
 
         provider_instance = self._build_provider_from_values(
             provider=provider,
-            api_key=api_key,
+            api_key=api_key or "",
             api_base_url=api_base_url,
         )
         test_prompt = (
@@ -202,7 +212,8 @@ class CoverGenerationService:
     def _validate_cover_settings(self, settings: Settings) -> None:
         if not settings.cover_enabled:
             raise HTTPException(status_code=400, detail="封面图片功能未启用，请先在设置页开启")
-        if not settings.cover_api_provider or not settings.cover_api_key or not settings.cover_image_model:
+        needs_key = settings.cover_api_provider != "local"
+        if not settings.cover_api_provider or not settings.cover_image_model or (needs_key and not settings.cover_api_key):
             raise HTTPException(status_code=400, detail="封面图片配置不完整，请前往设置页补全")
 
     def _build_provider(self, settings: Settings) -> BaseCoverProvider:
@@ -221,6 +232,18 @@ class CoverGenerationService:
     ) -> BaseCoverProvider:
         provider_value = (provider or "").lower().strip()
         normalized_base_url = (api_base_url or "").rstrip("/")
+        if provider_value == "local":
+            normalized_base_url = normalized_base_url or DEFAULT_BASE_URL
+        if normalized_base_url:
+            try:
+                normalized_base_url = validate_ai_http_url(normalized_base_url)
+            except HTTPException as exc:
+                # The name of a container resolves only while that container exists.
+                if provider_value == "local" and "无法解析" in str(exc.detail):
+                    raise HTTPException(status_code=503, detail=UNAVAILABLE) from exc
+                raise
+        if provider_value == "local":
+            return LocalCoverProvider(base_url=normalized_base_url)
         if provider_value == "gemini":
             return GeminiCoverProvider(api_key=api_key, base_url=normalized_base_url)
         if provider_value == "grok":
@@ -229,7 +252,7 @@ class CoverGenerationService:
             if normalized_base_url.endswith("/v1beta"):
                 return GeminiCoverProvider(api_key=api_key, base_url=normalized_base_url)
             return GrokCoverProvider(api_key=api_key, base_url=normalized_base_url or "https://ai.mumuverse.space/v1")
-        raise HTTPException(status_code=400, detail="当前版本仅支持 Gemini、Grok 或 MuMuのAPI 作为封面图片 Provider")
+        raise HTTPException(status_code=400, detail="当前版本仅支持本地 Stable Diffusion、Gemini、Grok 或 MuMuのAPI 作为封面图片 Provider")
 
     def _save_cover_file(
         self,

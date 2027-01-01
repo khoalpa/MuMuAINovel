@@ -11,6 +11,9 @@ const { Option } = Select;
 const { useBreakpoint } = Grid;
 const { TextArea } = Input;
 
+// The built-in 'url' rule rejects container names such as http://ollama:11434/v1.
+const HTTP_URL = /^https?:\/\/[^\s/]+\S*$/i;
+
 export default function SettingsPage() {
   const { token } = theme.useToken();
   const screens = useBreakpoint();
@@ -381,6 +384,7 @@ export default function SettingsPage() {
       defaultUrl: mumuCoverBaseUrlOptions[0].value,
       defaultModel: mumuCoverBaseUrlOptions[0].defaultModel,
     },
+    { value: 'local', label: 'Stable Diffusion (Local)', defaultUrl: 'http://sd-server:8368/v1', defaultModel: 'flux-2-klein-4b' },
     { value: 'gemini', label: 'Google Gemini', defaultUrl: 'https://generativelanguage.googleapis.com/v1beta' },
     { value: 'grok', label: 'Grok', defaultUrl: 'https://api.x.ai/v1' },
   ];
@@ -399,6 +403,9 @@ export default function SettingsPage() {
     if (provider.value === 'mumu') {
       nextValues.cover_api_key = '';
       nextValues.cover_image_model = provider.defaultModel || mumuCoverBaseUrlOptions[0].defaultModel;
+    }
+    if (provider.value === 'local') {
+      nextValues.cover_image_model = provider.defaultModel || '';
     }
 
     form.setFieldsValue(nextValues);
@@ -420,7 +427,7 @@ export default function SettingsPage() {
     const coverApiBaseUrl = form.getFieldValue('cover_api_base_url');
     const coverImageModel = form.getFieldValue('cover_image_model');
 
-    if (!coverApiProvider || !coverApiKey || !coverImageModel) {
+    if (!coverApiProvider || !coverImageModel || (!coverApiKey && coverApiProvider !== 'local')) {
       message.warning('请先填写完整的封面图片配置信息');
       return;
     }
@@ -430,7 +437,7 @@ export default function SettingsPage() {
     try {
       const result = await settingsApi.testCoverConnection({
         cover_api_provider: coverApiProvider,
-        cover_api_key: coverApiKey,
+        cover_api_key: coverApiProvider === 'local' ? undefined : coverApiKey,
         cover_api_base_url: coverApiBaseUrl,
         cover_image_model: coverImageModel,
       });
@@ -1305,7 +1312,7 @@ export default function SettingsPage() {
                             name="api_base_url"
                             rules={[
                               { required: true, message: '请输入API地址' },
-                              { type: 'url', message: '请输入有效的URL' }
+                              { pattern: HTTP_URL, message: '请输入有效的URL' }
                             ]}
                           >
                             <Input
@@ -1800,11 +1807,21 @@ export default function SettingsPage() {
                           />
                         )}
 
-                        <Form.Item label="封面图片 API Key" name="cover_api_key" rules={[{ required: true, message: '请输入封面图片 API Key' }]}>
-                          <Input.Password size={isMobile ? 'middle' : 'large'} placeholder={selectedCoverProvider === 'mumu' ? '请输入 MuMuのAPI Key' : '输入封面图片 API Key'} autoComplete="new-password" />
-                        </Form.Item>
+                        {selectedCoverProvider === 'local' ? (
+                          <Alert
+                            type="info"
+                            showIcon
+                            message="在本机离线生成，无需 API Key"
+                            description="需要 NVIDIA 显卡，并用 docker-compose.cover.yml 启动 sd-server。模型只绘制插图，书名由应用排印到封面上。首次生成需加载模型，耗时较长。"
+                            style={{ marginBottom: 16 }}
+                          />
+                        ) : (
+                          <Form.Item label="封面图片 API Key" name="cover_api_key" rules={[{ required: true, message: '请输入封面图片 API Key' }]}>
+                            <Input.Password size={isMobile ? 'middle' : 'large'} placeholder={selectedCoverProvider === 'mumu' ? '请输入 MuMuのAPI Key' : '输入封面图片 API Key'} autoComplete="new-password" />
+                          </Form.Item>
+                        )}
 
-                        <Form.Item label="封面图片 API 地址" name="cover_api_base_url" rules={[{ type: 'url', message: '请输入有效的URL' }]}>
+                        <Form.Item label="封面图片 API 地址" name="cover_api_base_url" rules={[{ pattern: HTTP_URL, message: '请输入有效的URL' }]}>
                           {selectedCoverProvider === 'mumu' ? (
                             <Select
                               size={isMobile ? 'middle' : 'large'}
@@ -1834,7 +1851,7 @@ export default function SettingsPage() {
                           <Alert
                             type={coverTestResult.success ? 'success' : 'error'}
                             showIcon
-                            message={coverTestResult.message}
+                            message={progressText(coverTestResult.message)}
                             description={coverTestResult.success ? `Provider: ${coverTestResult.provider || '-'} / Model: ${coverTestResult.model || '-'}` : undefined}
                             style={{ marginBottom: 16 }}
                           />
