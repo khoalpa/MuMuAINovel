@@ -110,7 +110,7 @@ function fieldLabel(field: string): string {
     world_time_period: '时代背景', world_location: '地点',
     world_atmosphere: '世界氛围', world_rules: '世界规则',
     chapter_count: '章节数', narrative_perspective: '叙事视角',
-    character_count: '角色数', execution: '外部工具调用',
+    character_count: '角色数', execution: '外部工具调用', prompt: '提示词',
   };
   return displayText(labels[field] || field);
 }

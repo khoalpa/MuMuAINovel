@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from datetime import datetime
 import json
 from pathlib import Path
-from typing import Optional
+from typing import Optional, Sequence
 from urllib.parse import quote
 
 import httpx
@@ -24,7 +24,6 @@ from app.services.cover_providers.gemini_cover_provider import GeminiCoverProvid
 from app.services.cover_providers.grok_cover_provider import GrokCoverProvider
 from app.services.cover_providers.local_cover_provider import DEFAULT_BASE_URL, UNAVAILABLE, LocalCoverProvider
 from app.services.cover_title import can_draw_title, draw_title
-from app.services.prompt_service import PromptService
 
 logger = get_logger(__name__)
 
@@ -51,8 +50,12 @@ class CoverGenerationService:
         db: AsyncSession,
         user_id: str,
         project_id: str,
+        prompt: str,
+        references: Sequence[bytes] = (),
+        request: Optional[str] = None,
         overwrite: bool = True,
     ) -> dict:
+        """Draw a cover with a finished prompt; project_cover_service puts it together."""
         project = await self._get_project(db=db, user_id=user_id, project_id=project_id)
         settings = await self._get_settings(db=db, user_id=user_id)
         self._validate_cover_settings(settings)
@@ -63,17 +66,11 @@ class CoverGenerationService:
             raise HTTPException(status_code=400, detail="当前项目已存在封面，如需覆盖请传入 overwrite=true")
 
         provider = self._build_provider(settings)
-        # A title the bundled font has no letters for, such as a Chinese one, is left to the model.
-        add_title = not provider.draws_title and can_draw_title(project.title)
-        prompt = await PromptService.build_novel_cover_prompt(
-            project,
-            user_id=user_id,
-            db=db,
-            with_title=not add_title,
-        )
+        add_title = self.app_sets_title(provider, project)
         project.cover_status = "generating"
         project.cover_error = None
         project.cover_prompt = prompt
+        project.cover_request = request
         await db.commit()
         await db.refresh(project)
 
@@ -83,6 +80,7 @@ class CoverGenerationService:
                 model=settings.cover_image_model or "",
                 width=COVER_WIDTH,
                 height=COVER_HEIGHT,
+                references=references,
             )
             if add_title:
                 result["content"] = await asyncio.to_thread(draw_title, result["content"], project.title)
@@ -130,6 +128,11 @@ class CoverGenerationService:
             project.cover_error = str(exc)
             await db.commit()
             raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+    @staticmethod
+    def app_sets_title(provider: BaseCoverProvider, project: Project) -> bool:
+        """A title the bundled font has no letters for, such as a Chinese one, is left to the model."""
+        return not provider.draws_title and can_draw_title(project.title)
 
     async def image_model(self, *, db: AsyncSession, user_id: str) -> tuple[BaseCoverProvider, str]:
         """The provider and model from the settings, also for pictures other than covers."""
@@ -194,6 +197,7 @@ class CoverGenerationService:
     async def clear_cover_metadata(self, *, db: AsyncSession, project: Project) -> None:
         project.cover_image_url = None
         project.cover_prompt = None
+        project.cover_request = None
         project.cover_status = "none"
         project.cover_error = None
         project.cover_updated_at = None

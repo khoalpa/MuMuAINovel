@@ -36,6 +36,7 @@ class Project(Base):
     # 封面字段
     cover_image_url = Column(String(1000), comment="封面图片访问地址")
     cover_prompt = Column(Text, comment="最近一次生成封面使用的提示词")
+    cover_request = Column(Text, comment="最近一次确认的封面选项(JSON)：角色和组织，以及用户修改过的提示词")
     cover_status = Column(String(20), default="none", nullable=False, comment="封面状态: none/generating/ready/failed")
     cover_error = Column(Text, comment="最近一次封面生成失败原因")
     picture_style = Column(Text, comment="角色和场景图像的画风，为空时使用默认画风")

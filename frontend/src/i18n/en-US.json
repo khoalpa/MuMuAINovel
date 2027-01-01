@@ -2296,7 +2296,7 @@
   "根据项目信息生成完整的章节大纲": "Generate a complete chapter outline from the project details.",
   "小说封面生成": "Generate novel cover",
   "封面生成": "Cover generation",
-  "根据项目基础信息生成小说封面绘制提示词，适用于竖版书籍封面": "Create an image prompt for a portrait book cover using project details.",
+  "根据项目基础信息、角色和组织生成小说封面绘制提示词，适用于竖版书籍封面": "Builds the prompt for a portrait cover from the project details, characters and organizations",
   "情节分析": "Plot analysis",
   "深度分析章节的剧情、钩子、伏笔等": "Examine the plot, hooks and foreshadowing in a chapter.",
   "大纲分批展开": "Expand outline in batches",
@@ -2650,7 +2650,7 @@
   "本章图像 ({0})": "This chapter ({0})",
   "用于本项目的角色、组织和场景图像，封面不受影响。可以直接修改这段描述。": "Applies to the pictures of characters, organizations and scenes in this project, not to the cover. You can edit the description.",
   "用此画风重新绘制已有的 {0} 张图像（您上传的图像保持不变）": "Redraw the {0} existing pictures in this style (pictures you uploaded stay as they are)",
-  "画面中的角色和组织（最多 {0} 个）": "Characters and organizations in the scene (up to {0})",
+  "画面中的角色和组织（最多 {0} 个）": "Characters and organizations in the picture (up to {0})",
   "画风": "Picture style",
   "画风已保存": "Picture style saved",
   "第 {0} 章的场景图像": "Scene pictures of chapter {0}",
@@ -2697,5 +2697,12 @@
   "角色外貌描写": "Character appearance",
   "根据角色资料和已有描写补全外貌，回答中的各个字段按顺序连成一段文字": "Completes the looks from the profile and the existing description; the fields of the answer are joined in order into one text",
   "组织外观描写": "Organization appearance",
-  "根据组织资料和已有描写补全外观，回答中的各个字段按顺序连成一段文字": "Completes the outward appearance from the profile and the existing description; the fields of the answer are joined in order into one text"
+  "根据组织资料和已有描写补全外观，回答中的各个字段按顺序连成一段文字": "Completes the outward appearance from the profile and the existing description; the fields of the answer are joined in order into one text",
+  "《{0}》的封面": "Cover of “{0}”",
+  "封面提示词": "Cover prompt",
+  "恢复默认提示词": "Restore default prompt",
+  "模型只依据这段提示词和所选图像绘制。书名由应用印在画面上方，不必写入提示词。": "The model follows only this prompt and the pictures of the chosen characters and organizations. The app prints the title across the top, so leave it out of the prompt.",
+  "模型只依据这段提示词和所选图像绘制，书名也由模型写在画面上。": "The model follows only this prompt and the pictures of the chosen characters and organizations, and also letters the title.",
+  "您已修改提示词中介绍角色的部分，更换角色或组织时，这部分不会自动更新。": "You changed the part of the prompt that introduces the characters. It will not update when you choose other characters or organizations.",
+  "提示词": "Prompt"
 }

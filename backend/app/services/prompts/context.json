@@ -1391,6 +1391,34 @@
     "vi-VN": "Giữ nguyên khuôn mặt, kiểu tóc, màu da và trang phục của {0}.",
     "en-US": "Keep the face, hairstyle, skin color and clothes of {0}."
   },
+  "画面中正好有{1}个人，彼此相邻：{0}。": {
+    "vi-VN": "Trong khung cảnh có đúng {1} người ở cạnh nhau: {0}.",
+    "en-US": "There are exactly {1} people in the scene, next to each other: {0}."
+  },
+  "采用新的姿势，与参考图不同。": {
+    "vi-VN": "Tư thế mới, khác với ảnh mẫu.",
+    "en-US": "A new pose, different from the reference picture."
+  },
+  "电影感插画": {
+    "vi-VN": "Tranh vẽ điện ảnh",
+    "en-US": "Cinematic painting"
+  },
+  "未命名小说": {
+    "vi-VN": "Tiểu thuyết chưa đặt tên",
+    "en-US": "Untitled novel"
+  },
+  "未指定类型": {
+    "vi-VN": "tiểu thuyết",
+    "en-US": "a novel"
+  },
+  "未指定主题": {
+    "vi-VN": "câu chuyện",
+    "en-US": "the story"
+  },
+  "无额外简介": {
+    "vi-VN": "Chưa có giới thiệu.",
+    "en-US": "No description yet."
+  },
   "。": {
     "vi-VN": ".",
     "en-US": "."

@@ -40,6 +40,10 @@ class PromptService:
 小说标题是：“{title}”。
 类型为 {genre}。核心主题是 {theme}。故事摘要如下：{description}
 
+画风：{style}。
+
+{characters}
+
 画面应具有电影感、精致、富有氛围和情感表现力，并具备清晰的视觉焦点和强烈的象征性意象。请优先展现符合小说类型的视觉叙事和情绪，而不是死板地描绘具体场景。
 
 这必须看起来像一幅专业的网络小说或实体出版物风格的封面。
@@ -57,10 +61,15 @@ class PromptService:
 最终图像必须是一张完整、专业的书籍封面艺术作品，背景插画与标题排版需相得益彰。"""
 
     # For local image models, which misspell titles. They also paint labels such as "类型：" on the
-    # picture, so the story is given in sentences.
-    NOVEL_COVER_ART_PROMPT_TEMPLATE = """竖版满幅电影感插画，画面中没有文字。{description}
+    # picture, so the story is given in sentences. The framing comes first: at the end of a long prompt the model
+    # ignored it and put faces behind the title. Lower than the middle, the bookshelf covers them with its figures.
+    NOVEL_COVER_ART_PROMPT_TEMPLATE = """{style}，竖版满幅构图，画面中没有文字。远处取景的全景：人物的脸位于画面正中，上方是高而安静开阔的背景。
 
-画面带有{genre}的氛围，让人联想到{theme}。只有一个完整连贯的场景，主体完整清晰地位于下半部，上方是安静开阔的背景。光影富有氛围，色彩浓郁。"""
+{description}
+
+{characters}
+
+画面带有{genre}的氛围，让人联想到{theme}。只有一个完整连贯的场景。光影富有氛围，色彩浓郁。"""
 
     CHARACTER_PORTRAIT_PROMPT_TEMPLATE = """{style}，画面中没有文字。单人肖像，上半身，脸部居中并看向观众，背景简洁素净。
 
@@ -90,6 +99,38 @@ class PromptService:
         return [line.strip() for line in lines if line and line.strip()]
 
     @classmethod
+    def _references(cls, shown: list) -> list[str]:
+        """Which reference picture is who, in the order the pictures are sent."""
+        lines = [tr("图{0}是{1}的场所。" if item.is_organization else "图{0}是{1}。", number, item.name)
+                 for number, item in enumerate(shown, 1)]
+        names = [item.name for item in shown if not item.is_organization]
+        if names:
+            # With names and clothes: otherwise people described by text swap their looks with these.
+            lines.append(tr("保持{0}的面部、发型、肤色和服装不变。", cls._join(names)))
+        return lines
+
+    @staticmethod
+    def _join(names: list[str]) -> str:
+        return ("、" if language.get() == "zh-CN" else ", ").join(names)
+
+    @classmethod
+    def cover_people(cls, shown: list, described: list) -> str:
+        """The part of a cover prompt about the characters and the place. Parameters as in build_scene_prompt()."""
+        lines = cls._references(shown)
+        names = [item.name for item in shown + described if not item.is_organization]
+        if len(names) > 1:
+            # Otherwise a small model merges them into one person, or draws somebody twice.
+            lines.append(tr("画面中正好有{1}个人，彼此相邻：{0}。", cls._join(names), len(names)))
+        if any(not item.is_organization for item in shown):
+            # A portrait copied as it is puts the face where the title goes.
+            lines.append(tr("采用新的姿势，与参考图不同。"))
+        return "\n".join(filter(None, [" ".join(lines), *cls._described(described)]))
+
+    @classmethod
+    def _described(cls, characters: list) -> list[str]:
+        return [f"{item.name}: {', '.join(cls._looks(item))}" for item in characters]
+
+    @classmethod
     async def build_scene_prompt(
         cls, scene: str, shown: list, described: list, style: str, user_id: str = None, db = None
     ) -> str:
@@ -97,14 +138,7 @@ class PromptService:
 
         shown: characters whose pictures go along, in that order. described: characters without a picture.
         """
-        people = [tr("图{0}是{1}的场所。" if item.is_organization else "图{0}是{1}。", number, item.name)
-                  for number, item in enumerate(shown, 1)]
-        names = [item.name for item in shown if not item.is_organization]
-        if names:
-            # With names and clothes: otherwise people described by text swap their looks with these.
-            names = ("、" if language.get() == "zh-CN" else ", ").join(names)
-            people.append(tr("保持{0}的面部、发型、肤色和服装不变。", names))
-        lines = [" ".join(people)] + [f"{item.name}: {', '.join(cls._looks(item))}" for item in described]
+        lines = [" ".join(cls._references(shown)), *cls._described(described)]
         template = await cls.get_template_with_fallback("SCENE_PICTURE_PROMPT_TEMPLATE", user_id=user_id, db=db)
         prompt = cls.format_prompt(template, style=style, characters="\n".join(filter(None, lines)), scene=scene)
         return re.sub(r"\n{3,}", "\n\n", prompt).strip()
@@ -132,28 +166,39 @@ class PromptService:
     async def build_novel_cover_prompt(
         cls,
         project: Any,
+        people: str = "",
         user_id: str = None,
         db = None,
         with_title: bool = True,
     ) -> str:
-        """基于项目基础信息构建小说封面提示词，支持用户自定义模板"""
+        """基于项目基础信息和封面人物构建小说封面提示词，支持用户自定义模板
+
+        people: the text of cover_people()
+        """
         title = (getattr(project, "title", "") or "未命名小说").strip()
         genre = (getattr(project, "genre", "") or "未指定类型").strip()
-        theme = (getattr(project, "theme", "") or "未指定主题").strip()
+        # The templates end the sentence themselves.
+        theme = (getattr(project, "theme", "") or "未指定主题").strip().rstrip(".。")
         description = (getattr(project, "description", "") or "无额外简介").strip()
-
-        compact_description = description[:300]
+        if len(description) > 300:
+            description = description[:300].rsplit(None, 1)[0] + "…"
         template = await cls.get_template_with_fallback(
             "NOVEL_COVER_PROMPT_TEMPLATE" if with_title else "NOVEL_COVER_ART_PROMPT_TEMPLATE",
             user_id=user_id,
             db=db,
         )
-        return template.format(
+        if people and "{characters}" not in template:  # a template the user wrote before characters were supported
+            template += "\n\n{characters}"
+        prompt = cls.format_prompt(
+            template,
             title=title,
             genre=genre,
             theme=theme,
-            description=compact_description,
+            description=description,
+            style=(getattr(project, "picture_style", "") or "电影感插画").strip().rstrip(".。"),
+            characters=people,
         )
+        return re.sub(r"\n{3,}", "\n\n", prompt).strip()
     
     AI_DENOISING = "请润色以下文字，保留原意、人物和语气，去掉机械重复的表达，只返回正文。\n{original_text}"
 
@@ -3073,14 +3118,14 @@ class PromptService:
             "NOVEL_COVER_PROMPT_TEMPLATE": {
                 "name": "小说封面生成",
                 "category": "封面生成",
-                "description": "根据项目基础信息生成小说封面绘制提示词，适用于竖版书籍封面",
-                "parameters": ["title", "genre", "theme", "description"]
+                "description": "根据项目基础信息、角色和组织生成小说封面绘制提示词，适用于竖版书籍封面",
+                "parameters": ["title", "genre", "theme", "description", "style", "characters"]
             },
             "NOVEL_COVER_ART_PROMPT_TEMPLATE": {
                 "name": "小说封面插图（本地模型）",
                 "category": "封面生成",
                 "description": "供本地 Stable Diffusion 绘制不含文字的封面插图，书名由应用排印到图上",
-                "parameters": ["genre", "theme", "description"]
+                "parameters": ["genre", "theme", "description", "style", "characters"]
             },
             "CHARACTER_PORTRAIT_PROMPT_TEMPLATE": {
                 "name": "角色图像",

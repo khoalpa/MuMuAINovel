@@ -1,6 +1,7 @@
-"""Pictures of characters, organizations and scenes: the prompt, the background task, the API and import/export."""
+"""Pictures of characters, organizations, scenes and covers: the prompt, the background task, the API and import/export."""
 import base64
 import json
+import math
 import tempfile
 import unittest
 from io import BytesIO
@@ -14,12 +15,14 @@ from PIL import Image
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 import app.database as database  # Initialize model metadata in application startup order.
-from app.api import character_portraits, characters, projects, scene_pictures
+from app.api import character_portraits, characters, project_covers, projects, scene_pictures
 from app.models.background_task import BackgroundTask
 from app.models.chapter import Chapter
 from app.models.character import Character
 from app.models.outline import Outline
 from app.models.project import Project
+from app.models.prompt_template import PromptTemplate
+from app.models.relationship import Organization, OrganizationMember
 from app.models.scene_picture import ScenePicture
 from app.models.settings import Settings
 from app.services import background_task_service as task_module
@@ -30,6 +33,7 @@ from app.services.cover_providers.grok_cover_provider import GrokCoverProvider
 from app.services.cover_providers.local_cover_provider import UNAVAILABLE, LocalCoverProvider
 from app.services.book_import_service import BookImportService
 from app.services.import_export_service import ImportExportService
+from app.services.project_agent_operational_tools import ProjectAgentOperationalTools
 from app.services.prompt_language import language
 from app.services.prompt_service import PromptService
 
@@ -133,6 +137,29 @@ class ProviderTests(unittest.IsolatedAsyncioTestCase):
         body = sent[5].read()
         self.assertEqual((body.count(b'name="image[]"'), b"A1" in body, b"B2" in body, b"1248x832" in body), (2, True, True, True))
 
+    async def test_the_local_model_gets_what_fits_into_its_memory(self):
+        sent = []
+
+        def answer(request):
+            sent.append(request)
+            return httpx.Response(200, json={"data": [{"b64_json": base64.b64encode(picture()).decode()}]})
+
+        client = httpx.AsyncClient
+        reference = picture(size=(512, 512), kind="JPEG")
+        with patch("httpx.AsyncClient", lambda **options: client(transport=httpx.MockTransport(answer), **options)):
+            for count, size in ((0, (1024, 1536)), (2, (1024, 1536)), (4, (1024, 1536)), (4, (1248, 832))):
+                await LocalCoverProvider("http://sd").generate_cover(
+                    prompt="Linh", model="m", width=size[0], height=size[1], references=[reference] * count)
+        self.assertIn(b"1024x1536", sent[0].content)
+        two, cover, scene = (request.read() for request in sent[1:])
+        self.assertEqual((two.count(reference), b"832x1248" in two), (2, True))
+        for body, size in ((cover, b"832x1248"), (scene, b"1248x832")):
+            self.assertIn(size, body)
+            parts = [part.split(b"\r\n\r\n", 1)[1] for part in body.split(b"\r\n--") if b"image[]" in part]
+            used = sum(math.prod(Image.open(BytesIO(part)).size) for part in parts)
+            self.assertEqual(len(parts), 4)
+            self.assertLess(used + 1248 * 832, 1_760_000)
+
 
 class AppCase(unittest.IsolatedAsyncioTestCase):
     """The real API, task and database, with only the image model replaced."""
@@ -161,12 +188,13 @@ class AppCase(unittest.IsolatedAsyncioTestCase):
                 answer = await answer()
             if isinstance(answer, Exception):
                 raise answer
-            return {"content": answer}
+            return {"content": answer, "file_extension": "png", "provider": "local", "model": model}
 
         self.tasks = task_module.BackgroundTaskService()
         for patcher in (
             patch.object(portrait_service, "STORAGE_DIR", folder / "portraits"),
             patch.object(scene_picture_service, "STORAGE_DIR", folder / "scenes"),
+            patch.object(cover_module, "GENERATED_COVER_STORAGE_DIR", folder / "covers"),
             patch.object(portrait_service, "get_engine", engine),
             patch.object(scene_picture_service, "get_engine", engine),
             patch.object(task_module, "get_engine", engine),
@@ -207,7 +235,7 @@ class AppCase(unittest.IsolatedAsyncioTestCase):
             async with self.sessions() as db:
                 yield db
 
-        for module in (characters, character_portraits, scene_pictures, projects):
+        for module in (characters, character_portraits, scene_pictures, project_covers, projects):
             application.include_router(module.router, prefix="/api")
         application.dependency_overrides[database.get_db] = session
         self.client = httpx.AsyncClient(transport=httpx.ASGITransport(app=application), base_url="http://test")
@@ -599,6 +627,182 @@ class SceneTests(AppCase):
         self.assertEqual((chapter.project_id, chapter.title), (copy, "Chương hai"))
         self.assertEqual((person.project_id, person.name, person.avatar_uploaded), (copy, "Linh", True))
         self.assertEqual((await self.client.get(oldest["url"])).status_code, 200)
+
+
+class CoverTests(AppCase):
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
+        self.size = (1024, 1536)
+        async with self.sessions() as db:
+            book = await db.get(Project, "p1")
+            book.description, book.theme = "Linh tìm lại ánh đèn.", "Ký ức."
+            (await db.get(Character, "linh")).role_type = "protagonist"
+            db.add_all([
+                Character(id="an", project_id="p2", name="An", appearance="Gầy"),
+                Character(id="xuong", project_id="p1", name="Xưởng Đèn", is_organization=True, appearance="Xưởng tre"),
+                Organization(id="o1", character_id="hoi", project_id="p1", power_level=10),
+                Organization(id="o2", character_id="xuong", project_id="p1", power_level=90),
+                OrganizationMember(organization_id="o1", character_id="linh", position="Thợ", rank=5),
+                OrganizationMember(organization_id="o2", character_id="linh", position="Học việc", rank=9, status="retired"),
+                OrganizationMember(organization_id="o2", character_id="tu", position="Chủ", rank=9),
+            ])
+            await db.commit()
+
+    async def draft(self, status=200, project="p1", **body):
+        response = await self.client.post(f"/api/projects/{project}/cover/prompt", json=body)
+        self.assertEqual(response.status_code, status, response.text)
+        return response.json()
+
+    async def generate(self, status=200, **body):
+        response = await self.client.post("/api/projects/p1/cover/generate", json=body)
+        self.assertEqual(response.status_code, status, response.text)
+        return response.json()
+
+    async def change(self, model, key, **values):
+        async with self.sessions() as db:
+            row = await db.get(model, key)
+            for name, value in values.items():
+                setattr(row, name, value)
+            await db.commit()
+
+    async def test_the_cover_shows_the_protagonist_at_the_place_of_their_organization(self):
+        await self.upload("linh", picture(size=(900, 900)))
+        await self.upload("hoi", picture(size=(300, 200)))
+        draft = await self.draft()
+        self.assertEqual((draft["character_ids"], draft["app_sets_title"]), (["linh", "hoi"], True))
+        self.assertEqual(draft["prompt"], draft["default_prompt"])
+        self.assertTrue(draft["people"].startswith(
+            "Ảnh 1 là Linh. Ảnh 2 là nơi hoạt động của Hội. Giữ nguyên khuôn mặt, kiểu tóc, màu da và trang phục của Linh."))
+        self.assertIn(f"Linh tìm lại ánh đèn.\n\n{draft['people']}\n\n", draft["prompt"])
+        self.assertIn("gợi Ký ức. Chỉ", draft["prompt"])
+        self.assertTrue(draft["prompt"].startswith("Tranh vẽ điện ảnh, khổ dọc"))
+        self.assertEqual(self.prompts, [], "nothing may be drawn before the user confirms")
+
+        self.answers = [picture(size=(1024, 1536))]
+        await self.generate(prompt=draft["prompt"], character_ids=draft["character_ids"])
+        self.assertEqual(self.prompts, [draft["prompt"]])
+        self.assertEqual([Image.open(BytesIO(item)).size for item in self.references[0]], [(512, 512), (300, 200)])
+        book = await self.row(Project, "p1")
+        self.assertEqual((book.cover_status, book.cover_prompt), ("ready", draft["prompt"]))
+
+        # The style of the project, and everybody the blurb names. "Tú" is not in "Túi".
+        await self.change(Project, "p1", cover_request=None, picture_style="Tranh màu nước.", description="Mai giữ Túi của Xưởng Đèn.")
+        draft = await self.draft()
+        self.assertEqual(draft["character_ids"], ["linh", "mai", "xuong"])
+        self.assertTrue(draft["prompt"].startswith("Tranh màu nước, khổ dọc"))
+        self.assertIn("Trong khung cảnh có đúng 2 người ở cạnh nhau: Linh, Mai.", draft["people"])
+        self.assertIn("\nMai: Cầm bút\nXưởng Đèn: Xưởng tre", draft["people"])
+        await self.change(Project, "p1", description="Mai và Tú đi xa.")
+        self.assertEqual(len((await self.draft())["character_ids"]), 3)
+
+    async def test_projects_without_a_protagonist_or_characters(self):
+        draft = await self.draft(project="p2")
+        self.assertEqual(draft["character_ids"], ["an"])
+        self.assertNotIn("未", draft["prompt"])
+        await self.client.delete("/api/characters/an")
+        draft = await self.draft(project="p2")
+        self.assertEqual((draft["character_ids"], draft["people"]), ([], ""))
+        self.assertNotIn("\n\n\n", draft["prompt"])
+
+    async def test_choosing_others_keeps_the_changes_of_the_user(self):
+        first = await self.draft()
+        mine = first["prompt"].replace("Ánh sáng giàu không khí", "Trời mưa đêm")
+        second = await self.draft(character_ids=["mai", "tu"], prompt=mine, people=first["people"])
+        self.assertEqual(second["character_ids"], ["mai", "tu"])
+        self.assertIn("Trời mưa đêm", second["prompt"])
+        self.assertNotIn("Linh:", second["prompt"])
+        self.assertEqual(second["prompt"], second["default_prompt"].replace("Ánh sáng giàu không khí", "Trời mưa đêm"))
+
+        # Nobody, and somebody again.
+        nobody = await self.draft(character_ids=[], prompt=second["prompt"], people=second["people"])
+        self.assertEqual(nobody["people"], "")
+        self.assertNotIn("Mai", nobody["prompt"])
+        again = await self.draft(character_ids=["mai"], prompt=nobody["prompt"], people="")
+        self.assertIn("Mai: Cầm bút", again["prompt"])
+        # A part the user wrote anew is left alone.
+        own = await self.draft(character_ids=["tu"], prompt="Mai đội nón lá", people=first["people"])
+        self.assertEqual(own["prompt"], "Mai đội nón lá")
+
+    async def test_the_next_cover_continues_from_the_last_one(self):
+        first = await self.draft(character_ids=["mai"])
+        await self.generate(prompt=first["prompt"], character_ids=["mai"])
+        await self.change(Character, "mai", appearance="Cầm cọ")
+        draft = await self.draft()
+        self.assertEqual(draft["character_ids"], ["mai"])
+        self.assertIn("Mai: Cầm cọ", draft["prompt"], "an unchanged prompt must follow the character")
+
+        await self.generate(prompt=draft["prompt"] + " Trời mưa.", character_ids=["mai"])
+        await self.upload("mai", picture())
+        draft = await self.draft()
+        self.assertTrue(draft["prompt"].endswith(" Trời mưa."))
+        self.assertIn("Ảnh 1 là Mai.", draft["prompt"])
+        self.assertNotIn("Cầm cọ", draft["prompt"])
+        # The assistant gives no prompt and draws what it showed.
+        await self.generate()
+        self.assertEqual((self.prompts[-1], len(self.references[-1])), (draft["prompt"], 1))
+
+        await self.client.delete("/api/characters/mai")
+        draft = await self.draft()
+        self.assertEqual((draft["character_ids"], draft["prompt"]), (["linh", "hoi"], draft["default_prompt"]))
+        await self.generate(prompt="Bến sông", character_ids=[])
+        self.assertEqual(self.references[-1], [])
+        draft = await self.draft()
+        self.assertEqual((draft["character_ids"], draft["prompt"]), ([], "Bến sông"))
+
+    async def test_a_failed_cover_keeps_what_was_confirmed(self):
+        self.answers = [HTTPException(status_code=503, detail=UNAVAILABLE)]
+        await self.generate(503, prompt="Linh dưới mưa", character_ids=["linh"])
+        self.assertEqual((await self.row(Project, "p1")).cover_error, UNAVAILABLE)
+        self.assertEqual((await self.draft())["prompt"], "Linh dưới mưa")
+
+    async def test_templates_of_the_user(self):
+        async def template(text):
+            async with self.sessions() as db:
+                db.add(PromptTemplate(user_id="u1", template_key="NOVEL_COVER_ART_PROMPT_TEMPLATE", template_name="x",
+                                      template_content=text, is_active=True))
+                await db.commit()
+
+        await template("Bìa: {description}")  # written before characters were supported
+        draft = await self.draft(character_ids=["mai"])
+        self.assertEqual(draft["prompt"], "Bìa: Linh tìm lại ánh đèn.\n\nMai: Cầm bút")
+        async with self.sessions() as db:
+            await db.execute(PromptTemplate.__table__.update().values(template_content="{hỏng}"))
+            await db.commit()
+        self.assertIn("提示词模板格式错误", (await self.draft(400))["detail"])
+
+    async def test_wrong_requests(self):
+        self.assertEqual((await self.draft(404, character_ids=["an"]))["detail"], "角色不存在")
+        await self.draft(422, character_ids=["linh"] * 5)
+        await self.generate(404, character_ids=["an"], prompt="An")
+        self.user = "u2"
+        await self.draft(404)
+        await self.generate(404)
+        self.user = "u1"
+        await self.change(Settings, (await self.settings_id()), cover_enabled=False)
+        self.assertIn("未启用", (await self.draft(400))["detail"])
+        self.assertEqual((self.prompts, (await self.row(Project, "p1")).cover_status), ([], "none"))
+
+    async def settings_id(self):
+        async with self.sessions() as db:
+            return await db.scalar(Settings.__table__.select().where(Settings.user_id == "u1").with_only_columns(Settings.id))
+
+    async def test_the_assistant_shows_the_prompt_before_it_draws(self):
+        await self.upload("linh", picture())
+        token = language.set("vi-VN")
+        try:
+            async with self.sessions() as db:
+                tools = ProjectAgentOperationalTools(await db.get(Project, "p1"), db)
+                preview = await tools.preview("manage_project_cover", {"action": "generate"})
+                shown = preview["changes"]["prompt"]["after"]
+                self.assertEqual((shown, self.prompts), ((await self.draft())["prompt"], []))
+                await tools.execute("manage_project_cover", {"action": "generate"})
+                self.assertEqual((self.prompts, len(self.references[0])), ([shown], 1))
+                await tools.execute("manage_project_cover", {"action": "clear"})
+                await db.commit()
+        finally:
+            language.reset(token)
+        book = await self.row(Project, "p1")
+        self.assertEqual((book.cover_status, book.cover_prompt, book.cover_request), ("none", None, None))
 
 
 if __name__ == "__main__":

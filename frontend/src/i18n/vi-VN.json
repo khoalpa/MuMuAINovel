@@ -2296,7 +2296,7 @@
   "根据项目信息生成完整的章节大纲": "Tạo dàn ý đầy đủ cho các chương từ thông tin dự án.",
   "小说封面生成": "Tạo bìa tiểu thuyết",
   "封面生成": "Tạo ảnh bìa",
-  "根据项目基础信息生成小说封面绘制提示词，适用于竖版书籍封面": "Tạo prompt vẽ bìa sách theo chiều dọc dựa trên thông tin dự án.",
+  "根据项目基础信息、角色和组织生成小说封面绘制提示词，适用于竖版书籍封面": "Tạo prompt vẽ bìa dọc từ thông tin dự án, nhân vật và tổ chức",
   "情节分析": "Phân tích cốt truyện",
   "深度分析章节的剧情、钩子、伏笔等": "Phân tích cốt truyện, điểm thu hút và tình tiết cài cắm trong chương.",
   "大纲分批展开": "Triển khai dàn ý theo đợt",
@@ -2650,7 +2650,7 @@
   "本章图像 ({0})": "Chương này ({0})",
   "用于本项目的角色、组织和场景图像，封面不受影响。可以直接修改这段描述。": "Áp dụng cho ảnh nhân vật, tổ chức và cảnh truyện của dự án này, không ảnh hưởng ảnh bìa. Bạn có thể sửa trực tiếp đoạn mô tả.",
   "用此画风重新绘制已有的 {0} 张图像（您上传的图像保持不变）": "Vẽ lại {0} ảnh đã có theo phong cách này (ảnh bạn tải lên được giữ nguyên)",
-  "画面中的角色和组织（最多 {0} 个）": "Nhân vật và tổ chức trong cảnh (tối đa {0})",
+  "画面中的角色和组织（最多 {0} 个）": "Nhân vật và tổ chức trong hình (tối đa {0})",
   "画风": "Phong cách vẽ",
   "画风已保存": "Đã lưu phong cách vẽ",
   "第 {0} 章的场景图像": "Ảnh cảnh truyện của chương {0}",
@@ -2697,5 +2697,12 @@
   "角色外貌描写": "Miêu tả ngoại hình nhân vật",
   "根据角色资料和已有描写补全外貌，回答中的各个字段按顺序连成一段文字": "Viết đầy đủ ngoại hình từ hồ sơ nhân vật và phần miêu tả đã có; các trường trong câu trả lời được ghép theo thứ tự thành một đoạn",
   "组织外观描写": "Miêu tả vẻ ngoài tổ chức",
-  "根据组织资料和已有描写补全外观，回答中的各个字段按顺序连成一段文字": "Viết đầy đủ vẻ ngoài từ hồ sơ tổ chức và phần miêu tả đã có; các trường trong câu trả lời được ghép theo thứ tự thành một đoạn"
+  "根据组织资料和已有描写补全外观，回答中的各个字段按顺序连成一段文字": "Viết đầy đủ vẻ ngoài từ hồ sơ tổ chức và phần miêu tả đã có; các trường trong câu trả lời được ghép theo thứ tự thành một đoạn",
+  "《{0}》的封面": "Ảnh bìa của “{0}”",
+  "封面提示词": "Prompt ảnh bìa",
+  "恢复默认提示词": "Khôi phục prompt mặc định",
+  "模型只依据这段提示词和所选图像绘制。书名由应用印在画面上方，不必写入提示词。": "Mô hình chỉ vẽ theo prompt này và ảnh của các nhân vật, tổ chức đã chọn. Ứng dụng tự in tên truyện lên phía trên, không cần viết vào prompt.",
+  "模型只依据这段提示词和所选图像绘制，书名也由模型写在画面上。": "Mô hình chỉ vẽ theo prompt này và ảnh của các nhân vật, tổ chức đã chọn, kể cả phần tên truyện trên bìa.",
+  "您已修改提示词中介绍角色的部分，更换角色或组织时，这部分不会自动更新。": "Bạn đã sửa phần giới thiệu nhân vật trong prompt. Khi đổi nhân vật hoặc tổ chức, phần này sẽ không tự cập nhật.",
+  "提示词": "Prompt"
 }

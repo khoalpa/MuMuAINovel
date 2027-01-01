@@ -83,6 +83,20 @@ interface MCPPluginSimpleCreate {
   enabled: boolean;
 }
 
+export interface CoverDraft {
+  prompt: string;
+  default_prompt: string;
+  /** The part of the prompt about the characters. */
+  people: string;
+  character_ids: string[];
+  app_sets_title: boolean;
+}
+
+export interface CoverOptions {
+  prompt: string;
+  character_ids: string[];
+}
+
 export interface ScenePicture {
   id: string;
   chapter_id: string | null;
@@ -388,7 +402,12 @@ export const projectApi = {
 
   deleteProject: (id: string) => api.delete(`/projects/${id}`),
 
-  generateCover: (id: string, overwrite: boolean = true) =>
+  // Without character_ids it continues from the last cover. A changed prompt goes along with the people
+  // it was made with, so that the server can replace that part.
+  draftCover: (id: string, data: { character_ids?: string[]; prompt?: string; people?: string }) =>
+    api.post<unknown, CoverDraft>(`/projects/${id}/cover/prompt`, data),
+
+  generateCover: (id: string, cover: CoverOptions) =>
     api.post<unknown, {
       project_id: string;
       cover_status: string;
@@ -397,7 +416,7 @@ export const projectApi = {
       provider?: string;
       model?: string;
       message: string;
-    }>(`/projects/${id}/cover/generate`, { overwrite }, { timeout: COVER_TIMEOUT }),
+    }>(`/projects/${id}/cover/generate`, cover, { timeout: COVER_TIMEOUT }),
 
   downloadCover: async (id: string, filename?: string) => {
     const response = await axios.get(`/api/projects/${id}/cover/download`, {

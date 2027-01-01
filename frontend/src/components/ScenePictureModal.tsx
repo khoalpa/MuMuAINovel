@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Avatar, Button, Empty, Form, Image, Input, Modal, Popconfirm, Segmented, Select, Spin, Typography, message, theme } from 'antd';
-import { BankOutlined, DeleteOutlined, DownloadOutlined, PictureOutlined, UserOutlined } from '@ant-design/icons';
+import { Button, Empty, Form, Image, Input, Modal, Popconfirm, Segmented, Select, Spin, Typography, message, theme } from 'antd';
+import { DeleteOutlined, DownloadOutlined, PictureOutlined } from '@ant-design/icons';
 import { progressText } from '../i18n/progress';
-import { joinList } from '../i18n/runtime';
 import { scenePictureApi, type ScenePicture } from '../services/api';
 import type { TaskStatus } from '../services/backgroundTaskService';
 import { useStore } from '../store';
 import { eventBus, EventNames } from '../store/eventBus';
 import type { Chapter } from '../types';
-import { MAX_SCENE_CHARACTERS, namedIn } from '../utils/portrait';
+import { namedIn } from '../utils/portrait';
+import { PictureCastSelect } from './PictureCastSelect';
 
 interface ScenePictureModalProps {
   projectId: string;
@@ -73,7 +73,6 @@ export const ScenePictureModal: React.FC<ScenePictureModalProps> = ({ projectId,
   const ofChapter = pictures.filter(picture => picture.chapter_id === chapter.id);
   const shown = wholeProject ? pictures : ofChapter;
   const isDrawing = Object.values(drawing).includes(chapter.id);
-  const withoutPicture = characters.filter(item => selected.includes(item.id) && !item.avatar_url?.startsWith('/api/'));
 
   const chooseScene = (index: number) => {
     setDescription(scenes[index]);
@@ -146,40 +145,7 @@ export const ScenePictureModal: React.FC<ScenePictureModalProps> = ({ projectId,
             onChange={event => setDescription(event.target.value)}
           />
         </Form.Item>
-        <Form.Item
-          label={`画面中的角色和组织（最多 ${MAX_SCENE_CHARACTERS} 个）`}
-          extra="角色会保持各自图像中的面部、发型和服装，组织的图像用作场所。画风在角色页面设置。"
-        >
-          <Select
-            mode="multiple"
-            value={selected}
-            maxCount={MAX_SCENE_CHARACTERS}
-            optionFilterProp="label"
-            onChange={setSelected}
-            options={characters.map(item => ({ value: item.id, label: item.name }))}
-            optionRender={option => {
-              const item = characters.find(character => character.id === option.value);
-              return (
-                <>
-                  <Avatar
-                    size={24}
-                    shape="square"
-                    src={item?.avatar_url || undefined}
-                    icon={item?.is_organization ? <BankOutlined /> : <UserOutlined />}
-                  /> {option.label}
-                </>
-              );
-            }}
-          />
-        </Form.Item>
-        {withoutPicture.length > 0 && (
-          <Alert
-            type="info"
-            showIcon
-            style={{ marginBottom: 16 }}
-            message={`${joinList(withoutPicture.map(item => item.name))} 还没有在应用中保存的图像，只能按文字资料绘制，每次的长相可能不同。建议先在角色页面绘制图像。`}
-          />
-        )}
+        <PictureCastSelect characters={characters} value={selected} onChange={setSelected} />
       </Form>
 
       <Segmented

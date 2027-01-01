@@ -1027,14 +1027,20 @@ class ProjectAgentOperationalTools:
     async def _manage_project_cover_preview_generate(self, arguments: dict[str, Any]):
         if self.project.cover_status == "generating":
             raise ValueError("封面正在生成中")
+        from app.services.project_cover_service import draft_cover
+        try:
+            draft = await draft_cover(db=self.db, user_id=self.project.user_id, project=self.project)
+        except HTTPException as exc:
+            raise ValueError(str(exc.detail)) from exc
         return {"cover_status": self.project.cover_status, "cover_image_url": self.project.cover_image_url}, \
-            {"action": "generate", "overwrite": arguments.get("overwrite", True)}, "生成项目封面", self.project.id
+            {"action": "generate", "overwrite": arguments.get("overwrite", True), "prompt": draft.prompt}, \
+            "生成项目封面", self.project.id
 
     async def _manage_project_cover_generate(self, arguments: dict[str, Any]):
-        from app.services.cover_generation_service import cover_generation_service
+        from app.services.project_cover_service import generate_cover
         try:
-            result = await cover_generation_service.generate_cover(
-                db=self.db, user_id=self.project.user_id, project_id=self.project.id,
+            result = await generate_cover(
+                db=self.db, user_id=self.project.user_id, project=self.project,
                 overwrite=arguments.get("overwrite", True),
             )
         except HTTPException as exc:
@@ -1050,6 +1056,7 @@ class ProjectAgentOperationalTools:
     async def _manage_project_cover_clear(self, _: dict[str, Any]):
         self.project.cover_image_url = None
         self.project.cover_prompt = None
+        self.project.cover_request = None
         self.project.cover_status = "none"
         self.project.cover_error = None
         self.project.cover_updated_at = None

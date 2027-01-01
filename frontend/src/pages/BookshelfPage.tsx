@@ -4,7 +4,9 @@ import { Card, Button, Spin, Space, Tag, Typography, Alert, theme } from 'antd';
 import { BookOutlined, RocketOutlined, BulbOutlined, UploadOutlined, DownloadOutlined, LoadingOutlined, CalendarOutlined, DeleteOutlined, CheckCircleOutlined, EditOutlined, PauseCircleOutlined, PictureOutlined, SwapOutlined, ReloadOutlined } from '@ant-design/icons';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
+import type { CoverOptions } from '../services/api';
 import type { Project } from '../types';
+import { CoverModal } from '../components/CoverModal';
 import { bookshelfCardStyles, bookshelfCardHoverHandlers } from '../components/CardStyles';
 import { useThemeMode } from '../theme/useThemeMode';
 
@@ -24,7 +26,7 @@ interface BookshelfPageProps {
   onOpenInspiration: () => void;
   onEnterProject: (project: Project) => void;
   onDeleteProject: (projectId: string) => void;
-  onGenerateCover: (project: Project, overwrite?: boolean) => void | Promise<void>;
+  onGenerateCover: (project: Project, cover: CoverOptions) => void | Promise<void>;
   onDownloadCover: (project: Project) => void;
   formatWordCount: (count: number) => string;
   getProgress: (current: number, target: number) => number;
@@ -71,6 +73,7 @@ export default function BookshelfPage({
   };
   const [flippedProjectIds, setFlippedProjectIds] = useState<Record<string, boolean>>({});
   const [coverGeneratingIds, setCoverGeneratingIds] = useState<Record<string, boolean>>({});
+  const [coverProject, setCoverProject] = useState<Project | null>(null);
   const mobileBookHeight = 520;
   const desktopBookHeight = 520;
   const mobileSpineWidth = 32;
@@ -127,17 +130,20 @@ export default function BookshelfPage({
     setFlippedProjectIds((prev) => ({ ...prev, [projectId]: !prev[projectId] }));
   };
 
-  const handleGenerateCoverClick = async (event: React.MouseEvent<HTMLElement>, project: Project, overwrite: boolean = true) => {
+  const handleGenerateCoverClick = (event: React.MouseEvent<HTMLElement>, project: Project) => {
     event.stopPropagation();
 
-    if (coverGeneratingIds[project.id]) {
-      return;
+    if (!coverGeneratingIds[project.id]) {
+      setCoverProject(project);
     }
+  };
 
+  const generateCover = async (project: Project, cover: CoverOptions) => {
+    setCoverProject(null);
     setCoverGeneratingIds((prev) => ({ ...prev, [project.id]: true }));
 
     try {
-      await onGenerateCover(project, overwrite);
+      await onGenerateCover(project, cover);
     } finally {
       setCoverGeneratingIds((prev) => ({ ...prev, [project.id]: false }));
     }
@@ -608,7 +614,7 @@ export default function BookshelfPage({
                                 size="small"
                                 icon={<ReloadOutlined />}
                                 loading={coverActionLoading}
-                                onClick={(e) => void handleGenerateCoverClick(e, project, true)}
+                                onClick={(e) => handleGenerateCoverClick(e, project)}
                                 style={{
                                   color: token.colorWhite,
                                   background: 'rgba(255,255,255,0.14)',
@@ -638,7 +644,7 @@ export default function BookshelfPage({
                               type="primary"
                               icon={<ReloadOutlined />}
                               loading={coverActionLoading}
-                              onClick={(e) => void handleGenerateCoverClick(e, project, true)}
+                              onClick={(e) => handleGenerateCoverClick(e, project)}
                               style={coverButtonStyle}
                             >
                               {coverActionLoading ? '重新生成中...' : '重新生成'}
@@ -652,7 +658,7 @@ export default function BookshelfPage({
                               type="primary"
                               icon={<PictureOutlined />}
                               loading={coverActionLoading}
-                              onClick={(e) => void handleGenerateCoverClick(e, project, true)}
+                              onClick={(e) => handleGenerateCoverClick(e, project)}
                               style={coverButtonStyle}
                             >
                               {coverActionLoading ? '生成中...' : '生成封面'}
@@ -844,7 +850,7 @@ export default function BookshelfPage({
                                     size="small"
                                     icon={<PictureOutlined />}
                                     loading={coverActionLoading}
-                                    onClick={(e) => void handleGenerateCoverClick(e, project, true)}
+                                    onClick={(e) => handleGenerateCoverClick(e, project)}
                                     style={{
                                       ...coverButtonStyle,
                                       minWidth: isMobile ? 112 : 124,
@@ -883,6 +889,13 @@ export default function BookshelfPage({
           })}
         </div>
       </Spin>
+      {coverProject && (
+        <CoverModal
+          project={coverProject}
+          onConfirm={cover => void generateCover(coverProject, cover)}
+          onClose={() => setCoverProject(null)}
+        />
+      )}
     </div>
   );
 }

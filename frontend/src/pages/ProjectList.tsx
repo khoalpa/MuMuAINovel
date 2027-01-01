@@ -4,7 +4,7 @@ import { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Card, Button, Modal, message, Spin, Space, Tag, Typography, Upload, Checkbox, Tooltip, Drawer, Menu, theme, Badge } from 'antd';
 import { EditOutlined, BookOutlined, CalendarOutlined, FileTextOutlined, TrophyOutlined, SettingOutlined, UploadOutlined, ApiOutlined, FileSearchOutlined, MenuUnfoldOutlined, MenuFoldOutlined, BulbOutlined, MoonOutlined, DesktopOutlined, MailOutlined, BellOutlined, GiftOutlined } from '@ant-design/icons';
-import { authApi, projectApi } from '../services/api';
+import { authApi, projectApi, type CoverOptions } from '../services/api';
 import { useStore } from '../store';
 import { useProjectSync } from '../store/hooks';
 import { eventBus, EventNames } from '../store/eventBus';
@@ -189,10 +189,10 @@ export default function ProjectList() {
     }
   };
 
-  const handleGenerateCover = async (project: Project, overwrite: boolean = true) => {
+  const handleGenerateCover = async (project: Project, cover: CoverOptions) => {
     try {
       message.loading({ content: `正在为《${project.title}》生成封面...`, key: `cover-${project.id}` });
-      await projectApi.generateCover(project.id, overwrite);
+      await projectApi.generateCover(project.id, cover);
       message.success({ content: `《${project.title}》封面生成成功`, key: `cover-${project.id}` });
       await refreshProjects();
     } catch (error) {

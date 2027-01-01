@@ -12,7 +12,7 @@ from PIL import Image, ImageChops
 
 import app.database  # Initialize model metadata in application startup order.
 from app.services import cover_generation_service as service_module
-from app.services import cover_title
+from app.services import cover_title, project_cover_service
 from app.services.cover_generation_service import CoverGenerationService
 from app.services.cover_providers.local_cover_provider import UNAVAILABLE, LocalCoverProvider
 from app.services.prompt_language import language
@@ -34,7 +34,8 @@ def answering(handler):
 def project(title):
     return SimpleNamespace(
         id="p1", user_id="u1", title=title, genre="Kỳ ảo", theme="Ký ức", description="Cô thợ đèn lồng ở Hội An.",
-        cover_status="none", cover_error=None, cover_prompt=None, cover_image_url=None, cover_updated_at=None,
+        cover_status="none", cover_error=None, cover_prompt=None, cover_request=None, cover_image_url=None,
+        cover_updated_at=None, picture_style=None,
     )
 
 
@@ -118,7 +119,7 @@ class ServiceTests(unittest.IsolatedAsyncioTestCase):
         """Runs generate_cover without a database or a model; returns the prompt and the saved file."""
         service, book, prompts, saved = CoverGenerationService(), project(title), [], {}
 
-        async def paint(self, *, prompt, model, width, height):
+        async def paint(self, *, prompt, model, width, height, references=()):
             prompts.append(prompt)
             return {"content": picture((width, height)), "mime_type": "image/png", "file_extension": "png",
                     "revised_prompt": None, "provider": "local", "model": model}
@@ -136,7 +137,10 @@ class ServiceTests(unittest.IsolatedAsyncioTestCase):
                 patch.object(LocalCoverProvider, "generate_cover", paint), \
                 patch.object(PromptService, "get_template", template), \
                 patch.object(service_module, "validate_ai_http_url", lambda url: url):
-            await service.generate_cover(db=AsyncMock(), user_id="u1", project_id="p1")
+            db = AsyncMock()
+            db.execute.return_value = SimpleNamespace(scalars=list)  # no characters
+            with patch.object(project_cover_service, "cover_generation_service", service):
+                await project_cover_service.generate_cover(db=db, user_id="u1", project=book)
         self.assertEqual(book.cover_status, "ready")
         return prompts[0], saved
 
