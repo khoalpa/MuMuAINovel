@@ -395,6 +395,17 @@ class _HeartbeatSentinel:
 HEARTBEAT = _HeartbeatSentinel()
 
 
+async def _stop(task: asyncio.Task) -> None:
+    """Cancel a request to the AI and wait until it has closed its connection.
+
+    Not with gather(): the framework cancels this wait again and again once the client has left, and
+    gather() would pass that on to the task, which then could not close its connection: a local model
+    went on writing an answer nobody reads.
+    """
+    task.cancel()
+    await asyncio.wait({task})
+
+
 async def wrap_stream_with_heartbeat(
     async_gen: AsyncGenerator,
     heartbeat_interval: float = 15.0
@@ -437,8 +448,7 @@ async def wrap_stream_with_heartbeat(
     finally:
         # Only stop the upstream stream when the downstream has ended.
         if next_task is not None and not next_task.done():
-            next_task.cancel()
-            await asyncio.gather(next_task, return_exceptions=True)
+            await _stop(next_task)
 
         close = getattr(ait, "aclose", None)
         if close is not None:
