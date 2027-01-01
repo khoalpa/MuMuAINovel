@@ -1,10 +1,10 @@
-# MuMuAINovel 📚✨
+# AI Novel 📚✨
 
 [简体中文](README.md) | **Tiếng Việt**
 
 <div align="center">
 
-<img src="frontend/public/logo.svg" alt="Logo MuMuAINovel" width="120" />
+<img src="frontend/public/logo.svg" alt="Logo AI Novel" width="120" />
 
 ![Version](https://img.shields.io/badge/version-1.5.9-blue.svg)
 ![Python](https://img.shields.io/badge/python-3.12-blue.svg)
@@ -22,9 +22,9 @@
 
 <a id="ban-fork"></a>
 
-## MuMuAINovel 1.5.9 — bản thử nghiệm đa ngôn ngữ
+## AI Novel 1.5.9 — bản thử nghiệm đa ngôn ngữ
 
-Fork từ [xiamuceer-j/MuMuAINovel](https://github.com/xiamuceer-j/MuMuAINovel), commit gốc `4bc17f57b790a3fd3340d88945d704ed035b9a00`. Giấy phép GPL-3.0 giữ nguyên.
+AI Novel là bản sửa đổi của [xiamuceer-j/MuMuAINovel](https://github.com/xiamuceer-j/MuMuAINovel), commit gốc `4bc17f57b790a3fd3340d88945d704ed035b9a00`. Giấy phép GPL-3.0 giữ nguyên.
 
 ### Cài trên Windows 11 (PowerShell 5.1)
 
@@ -32,14 +32,16 @@ Cài Git và bật WSL 2. Cài Docker Desktop với Linux containers, mở Docke
 
 ```powershell
 cd D:\project
-git clone --branch vietnamese-v1.5.9 https://github.com/khoalpa/MuMuAINovel.git
-cd MuMuAINovel
+git clone --branch vietnamese-v1.5.9 https://github.com/khoalpa/MuMuAINovel.git ai.novel
+cd ai.novel
 powershell -NoProfile -File .\scripts\install-windows.ps1
 ```
 
 Nếu có NVIDIA GPU tương thích WSL 2, thêm `-Gpu` vào script. Nếu chưa muốn chờ AI dịch toàn bộ danh mục, thêm `-SkipCatalogTranslation`. Mặc định chạy Ollama trong container CPU, tải Qwen3 8B; dùng `-Model qwen3:4b` với máy ít RAM. Lần đầu cần Internet để tải Docker images, LLM, npm/Python dependencies và embedding ONNX. Dịch danh mục có thể mất nhiều giờ trên CPU; tiến độ được lưu sau mỗi batch. Nếu bản dịch không đạt kiểm tra placeholder, chạy lại để tiếp tục. Không gửi truyện người dùng đến dịch vụ dịch.
 
 Truy cập http://localhost:8000 ; tài khoản và mật khẩu được tạo ngẫu nhiên trong `.env`. Không commit `.env`. PostgreSQL và Ollama không ánh xạ cổng ra máy chủ; ứng dụng chỉ lắng nghe cục bộ. Docker volumes lưu data PostgreSQL, ChromaDB và mô hình Ollama. Không dùng `docker compose down -v` nếu cần giữ dữ liệu.
+
+Container, volume và database vẫn mang tên cũ `mumuainovel`/`mumuai` để dữ liệu hiện có tiếp tục dùng được. Dòng `name: mumuainovel` trong `docker-compose.yml` giữ tên volume cố định dù thư mục đổi tên, nên đừng xóa dòng này.
 
 Đã chuẩn bị đầy đủ lần đầu thì chạy:
 ```powershell

@@ -83,7 +83,7 @@ if (-not (Test-Path '.env')) {
     if ($Offline) { throw 'Run initial setup online before using -Offline.' }
     $db=New-Secret; $admin=New-Secret; $secret=New-Secret
     $lines=@(
-        'APP_NAME=MuMuAINovel','APP_VERSION=1.5.9','APP_PORT=8000','DEBUG=false','TZ=Asia/Ho_Chi_Minh',
+        'APP_NAME=AI Novel','APP_VERSION=1.5.9','APP_PORT=8000','DEBUG=false','TZ=Asia/Ho_Chi_Minh',
         'POSTGRES_DB=mumuai_novel','POSTGRES_USER=mumuai',"POSTGRES_PASSWORD=$db",
         'DEFAULT_AI_PROVIDER=ollama',"DEFAULT_MODEL=$Model",'DEFAULT_TEMPERATURE=0.7','DEFAULT_MAX_TOKENS=4096',
         'OPENAI_API_KEY=ollama','OPENAI_BASE_URL=http://ollama:11434/v1','ALLOW_PRIVATE_AI_ENDPOINTS=false','ALLOWED_AI_HOSTS=ollama',
@@ -138,5 +138,5 @@ if (-not $ready) {
     Compose @('logs','--tail','100','mumuainovel')
     throw 'Application did not become healthy. Review the startup diagnostics above before retrying.'
 }
-Write-Host 'MuMuAINovel ready at http://localhost:8000'
+Write-Host 'AI Novel ready at http://localhost:8000'
 Start-Process 'http://localhost:8000'

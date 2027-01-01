@@ -763,9 +763,9 @@
     "vi-VN": "Tạo thất bại",
     "en-US": "Generation failed"
   },
-  "木木创作助手执行失败：{0}": {
-    "vi-VN": "Trợ lý sáng tác MuMu gặp lỗi: {0}",
-    "en-US": "The MuMu writing assistant failed: {0}"
+  "AI Novel 创作助手执行失败：{0}": {
+    "vi-VN": "Trợ lý sáng tác AI Novel gặp lỗi: {0}",
+    "en-US": "The AI Novel writing assistant failed: {0}"
   },
   "未找到 Skill: {0}": {
     "vi-VN": "Không tìm thấy Skill: {0}",
@@ -3508,8 +3508,12 @@
     "en-US": "foreshadow_id and title point to different foreshadowing"
   },
   "木木创作助手超过最大工具调用轮数": {
-    "vi-VN": "Trợ lý sáng tác MuMu đã gọi công cụ quá số lượt cho phép",
-    "en-US": "The MuMu writing assistant used too many tool call rounds"
+    "vi-VN": "Trợ lý sáng tác AI Novel đã gọi công cụ quá số lượt cho phép",
+    "en-US": "The AI Novel writing assistant used too many tool call rounds"
+  },
+  "AI Novel 创作助手超过最大工具调用轮数": {
+    "vi-VN": "Trợ lý sáng tác AI Novel đã gọi công cụ quá số lượt cho phép",
+    "en-US": "The AI Novel writing assistant used too many tool call rounds"
   },
   "MCP 未返回结果": {
     "vi-VN": "MCP không trả về kết quả",
@@ -4003,9 +4007,9 @@
     "vi-VN": "Đã đặt phong cách viết mặc định",
     "en-US": "Default writing style set"
   },
-  "欢迎使用MuMuAINovel": {
-    "vi-VN": "Chào mừng bạn đến với MuMuAINovel",
-    "en-US": "Welcome to MuMuAINovel"
+  "欢迎使用 AI Novel": {
+    "vi-VN": "Chào mừng bạn đến với AI Novel",
+    "en-US": "Welcome to AI Novel"
   },
   "请稍后重试": {
     "vi-VN": "Hãy thử lại sau",

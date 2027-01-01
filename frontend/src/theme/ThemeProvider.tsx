@@ -42,7 +42,7 @@ const hexToRgba = (hexColor: string, alpha: number): string => {
 export const ThemeProvider = ({ children }: PropsWithChildren) => {
   const language = getLanguage();
   dayjs.locale(language === 'vi-VN' ? 'vi' : language === 'zh-CN' ? 'zh-cn' : 'en');
-  useEffect(() => { document.documentElement.lang = language; document.title = language === 'zh-CN' ? 'MuMuのAI小说' : 'MuMu AI Novel'; }, [language]);
+  useEffect(() => { document.documentElement.lang = language; }, [language]);
   const [mode, setModeState] = useState<ThemeMode>(() => getStoredThemeMode());
   const [systemMode, setSystemMode] = useState<ResolvedThemeMode>(() => getSystemResolvedMode());
   const transitionCleanupRef = useRef<number | null>(null);

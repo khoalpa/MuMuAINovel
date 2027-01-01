@@ -13,18 +13,19 @@ export const VERSION_INFO = {
   buildTime: import.meta.env.VITE_BUILD_TIME || new Date().toISOString().split('T')[0],
   
   // 项目信息
-  projectName: 'MuMuAINovel',
-  projectFullName: 'MuMu AI 小说创作助手',
+  projectName: 'AI Novel',
+  projectFullName: 'AI Novel 小说创作助手',
   
   // 链接信息
-  githubUrl: 'https://github.com/xiamuceer-j/MuMuAINovel',
+  githubUrl: 'https://github.com/khoalpa/MuMuAINovel',
+  upstreamUrl: 'https://github.com/xiamuceer-j/MuMuAINovel',
   linuxDoUrl: 'https://linux.do/t/topic/1106333',
   
   // 许可证
   license: 'GPL v3.0',
   licenseUrl: 'https://www.gnu.org/licenses/gpl-3.0.html',
   
-  // 作者信息
+  // 原项目作者（本项目基于 MuMuAINovel 修改）
   author: 'xiamuceer-j',
 };
 

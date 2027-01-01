@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Typography, Space, Divider, Badge, Grid, theme } from 'antd';
-import { GithubOutlined, CopyrightOutlined, HeartFilled, ClockCircleOutlined } from '@ant-design/icons';
+import { GithubOutlined, CopyrightOutlined, ClockCircleOutlined } from '@ant-design/icons';
 import { VERSION_INFO, getVersionString } from '../config/version';
 import { checkLatestVersion } from '../services/versionService';
 
@@ -166,6 +166,19 @@ export default function AppFooter({ sidebarWidth = 0 }: AppFooterProps) {
               </Text>
             </Badge>
 
+            {/* 原项目 */}
+            <Link
+              href={VERSION_INFO.upstreamUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                fontSize: 12,
+                color: token.colorTextSecondary,
+              }}
+            >
+              {`基于 ${VERSION_INFO.author} 的 MuMuAINovel`}
+            </Link>
+
             {/* GitHub 链接 */}
             <Link
               href={VERSION_INFO.githubUrl}
@@ -225,22 +238,6 @@ export default function AppFooter({ sidebarWidth = 0 }: AppFooterProps) {
             >
               <ClockCircleOutlined style={{ fontSize: 12 }} />
               <span>{VERSION_INFO.buildTime}</span>
-            </Text>
-
-            {/* 致谢信息 */}
-            <Text
-              style={{
-                fontSize: 12,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 4,
-                color: token.colorTextSecondary,
-                textShadow: `0 1px 3px ${alphaColor(token.colorText, 0.08)}`,
-              }}
-            >
-              <span>Made with</span>
-              <HeartFilled style={{ color: token.colorError, fontSize: 11 }} />
-              <span>by {VERSION_INFO.author}</span>
             </Text>
           </Space>
         )}

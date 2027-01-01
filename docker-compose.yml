@@ -1,3 +1,6 @@
+# Fixed, so that the volumes with the stories and models keep their names when the folder is renamed.
+name: mumuainovel
+
 services:
   ollama:
     image: ollama/ollama:latest
@@ -93,7 +96,7 @@ services:
       - TZ=${TZ:-Asia/Shanghai}
       
       # 应用配置
-      - APP_NAME=${APP_NAME:-MuMuAINovel}
+      - APP_NAME=${APP_NAME:-AI Novel}
       - APP_VERSION=${APP_VERSION:-1.5.9}
       - APP_HOST=${APP_HOST:-0.0.0.0}
       - APP_PORT=8000

@@ -2,6 +2,8 @@
 
 **简体中文** | [Tiếng Việt](README.vi.md)
 
+> **AI Novel** 是基于 [xiamuceer-j/MuMuAINovel](https://github.com/xiamuceer-j/MuMuAINovel) 修改的版本，安装方法见[越南语说明](README.vi.md#ban-fork)。以下为原项目文档。
+
 <div align="center">
 
 <img src="frontend/public/logo.svg" alt="MuMuAINovel logo" width="120" />
