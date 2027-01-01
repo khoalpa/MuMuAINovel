@@ -82,6 +82,11 @@ interface MCPPluginSimpleCreate {
   enabled: boolean;
 }
 
+export interface PortraitTask {
+  task_id: string;
+  character_ids: string[];
+}
+
 // A local model may need minutes for its first cover, because it loads its weights first.
 const COVER_TIMEOUT = 600000;
 
@@ -156,7 +161,7 @@ api.interceptors.response.use(
           errorMessage = data?.detail || '服务器内部错误';
           break;
         case 503:
-          errorMessage = '服务暂时不可用，请稍后重试';
+          errorMessage = data?.detail || '服务暂时不可用，请稍后重试';
           break;
         default:
           errorMessage = data?.detail || data?.message || t('请求失败 ({0})', [status]);
@@ -699,6 +704,18 @@ export const characterApi = {
     api.put<unknown, Character>(`/characters/${id}`, data),
 
   deleteCharacter: (id: string) => api.delete(`/characters/${id}`),
+
+  getPortraitPrompt: (id: string) =>
+    api.get<unknown, { prompt: string; default_prompt: string }>(`/characters/${id}/portrait/prompt`),
+
+  // Both start a background task that reports its end through the task panel.
+  drawPortrait: (id: string, prompt: string) =>
+    api.post<unknown, PortraitTask>(`/characters/${id}/portrait`, { prompt }),
+
+  drawMissingPortraits: (projectId: string) =>
+    api.post<unknown, PortraitTask>('/characters/portraits/batch', { project_id: projectId }),
+
+  deletePortrait: (id: string) => api.delete(`/characters/${id}/portrait`),
 
   generateCharacter: (data: GenerateCharacterRequest) =>
     api.post<unknown, Character>('/characters/generate', data),

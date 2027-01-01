@@ -67,7 +67,7 @@ Nếu cập nhật UI nguồn, chạy `node scripts/ui-localization.mjs` từ th
 
 API provider: Ollama (Local), endpoint `http://ollama:11434/v1`, key giả `ollama`, mô hình `qwen3:8b`. Chỉ whitelist host Docker `ollama`; vẫn giữ kiểm tra SSRF cho các host khác. Chức năng trực tuyến như cộng đồng prompt, đăng nhập OAuth, email, nguồn ảnh bìa trực tuyến và MCP từ xa không có sẵn khi ngắt Internet; muốn tạo ảnh bìa offline, xem mục dưới. Muốn kiểm tra offline, ngắt mạng sau chuẩn bị rồi chạy -Offline, đăng nhập, tạo chương và khởi động lại để xác nhận dữ liệu.
 
-### Ảnh bìa offline
+### Ảnh bìa và ảnh nhân vật offline
 
 Cần GPU NVIDIA và khoảng 7 GB bộ nhớ GPU trống khi vẽ. Thêm `-Cover` vào script cài đặt:
 
@@ -84,6 +84,8 @@ docker compose -f docker-compose.yml -f docker-compose.gpu.yml -f docker-compose
 Lần đầu tải khoảng 9 GB: image [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) và mô hình FLUX.2 klein 4B (Apache 2.0), có kiểm tra SHA-256. Sau đó không cần Internet.
 
 Trong **Cài đặt API → Cấu hình mô hình hình ảnh**, bật tạo ảnh bìa và chọn **Stable Diffusion (Local)**; không cần khóa API. Mô hình chỉ vẽ tranh, ứng dụng ghép tên truyện lên bìa bằng phông Playfair Display nên dấu tiếng Việt luôn đúng. Tên có ký tự phông không hỗ trợ (chữ Hán, emoji) thì để mô hình tự vẽ, có thể sai chữ. Có thể sửa prompt vẽ tranh trong **Quản lý prompt**.
+
+Cùng mô hình này vẽ chân dung nhân vật và khung cảnh tổ chức ở trang **Nhân vật**: từng ảnh bằng biểu tượng bức tranh trên thẻ, hoặc tất cả bằng **Vẽ ảnh còn thiếu**. Ảnh nằm trong `storage/generated_portraits`; hãy sao lưu thư mục này cùng cơ sở dữ liệu.
 
 `sd-server` không mở cổng ra máy chủ. Nó chỉ chiếm GPU trong lúc vẽ và giải phóng RAM sau 10 phút không dùng. Nếu muốn dùng một `sd-server` khác, sửa địa chỉ API trong cài đặt và thêm tên máy đó vào `ALLOWED_AI_HOSTS`. Địa chỉ của mọi nhà cung cấp ảnh bìa nay đều được kiểm tra SSRF như mô hình văn bản.
 

@@ -1,6 +1,7 @@
 import { displayText } from '../i18n/runtime';
-import { Card, Space, Tag, Typography, Popconfirm, theme } from 'antd';
-import { EditOutlined, DeleteOutlined, UserOutlined, BankOutlined, ExportOutlined } from '@ant-design/icons';
+import { useState } from 'react';
+import { Card, Image, Space, Spin, Tag, Tooltip, Typography, Popconfirm, theme } from 'antd';
+import { EditOutlined, DeleteOutlined, UserOutlined, BankOutlined, ExportOutlined, EyeOutlined, PictureOutlined } from '@ant-design/icons';
 import { characterCardStyles } from './CardStyles';
 import type { Character } from '../types';
 
@@ -11,10 +12,13 @@ interface CharacterCardProps {
   onEdit?: (character: Character) => void;
   onDelete: (id: string) => void;
   onExport?: () => void;
+  onPortrait?: (character: Character) => void;
+  drawing?: boolean;
 }
 
-export const CharacterCard: React.FC<CharacterCardProps> = ({ character, onEdit, onDelete, onExport }) => {
+export const CharacterCard: React.FC<CharacterCardProps> = ({ character, onEdit, onDelete, onExport, onPortrait, drawing }) => {
   const { token } = theme.useToken();
+  const [brokenUrl, setBrokenUrl] = useState<string>();
 
   const getRoleTypeColor = (roleType?: string) => {
     const roleColors: Record<string, string> = {
@@ -70,6 +74,11 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({ character, onEdit,
       }}
       actions={[
         ...(onEdit ? [<EditOutlined key="edit" onClick={() => onEdit(character)} />] : []),
+        ...(onPortrait ? [
+          <Tooltip key="portrait" title="绘制图像">
+            <PictureOutlined onClick={() => onPortrait(character)} />
+          </Tooltip>,
+        ] : []),
         ...(onExport ? [<ExportOutlined key="export" onClick={onExport} />] : []),
         <Popconfirm
           key="delete"
@@ -84,11 +93,23 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({ character, onEdit,
     >
       <Card.Meta
         avatar={
-          isOrganization ? (
-            <BankOutlined style={{ fontSize: 32, color: token.colorSuccess }} />
-          ) : (
-            <UserOutlined style={{ fontSize: 32, color: token.colorPrimary }} />
-          )
+          <Spin spinning={!!drawing} size="small">
+            {character.avatar_url && character.avatar_url !== brokenUrl ? (
+              <Image
+                src={character.avatar_url}
+                alt={character.name}
+                width={64}
+                height={64}
+                style={{ objectFit: 'cover', borderRadius: token.borderRadiusLG }}
+                preview={{ mask: <EyeOutlined /> }}
+                onError={() => setBrokenUrl(character.avatar_url)}
+              />
+            ) : isOrganization ? (
+              <BankOutlined style={{ fontSize: 32, color: token.colorSuccess }} />
+            ) : (
+              <UserOutlined style={{ fontSize: 32, color: token.colorPrimary }} />
+            )}
+          </Spin>
         }
         title={
           <Space>

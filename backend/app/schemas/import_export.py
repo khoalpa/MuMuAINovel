@@ -45,6 +45,7 @@ class CharacterExportData(BaseModel):
     organization_purpose: Optional[str] = None
     organization_members: Optional[str] = None
     avatar_url: Optional[str] = None
+    avatar_image: Optional[str] = None  # 图像文件（Base64），应用内的头像地址在其他设备上无效
     main_career_id: Optional[str] = None
     main_career_stage: Optional[int] = None
     sub_careers: Optional[str] = None

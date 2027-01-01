@@ -1,14 +1,18 @@
 import { progressText } from '../i18n/progress';
 import { useState, useEffect, useRef } from 'react';
 import { Button, Modal, Form, Input, Select, message, Row, Col, Empty, Tabs, Divider, Typography, Space, InputNumber, Checkbox, theme } from 'antd';
-import { ThunderboltOutlined, UserOutlined, TeamOutlined, PlusOutlined, ExportOutlined, ImportOutlined, DownloadOutlined } from '@ant-design/icons';
+import { ThunderboltOutlined, UserOutlined, TeamOutlined, PlusOutlined, ExportOutlined, ImportOutlined, DownloadOutlined, PictureOutlined } from '@ant-design/icons';
 import { useStore } from '../store';
+import { eventBus, EventNames } from '../store/eventBus';
 import { useCharacterSync } from '../store/hooks';
 import { charactersPageGridConfig } from '../components/CardStyles';
 import { CharacterCard } from '../components/CharacterCard';
+import { PortraitModal } from '../components/PortraitModal';
 import { SSELoadingOverlay } from '../components/SSELoadingOverlay';
 import type { Character, ApiError } from '../types';
-import { characterApi } from '../services/api';
+import { characterApi, type PortraitTask } from '../services/api';
+import type { TaskStatus } from '../services/backgroundTaskService';
+import { missingDetails } from '../utils/portrait';
 import { SSEPostClient } from '../utils/sseClient';
 import api from '../services/api';
 
@@ -113,6 +117,10 @@ export default function Characters() {
   const [subCareers, setSubCareers] = useState<Career[]>([]);
   const [selectedCharacters, setSelectedCharacters] = useState<string[]>([]);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  const [portraitId, setPortraitId] = useState<string | null>(null);
+  // task -> character -> its picture when the task began: once that changes, the new one is ready
+  const [drawingTasks, setDrawingTasks] = useState<Record<string, Record<string, string | undefined>>>({});
+  const isDrawing = Object.keys(drawingTasks).length > 0;
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const {
@@ -127,6 +135,28 @@ export default function Characters() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentProject?.id]);
+
+  // The task panel follows every task, and ProjectDetail reloads the characters when one ends.
+  useEffect(() => {
+    const handleTaskSettled = (payload?: unknown) => {
+      const task = (payload as { task?: TaskStatus } | undefined)?.task;
+      if (task?.task_type !== 'portrait_generate' || task.project_id !== currentProject?.id) return;
+      setDrawingTasks(tasks => Object.fromEntries(Object.entries(tasks).filter(([id]) => id !== task.id)));
+      if (task.status === 'failed') message.error(progressText(task.error_message));
+      else if (task.task_result?.failed) message.warning(progressText(task.status_message));
+      else if (task.status === 'completed') message.success(progressText(task.status_message));
+    };
+    eventBus.on(EventNames.BACKGROUND_TASK_SETTLED, handleTaskSettled);
+    return () => eventBus.off(EventNames.BACKGROUND_TASK_SETTLED, handleTaskSettled);
+  }, [currentProject?.id]);
+
+  // Show the pictures of a batch as they are finished.
+  useEffect(() => {
+    if (!isDrawing) return;
+    const timer = window.setInterval(() => void refreshCharacters(), 10000);
+    return () => window.clearInterval(timer);
+  }, [isDrawing, refreshCharacters]);
+
   const [modal, contextHolder] = Modal.useModal();
 
   const fetchCareers = async () => {
@@ -143,6 +173,36 @@ export default function Characters() {
   };
 
   if (!currentProject) return null;
+
+  const followDrawing = async (request: Promise<PortraitTask>) => {
+    try {
+      const task = await request;
+      const before = Object.fromEntries(task.character_ids.map(id => [id, characters.find(c => c.id === id)?.avatar_url]));
+      setDrawingTasks(tasks => ({ ...tasks, [task.task_id]: before }));
+      eventBus.emit(EventNames.BACKGROUND_TASK_CREATED, { projectId: currentProject.id, taskId: task.task_id });
+    } catch {
+      message.error('无法开始绘制');
+    }
+  };
+
+  const handleDrawMissing = () => {
+    const unclear = withoutPicture.filter(character => missingDetails(character).length > 0).map(character => character.name);
+    modal.confirm({
+      title: '绘制缺失图像',
+      centered: true,
+      content: (
+        <>
+          <p>{`将依次为 ${withoutPicture.length} 个还没有图像的角色和组织绘制图像。`}</p>
+          {unclear.length > 0 && (
+            <p>{`以下角色缺少年龄、性别或外貌，图像可能与设想不符：${unclear.join(', ')}`}</p>
+          )}
+        </>
+      ),
+      okText: '开始绘制',
+      cancelText: '取消',
+      onOk: () => followDrawing(characterApi.drawMissingPortraits(currentProject.id)),
+    });
+  };
 
   const handleDeleteCharacter = async (id: string) => {
     try {
@@ -603,6 +663,10 @@ export default function Characters() {
 
   const characterList = characters.filter(c => !c.is_organization);
   const organizationList = characters.filter(c => c.is_organization);
+  const drawingIds = new Set(characters
+    .filter(c => Object.values(drawingTasks).some(before => c.id in before && before[c.id] === c.avatar_url))
+    .map(c => c.id));
+  const withoutPicture = characters.filter(c => !c.avatar_url && !drawingIds.has(c.id));
 
   const getDisplayList = () => {
     if (activeTab === 'character') return characterList;
@@ -744,6 +808,10 @@ export default function Characters() {
           paddingTop: 8,
           marginTop: 8,
           borderBottom: selectedCharacters.length > 0 ? '1px solid var(--color-border-secondary)' : 'none',
+          display: 'flex',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 8,
         }}>
           <Space>
             <Checkbox
@@ -763,6 +831,11 @@ export default function Characters() {
               </Button>
             )}
           </Space>
+          {withoutPicture.length > 0 && (
+            <Button icon={<PictureOutlined />} size="small" onClick={handleDrawMissing}>
+              {`绘制缺失图像 (${withoutPicture.length})`}
+            </Button>
+          )}
         </div>
       )}
 
@@ -805,6 +878,8 @@ export default function Characters() {
                               onEdit={handleEditCharacter}
                               onDelete={handleDeleteCharacterWrapper}
                               onExport={() => handleExportSingle(character.id)}
+                              onPortrait={() => setPortraitId(character.id)}
+                              drawing={drawingIds.has(character.id)}
                             />
                           </div>
                         </Col>
@@ -843,6 +918,8 @@ export default function Characters() {
                               onEdit={handleEditCharacter}
                               onDelete={handleDeleteCharacterWrapper}
                               onExport={() => handleExportSingle(org.id)}
+                              onPortrait={() => setPortraitId(org.id)}
+                              drawing={drawingIds.has(org.id)}
                             />
                           </div>
                         </Col>
@@ -873,6 +950,8 @@ export default function Characters() {
                       onEdit={handleEditCharacter}
                       onDelete={handleDeleteCharacterWrapper}
                       onExport={() => handleExportSingle(character.id)}
+                      onPortrait={() => setPortraitId(character.id)}
+                      drawing={drawingIds.has(character.id)}
                     />
                   </div>
                 </Col>
@@ -899,6 +978,8 @@ export default function Characters() {
                       onEdit={handleEditCharacter}
                       onDelete={handleDeleteCharacterWrapper}
                       onExport={() => handleExportSingle(org.id)}
+                      onPortrait={() => setPortraitId(org.id)}
+                      drawing={drawingIds.has(org.id)}
                     />
                   </div>
                 </Col>
@@ -919,6 +1000,14 @@ export default function Characters() {
           </>
         )}
       </div>
+
+      <PortraitModal
+        character={characters.find(c => c.id === portraitId) ?? null}
+        drawing={!!portraitId && drawingIds.has(portraitId)}
+        onDraw={(character, prompt) => followDrawing(characterApi.drawPortrait(character.id, prompt))}
+        onDeleted={() => void refreshCharacters()}
+        onClose={() => setPortraitId(null)}
+      />
 
       <Modal
         title={editingCharacter?.is_organization ? '编辑组织' : '编辑角色'}

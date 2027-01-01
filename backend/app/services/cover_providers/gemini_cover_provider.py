@@ -34,8 +34,8 @@ class GeminiCoverProvider(BaseCoverProvider):
                 "parts": [{
                     "text": (
                         f"{prompt}\n\n"
-                        f"Generate a final cover image at {width}x{height} pixels. "
-                        "Return one final cover image."
+                        f"Generate a final image at {width}x{height} pixels. "
+                        "Return one final image."
                     )
                 }]
             }],

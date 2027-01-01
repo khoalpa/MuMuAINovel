@@ -1334,5 +1334,21 @@
   "宿敌": {
     "vi-VN": "kẻ thù truyền kiếp",
     "en-US": "nemesis"
+  },
+  "男": {
+    "vi-VN": "Nam",
+    "en-US": "Male"
+  },
+  "女": {
+    "vi-VN": "Nữ",
+    "en-US": "Female"
+  },
+  "{0}岁": {
+    "vi-VN": "{0} tuổi",
+    "en-US": "{0} years old"
+  },
+  "神态：{0}": {
+    "vi-VN": "Thần thái: {0}",
+    "en-US": "Demeanor: {0}"
   }
 }

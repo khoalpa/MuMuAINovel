@@ -131,6 +131,12 @@ class CoverGenerationService:
             await db.commit()
             raise HTTPException(status_code=500, detail=str(exc)) from exc
 
+    async def image_model(self, *, db: AsyncSession, user_id: str) -> tuple[BaseCoverProvider, str]:
+        """The provider and model from the settings, also for pictures other than covers."""
+        settings = await self._get_settings(db=db, user_id=user_id)
+        self._validate_cover_settings(settings)
+        return self._build_provider(settings), settings.cover_image_model
+
     async def test_cover_settings(
         self,
         *,

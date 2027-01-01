@@ -1765,7 +1765,7 @@ export default function SettingsPage() {
                     <Spin spinning={initialLoading}>
                       <Form form={form} layout="vertical" onFinish={handleSave} autoComplete="off">
 
-                        <Form.Item label="封面图片生成功能" name="cover_enabled" style={{ marginBottom: 16 }}>
+                        <Form.Item label="封面图片生成功能" name="cover_enabled" extra="启用后，同一模型也可绘制角色和组织的图像。" style={{ marginBottom: 16 }}>
                           <Select
                             size={isMobile ? 'middle' : 'large'}
                             onChange={() => setCoverTestResult(null)}

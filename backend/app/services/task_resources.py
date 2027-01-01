@@ -13,6 +13,7 @@ TASK_TYPE_RESOURCES: dict[str, tuple[str, ...]] = {
     "character_generate": ("characters",),
     "organization_generate": ("characters", "organizations"),
     "career_generate": ("careers",),
+    "portrait_generate": ("characters",),
     "wizard": ("projects", "outlines", "chapters", "characters"),
 }
 

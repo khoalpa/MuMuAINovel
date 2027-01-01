@@ -21,6 +21,7 @@ from app.models.relationship import (
     RelationshipType,
 )
 from app.services.career_data import career_bonuses, career_stages
+from app.services.portrait_service import delete_pictures
 from app.services.prompt_language import count_words
 from app.services.project_agent_selectors import (
     clean_identifier,
@@ -640,6 +641,8 @@ class ProjectAgentExtendedTools:
         row = await self._find_character(arguments)
         entity_id, label = row.id, f"{'组织' if row.is_organization else '角色'}《{row.name}》"
         await self.db.delete(row)
+        await self.db.flush()
+        delete_pictures([entity_id])
         return entity_id, {}, f"已删除{label}"
 
     # --- 章节管理 ---

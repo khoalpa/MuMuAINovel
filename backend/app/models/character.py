@@ -47,6 +47,7 @@ class Character(Base):
     
     # 其他
     avatar_url = Column(String(500), comment="头像URL")
+    avatar_prompt = Column(Text, comment="用户修改过的图像描述，为空时根据角色资料生成")
     traits = Column(Text, comment="特征标签(JSON)")
     
     created_at = Column(DateTime, server_default=func.now(), comment="创建时间")

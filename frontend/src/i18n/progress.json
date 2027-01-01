@@ -4035,6 +4035,42 @@
     "vi-VN": "Đã tạo ảnh bìa",
     "en-US": "Cover created"
   },
+  "角色图像": {
+    "vi-VN": "ảnh nhân vật",
+    "en-US": "the pictures"
+  },
+  "正在绘制第 {0}/{1} 张图像：{2}": {
+    "vi-VN": "Đang vẽ ảnh {0}/{1}: {2}",
+    "en-US": "Drawing picture {0} of {1}: {2}"
+  },
+  "已绘制 {0} 张图像": {
+    "vi-VN": "Đã vẽ {0} ảnh",
+    "en-US": "Pictures drawn: {0}"
+  },
+  "已绘制 {0} 张图像，{1} 张失败（{2}）": {
+    "vi-VN": "Đã vẽ {0} ảnh, {1} ảnh lỗi ({2})",
+    "en-US": "Pictures drawn: {0}, failed: {1} ({2})"
+  },
+  "所有角色和组织都已有图像": {
+    "vi-VN": "Mọi nhân vật và tổ chức đều đã có ảnh",
+    "en-US": "Every character and organization already has a picture"
+  },
+  "图像不存在，请重新绘制": {
+    "vi-VN": "Không tìm thấy ảnh, hãy vẽ lại",
+    "en-US": "The picture was not found, draw it again"
+  },
+  "图像已删除": {
+    "vi-VN": "Đã xóa ảnh",
+    "en-US": "Picture deleted"
+  },
+  "提示词模板格式错误：{0}": {
+    "vi-VN": "Mẫu prompt sai định dạng: {0}",
+    "en-US": "The prompt template is malformed: {0}"
+  },
+  "角色'{0}'的图像无法读取，已忽略": {
+    "vi-VN": "Không đọc được ảnh của nhân vật '{0}', đã bỏ qua",
+    "en-US": "The picture of character '{0}' could not be read and was skipped"
+  },
   "项目导入成功": {
     "vi-VN": "Đã nhập dự án",
     "en-US": "Project imported"

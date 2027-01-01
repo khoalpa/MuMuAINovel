@@ -1,7 +1,7 @@
 """提示词管理服务"""
 from typing import Dict, Any, Optional
 import json
-from app.services.prompt_language import catalog, fill_example, language, localized, text_length, tr
+from app.services.prompt_language import clip, catalog, fill_example, language, localized, text_length, tr
 from app.services.skill_loader import localized_skills
 
 
@@ -60,6 +60,42 @@ class PromptService:
     NOVEL_COVER_ART_PROMPT_TEMPLATE = """竖版满幅电影感插画，画面中没有文字。{description}
 
 画面带有{genre}的氛围，让人联想到{theme}。只有一个完整连贯的场景，主体完整清晰地位于下半部，上方是安静开阔的背景。光影富有氛围，色彩浓郁。"""
+
+    # Without "手绘" (drawn by hand): a small model then adds a drawing hand to the picture.
+    CHARACTER_PORTRAIT_PROMPT_TEMPLATE = """半写实小说插画，笔触柔和，光线柔和，画面中没有文字。单人肖像，上半身，脸部居中并看向观众，背景简洁素净。
+
+{description}"""
+
+    ORGANIZATION_PICTURE_PROMPT_TEMPLATE = """半写实小说插画，笔触柔和，光线柔和，画面中没有文字，满幅构图。空无一人的场景，展现一个组织的活动场所。
+
+{description}"""
+
+    @classmethod
+    async def build_portrait_prompt(cls, character: Any, genre: str = None, user_id: str = None, db = None) -> str:
+        """根据角色或组织的资料构建图像提示词，支持用户自定义模板
+
+        The model follows the fields as they are. Letting a small language model rewrite them first
+        changed details such as the hair.
+        """
+        if character.is_organization:
+            lines = [character.appearance] if character.appearance else [
+                character.organization_type, character.organization_purpose, clip(character.background, 60)]
+        else:
+            age = (character.age or "").strip()
+            gender = character.gender if character.gender != "其他" else None
+            person = [tr(gender) if gender else "", tr("{0}岁", age) if age.isdigit() else age]
+            lines = [
+                ", ".join(filter(None, person)),
+                clip(character.appearance or character.background, 200),
+                tr("神态：{0}", clip(character.personality, 60)) if character.personality else "",
+            ]
+        template = await cls.get_template_with_fallback(
+            "ORGANIZATION_PICTURE_PROMPT_TEMPLATE" if character.is_organization else "CHARACTER_PORTRAIT_PROMPT_TEMPLATE",
+            user_id=user_id,
+            db=db,
+        )
+        return cls.format_prompt(
+            template, description="\n".join(line.strip() for line in lines if line and line.strip()), genre=genre or "")
 
     @classmethod
     async def build_novel_cover_prompt(
@@ -2951,6 +2987,18 @@ class PromptService:
                 "category": "封面生成",
                 "description": "供本地 Stable Diffusion 绘制不含文字的封面插图，书名由应用排印到图上",
                 "parameters": ["genre", "theme", "description"]
+            },
+            "CHARACTER_PORTRAIT_PROMPT_TEMPLATE": {
+                "name": "角色图像",
+                "category": "封面生成",
+                "description": "绘制角色肖像，description 由性别、年龄、外貌和性格组成",
+                "parameters": ["description", "genre"]
+            },
+            "ORGANIZATION_PICTURE_PROMPT_TEMPLATE": {
+                "name": "组织图像",
+                "category": "封面生成",
+                "description": "绘制组织的活动场所，description 取自组织的外在表现，没有时用类型、目的和背景",
+                "parameters": ["description", "genre"]
             },
             "WORLD_BUILDING": {
                 "name": "世界构建",

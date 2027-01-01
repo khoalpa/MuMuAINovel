@@ -90,6 +90,7 @@ services:
       - ./logs:/app/logs
       - story_data:/app/data
       - ./storage/generated_covers:/app/storage/generated_covers
+      - ./storage/generated_portraits:/app/storage/generated_portraits
       - ./.env:/app/.env:ro
     environment:
       # 时区配置

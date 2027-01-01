@@ -35,6 +35,7 @@ from app.schemas.import_export import (
 )
 from app.logger import get_logger
 from app.services.prompt_language import count_words
+from app.services.portrait_service import export_picture, import_picture
 
 logger = get_logger(__name__)
 
@@ -259,7 +260,8 @@ class ImportExportService:
                 traits=traits,
                 organization_type=char.organization_type,
                 organization_purpose=char.organization_purpose,
-                created_at=char.created_at.isoformat() if char.created_at else None
+                created_at=char.created_at.isoformat() if char.created_at else None,
+                **export_picture(char)
             ))
         
         return exported
@@ -938,6 +940,7 @@ class ImportExportService:
             )
             db.add(character)
             await db.flush()  # 获取ID
+            import_picture(character, char_data)
             char_mapping[char_data.get("name")] = character.id
         
         return char_mapping
@@ -1439,7 +1442,7 @@ class ImportExportService:
                 "traits": traits,
                 "organization_type": char.organization_type,
                 "organization_purpose": char.organization_purpose,
-                "avatar_url": char.avatar_url,
+                **export_picture(char),
                 "main_career_id": char.main_career_id,
                 "main_career_stage": char.main_career_stage,
                 "sub_careers": char.sub_careers,
@@ -1586,13 +1589,14 @@ class ImportExportService:
                         traits=traits,
                         organization_type=char_data.get("organization_type"),
                         organization_purpose=char_data.get("organization_purpose"),
-                        avatar_url=char_data.get("avatar_url"),
                         main_career_id=None,  # 职业ID需要验证后再设置
                         main_career_stage=char_data.get("main_career_stage"),
                         sub_careers=None  # 副职业需要验证后再设置
                     )
                     db.add(character)
                     await db.flush()  # 获取character.id
+                    if not import_picture(character, char_data):
+                        warnings.append(f"角色'{name}'的图像无法读取，已忽略")
                     
                     # 处理主职业（如果有）
                     main_career_id = char_data.get("main_career_id")

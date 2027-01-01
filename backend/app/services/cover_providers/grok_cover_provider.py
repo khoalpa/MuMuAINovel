@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import base64
+import math
 import struct
 from typing import Any
 
@@ -247,16 +248,15 @@ class GrokCoverProvider(BaseCoverProvider):
         cleaned_prompt = " ".join((prompt or "").split())
         return (
             f"{cleaned_prompt} "
-            f"Use a {width}x{height} vertical composition."
+            f"Use a {width}x{height} {'square' if width == height else 'vertical'} composition."
         ).strip()
 
     @staticmethod
     def _get_aspect_ratio(*, width: int, height: int) -> str:
         if width <= 0 or height <= 0:
             return "2:3"
-        if width * 3 == height * 2:
-            return "2:3"
-        return f"{width}:{height}"
+        divisor = math.gcd(width, height)
+        return f"{width // divisor}:{height // divisor}"
 
     @staticmethod
     def _get_resolution(*, width: int, height: int) -> str:

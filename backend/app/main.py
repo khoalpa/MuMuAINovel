@@ -211,7 +211,7 @@ from app.api import (
     auth, users, settings, writing_styles, memories,
     mcp_plugins, admin, inspiration, prompt_templates,
     changelog, careers, foreshadows, prompt_workshop, book_import,
-    project_covers, project_agent, tasks, skills, announcements, knowledge
+    project_covers, character_portraits, project_agent, tasks, skills, announcements, knowledge
 )
 
 app.include_router(auth.router, prefix="/api")
@@ -227,6 +227,7 @@ app.include_router(inspiration.router, prefix="/api")
 app.include_router(outlines.router, prefix="/api")
 app.include_router(outline_transfer.router, prefix="/api")
 app.include_router(characters.router, prefix="/api")
+app.include_router(character_portraits.router, prefix="/api")
 app.include_router(careers.router, prefix="/api")  # 职业管理API
 app.include_router(chapters.router, prefix="/api")
 app.include_router(relationships.router, prefix="/api")

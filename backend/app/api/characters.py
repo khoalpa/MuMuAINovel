@@ -28,6 +28,7 @@ from app.services.import_export_service import ImportExportService
 from app.schemas.import_export import CharactersExportRequest, CharactersImportResult
 from app.logger import get_logger, safe_preview
 from app.services.chapter_context_service import describe_relationships
+from app.services.portrait_service import delete_pictures
 from app.services.prompt_language import clip, tr
 from app.api.settings import get_user_ai_service
 from app.api.common import verify_project_access
@@ -132,7 +133,7 @@ async def get_characters(
     result = await db.execute(
         select(Character)
         .where(Character.project_id == project_id)
-        .order_by(Character.created_at.desc())
+        .order_by(Character.created_at.desc(), Character.id)
     )
     characters = result.scalars().all()
     
@@ -209,7 +210,7 @@ async def get_project_characters(
     result = await db.execute(
         select(Character)
         .where(Character.project_id == project_id)
-        .order_by(Character.created_at.desc())
+        .order_by(Character.created_at.desc(), Character.id)
     )
     characters = result.scalars().all()
     
@@ -616,6 +617,7 @@ async def delete_character(
     # 删除角色
     await db.delete(character)
     await db.commit()
+    delete_pictures([character_id])
     
     logger.info(f"删除角色成功：{character.name} (ID: {character_id}), 清理了 {len(career_relations)} 条职业关联")
     
@@ -830,7 +832,7 @@ async def generate_character_stream(
             existing_chars_result = await db.execute(
                 select(Character)
                 .where(Character.project_id == request.project_id)
-                .order_by(Character.created_at.desc())
+                .order_by(Character.created_at.desc(), Character.id)
             )
             existing_characters = existing_chars_result.scalars().all()
             

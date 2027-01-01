@@ -31,6 +31,7 @@ from app.schemas.import_export import (
 )
 from app.services.import_export_service import ImportExportService
 from app.services.memory_service import memory_service
+from app.services.portrait_service import delete_pictures
 from app.logger import get_logger
 from app.utils.data_consistency import (
     run_full_data_consistency_check,
@@ -333,6 +334,7 @@ async def delete_project(
         # 最后删除项目本身
         await db.delete(project)
         await db.commit()
+        delete_pictures(character_ids)
         
         logger.info(f"项目删除成功: {project_title}")
         return {"message": "项目及所有关联数据（包括向量数据库）删除成功"}
