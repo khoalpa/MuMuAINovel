@@ -1390,5 +1390,21 @@
   "保持{0}的面部、发型、肤色和服装不变。": {
     "vi-VN": "Giữ nguyên khuôn mặt, kiểu tóc, màu da và trang phục của {0}.",
     "en-US": "Keep the face, hairstyle, skin color and clothes of {0}."
+  },
+  "。": {
+    "vi-VN": ".",
+    "en-US": "."
+  },
+  "  所在地: {0}": {
+    "vi-VN": "  Trụ sở: {0}",
+    "en-US": "  Location: {0}"
+  },
+  "  代表颜色: {0}": {
+    "vi-VN": "  Màu đại diện: {0}",
+    "en-US": "  Color: {0}"
+  },
+  "  职业: {0}": {
+    "vi-VN": "  Nghề: {0}",
+    "en-US": "  Job: {0}"
   }
 }

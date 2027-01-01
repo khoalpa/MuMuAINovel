@@ -1336,7 +1336,6 @@
   "描述本章要达成的叙事目标，例如：推进主线剧情、深化角色关系、揭示重要信息等...": "Describe the narrative goals of this chapter, for example: advance main plot, deepen character relationships, reveal important information, etc...",
   "描述组织的宗旨和目标...": "Describe the organization's mission and goals...",
   "描述组织的背景故事...": "Describe the organization's backstory...",
-  "描述角色的外貌特征...": "Describe the character's physical appearance features...",
   "描述角色的性格特点...": "Describe the character's personality traits...",
   "描述角色的背景故事...": "Describe the character's backstory...",
   "描述这个世界的特殊规则和设定...": "Describe the special rules and settings of this world...",
@@ -2684,5 +2683,19 @@
   "超出了模型的剩余空间。": "More than the model has room for.",
   "适合这个模型。": "Fits this model.",
   "使用 {0}": "Use {0}",
-  "最长的任务（如一次生成多个角色）约需 {0} 个 Token，包含思考部分。这个模型最多可回答约 {1} 个。": "The longest tasks (such as several characters at once) take about {0} tokens, including the thinking. This model can answer with about {1} at most."
+  "最长的任务（如一次生成多个角色）约需 {0} 个 Token，包含思考部分。这个模型最多可回答约 {1} 个。": "The longest tasks (such as several characters at once) take about {0} tokens, including the thinking. This model can answer with about {1} at most.",
+  "外观描写": "Outward appearance",
+  "总部的建筑、内部空间、光线和主色、标志物、徽记、成员的着装...": "Headquarters, rooms, light and main colors, a landmark, the emblem, what members wear...",
+  "身高体型、脸型和肤色、头发、眼睛、明显特征、常穿的衣着、仪态...": "Height and figure, face and skin, hair, eyes, a recognizable mark, usual clothes, bearing...",
+  "AI写章节时只读取开头约100字，请把不变的特征写在前面。": "When writing chapters, the AI reads only about the first 300 characters, so put lasting features first.",
+  "恢复原文": "Restore previous text",
+  "正在撰写...": "Writing...",
+  "AI详细描写": "Write in detail with AI",
+  "描写已更改": "The description has changed",
+  "现有图像可能与新的描写不符。要查看并重新绘制吗？": "The current picture may no longer match the new description. Open it to redraw?",
+  "打开图像": "Open picture",
+  "角色外貌描写": "Character appearance",
+  "根据角色资料和已有描写补全外貌，回答中的各个字段按顺序连成一段文字": "Completes the looks from the profile and the existing description; the fields of the answer are joined in order into one text",
+  "组织外观描写": "Organization appearance",
+  "根据组织资料和已有描写补全外观，回答中的各个字段按顺序连成一段文字": "Completes the outward appearance from the profile and the existing description; the fields of the answer are joined in order into one text"
 }

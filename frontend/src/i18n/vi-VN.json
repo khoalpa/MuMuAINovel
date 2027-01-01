@@ -1336,7 +1336,6 @@
   "描述本章要达成的叙事目标，例如：推进主线剧情、深化角色关系、揭示重要信息等...": "Mô tả mục tiêu kể chuyện của chương này, ví dụ: thúc đẩy cốt truyện chính, làm sâu sắc mối quan hệ nhân vật, tiết lộ thông tin quan trọng...",
   "描述组织的宗旨和目标...": "Mô tả sứ mệnh và mục tiêu của tổ chức...",
   "描述组织的背景故事...": "Mô tả lịch sử và bối cảnh của tổ chức...",
-  "描述角色的外貌特征...": "Mô tả đặc điểm ngoại hình của nhân vật...",
   "描述角色的性格特点...": "Mô tả tính cách của nhân vật...",
   "描述角色的背景故事...": "Mô tả lịch sử và bối cảnh của nhân vật...",
   "描述这个世界的特殊规则和设定...": "Mô tả quy tắc và thiết lập đặc biệt của thế giới này...",
@@ -2684,5 +2683,19 @@
   "超出了模型的剩余空间。": "Vượt vùng nhớ còn lại của mô hình.",
   "适合这个模型。": "Phù hợp với mô hình này.",
   "使用 {0}": "Dùng {0}",
-  "最长的任务（如一次生成多个角色）约需 {0} 个 Token，包含思考部分。这个模型最多可回答约 {1} 个。": "Việc dài nhất (như tạo nhiều nhân vật một lần) cần khoảng {0} token, gồm cả phần suy nghĩ. Mô hình này trả lời được tối đa khoảng {1} token."
+  "最长的任务（如一次生成多个角色）约需 {0} 个 Token，包含思考部分。这个模型最多可回答约 {1} 个。": "Việc dài nhất (như tạo nhiều nhân vật một lần) cần khoảng {0} token, gồm cả phần suy nghĩ. Mô hình này trả lời được tối đa khoảng {1} token.",
+  "外观描写": "Miêu tả vẻ ngoài",
+  "总部的建筑、内部空间、光线和主色、标志物、徽记、成员的着装...": "Trụ sở, không gian bên trong, ánh sáng và màu chủ đạo, vật dễ nhận ra, biểu tượng, trang phục thành viên...",
+  "身高体型、脸型和肤色、头发、眼睛、明显特征、常穿的衣着、仪态...": "Vóc dáng, khuôn mặt và màu da, tóc, mắt, dấu hiệu dễ nhận ra, quần áo thường mặc, dáng điệu...",
+  "AI写章节时只读取开头约100字，请把不变的特征写在前面。": "Khi viết chương, AI chỉ đọc khoảng 300 ký tự đầu, nên hãy viết những nét cố định trước.",
+  "恢复原文": "Trả lại bản cũ",
+  "正在撰写...": "Đang viết...",
+  "AI详细描写": "Viết chi tiết bằng AI",
+  "描写已更改": "Miêu tả đã thay đổi",
+  "现有图像可能与新的描写不符。要查看并重新绘制吗？": "Ảnh hiện có có thể không còn khớp với miêu tả mới. Bạn có muốn mở ảnh để vẽ lại không?",
+  "打开图像": "Mở ảnh",
+  "角色外貌描写": "Miêu tả ngoại hình nhân vật",
+  "根据角色资料和已有描写补全外貌，回答中的各个字段按顺序连成一段文字": "Viết đầy đủ ngoại hình từ hồ sơ nhân vật và phần miêu tả đã có; các trường trong câu trả lời được ghép theo thứ tự thành một đoạn",
+  "组织外观描写": "Miêu tả vẻ ngoài tổ chức",
+  "根据组织资料和已有描写补全外观，回答中的各个字段按顺序连成一段文字": "Viết đầy đủ vẻ ngoài từ hồ sơ tổ chức và phần miêu tả đã có; các trường trong câu trả lời được ghép theo thứ tự thành một đoạn"
 }

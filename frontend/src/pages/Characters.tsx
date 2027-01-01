@@ -6,6 +6,7 @@ import { useStore } from '../store';
 import { eventBus, EventNames } from '../store/eventBus';
 import { useCharacterSync } from '../store/hooks';
 import { charactersPageGridConfig } from '../components/CardStyles';
+import { AppearanceField } from '../components/AppearanceField';
 import { CharacterCard } from '../components/CharacterCard';
 import { PictureStyleModal } from '../components/PictureStyleModal';
 import { PortraitModal } from '../components/PortraitModal';
@@ -340,6 +341,7 @@ export default function Characters() {
         // 组织字段
         createData.organization_type = values.organization_type;
         createData.organization_purpose = values.organization_purpose;
+        createData.appearance = values.appearance;
         createData.background = values.background;
         createData.power_level = values.power_level;
         createData.location = values.location;
@@ -395,6 +397,19 @@ export default function Characters() {
       editForm.resetFields();
       setEditingCharacter(null);
       await refreshCharacters();
+
+      // The picture was drawn from the old description.
+      const { id, avatar_url: picture, avatar_uploaded: uploaded, appearance } = editingCharacter;
+      if (picture?.startsWith('/api/') && !uploaded && (values.appearance ?? '').trim() !== (appearance ?? '').trim()) {
+        modal.confirm({
+          title: '描写已更改',
+          content: '现有图像可能与新的描写不符。要查看并重新绘制吗？',
+          centered: true,
+          okText: '打开图像',
+          cancelText: '暂不',
+          onOk: () => setPortraitId(id),
+        });
+      }
     } catch (error) {
       console.error('更新失败:', error);
       message.error('更新失败');
@@ -1026,6 +1041,7 @@ export default function Characters() {
       <Modal
         title={editingCharacter?.is_organization ? '编辑组织' : '编辑角色'}
         open={isEditModalOpen}
+        destroyOnHidden
         onCancel={() => {
           setIsEditModalOpen(false);
           editForm.resetFields();
@@ -1096,19 +1112,18 @@ export default function Characters() {
                 </Col>
               </Row>
 
-              {/* 第二行：性格特点、外貌描写 */}
-              <Row gutter={12}>
-                <Col span={12}>
-                  <Form.Item label="性格特点" name="personality" style={{ marginBottom: 12 }}>
-                    <TextArea rows={2} placeholder="描述角色的性格特点..." />
-                  </Form.Item>
-                </Col>
-                <Col span={12}>
-                  <Form.Item label="外貌描写" name="appearance" style={{ marginBottom: 12 }}>
-                    <TextArea rows={2} placeholder="描述角色的外貌特征..." />
-                  </Form.Item>
-                </Col>
-              </Row>
+              {/* 第二行：性格特点 */}
+              <Form.Item label="性格特点" name="personality" style={{ marginBottom: 12 }}>
+                <TextArea rows={2} placeholder="描述角色的性格特点..." />
+              </Form.Item>
+
+              {/* 第三行：外貌描写 */}
+              <AppearanceField
+                form={editForm}
+                projectId={currentProject.id}
+                characterId={editingCharacter?.id}
+                careers={mainCareers}
+              />
 
               {/* 人际关系（只读，由关系管理页面维护） */}
               {editingCharacter?.relationships && (
@@ -1322,6 +1337,14 @@ export default function Characters() {
               <Form.Item label="组织背景" name="background" style={{ marginBottom: 12 }}>
                 <TextArea rows={2} placeholder="描述组织的背景故事..." />
               </Form.Item>
+
+              {/* 第六行：外观描写 */}
+              <AppearanceField
+                form={editForm}
+                projectId={currentProject.id}
+                characterId={editingCharacter?.id}
+                organization
+              />
             </>
           )}
         </Form>
@@ -1331,6 +1354,7 @@ export default function Characters() {
       <Modal
         title={createType === 'character' ? '创建角色' : '创建组织'}
         open={isCreateModalOpen}
+        destroyOnHidden
         onCancel={() => {
           setIsCreateModalOpen(false);
           createForm.resetFields();
@@ -1387,21 +1411,19 @@ export default function Characters() {
                 </Col>
               </Row>
 
-              {/* 第二行：性格特点、外貌描写 */}
-              <Row gutter={12}>
-                <Col span={12}>
-                  <Form.Item label="性格特点" name="personality" style={{ marginBottom: 12 }}>
-                    <TextArea rows={2} placeholder="描述角色的性格特点..." />
-                  </Form.Item>
-                </Col>
-                <Col span={12}>
-                  <Form.Item label="外貌描写" name="appearance" style={{ marginBottom: 12 }}>
-                    <TextArea rows={2} placeholder="描述角色的外貌特征..." />
-                  </Form.Item>
-                </Col>
-              </Row>
+              {/* 第二行：性格特点 */}
+              <Form.Item label="性格特点" name="personality" style={{ marginBottom: 12 }}>
+                <TextArea rows={2} placeholder="描述角色的性格特点..." />
+              </Form.Item>
 
-              {/* 第三行：角色背景 */}
+              {/* 第三行：外貌描写 */}
+              <AppearanceField
+                form={createForm}
+                projectId={currentProject.id}
+                careers={mainCareers}
+              />
+
+              {/* 第四行：角色背景 */}
               <Form.Item label="角色背景" name="background" style={{ marginBottom: 12 }}>
                 <TextArea rows={2} placeholder="描述角色的背景故事..." />
               </Form.Item>
@@ -1584,6 +1606,13 @@ export default function Characters() {
               <Form.Item label="组织背景" name="background" style={{ marginBottom: 12 }}>
                 <TextArea rows={2} placeholder="描述组织的背景故事..." />
               </Form.Item>
+
+              {/* 第六行：外观描写 */}
+              <AppearanceField
+                form={createForm}
+                projectId={currentProject.id}
+                organization
+              />
             </>
           )}
 

@@ -4738,5 +4738,9 @@
   "AI的回答在 {0} 个 Token 处被截断。请调高最大 Token 数，或减少每次生成的数量后重试": {
     "vi-VN": "Câu trả lời của AI bị cắt ở {0} token. Hãy nâng số token tối đa, hoặc tạo ít hơn mỗi lần, rồi thử lại",
     "en-US": "The AI's answer was cut off at {0} tokens. Raise the maximum token count, or generate less at a time, then try again"
+  },
+  "AI没有返回外貌描写，请重试": {
+    "vi-VN": "AI không trả về phần miêu tả, hãy thử lại",
+    "en-US": "The AI returned no description. Please try again"
   }
 }

@@ -729,6 +729,13 @@ export const characterApi = {
 
   deleteCharacter: (id: string) => api.delete(`/characters/${id}`),
 
+  /** Describes the looks in detail, from the fields of a form. Saves nothing. */
+  writeAppearance: (
+    data: Omit<CharacterUpdate, 'role_type' | 'traits' | 'organization_members' | 'power_level' | 'motto'>
+      & { project_id: string; character_id?: string; career?: string },
+    signal: AbortSignal,
+  ) => ssePost<{ appearance: string }>('/api/characters/appearance', data, { signal }),
+
   getPortraitPrompt: (id: string) =>
     api.get<unknown, { prompt: string; default_prompt: string }>(`/characters/${id}/portrait/prompt`),
 

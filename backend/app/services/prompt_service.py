@@ -402,6 +402,69 @@ class PromptService:
 </constraints>"""
 
     # 大纲生成提示词 V2（RTCO框架）
+    CHARACTER_APPEARANCE = """描写小说《{title}》中一个角色的外貌。先把“现有描写”的每一条原样写入对应字段，不得遗漏；再补充缺少的部分，使之符合年龄、性别、职业、处境、地点和时代。
+
+每个字段写一个10-20字的短句，并说明描写的是哪个部位：
+- build：身高和体型（矮、中等或高；瘦、匀称、丰满或健壮），符合年龄和职业。
+- face：脸型和肤色。
+- hair：发色、长度、发型。
+- eyes：眼睛的颜色、形状或眉毛。
+- mark：一个易于辨认的特征，例如{marks}；不要用伤疤。
+- clothes：常穿的衣着，写明颜色和材质。
+- belongings：常带在身边的物品。
+- bearing：走路姿态或习惯动作。
+只写眼睛看得到的内容。不提角色姓名，不解释原因，不写过去或性格，不用比喻。身高、体型、脸型和特征必须与以下人物明显不同：
+{others}
+
+类型：{genre}
+时代：{time_period}
+地点：{location}
+角色：
+{details}
+现有描写：
+{appearance}
+
+只返回与示例结构一致的JSON，不要markdown或说明。保持字段名和顺序不变，把每个 … 换成一个句子。
+{{
+  "build": "…",
+  "face": "…",
+  "hair": "…",
+  "eyes": "…",
+  "mark": "…",
+  "clothes": "…",
+  "belongings": "…",
+  "bearing": "…"
+}}"""
+
+    ORGANIZATION_APPEARANCE = """描写小说《{title}》中一个组织的外观。先把“现有描写”的每一条原样写入对应字段，不得遗漏；再补充缺少的部分，使之符合组织类型、目的、地点和时代。
+
+每个字段写一个10-20字的短句，并说明描写的是什么：
+- building：总部的建筑样式和外墙。
+- interior：内部空间和陈设。
+- light：光线和主色。
+- landmark：一件易于辨认的物品或一个角落。
+- emblem：徽记的图形和颜色。
+- uniform：成员的着装或共同标志。
+只写眼睛看得到的内容。不提组织名称，不解释含义，不写历史或活动，不用比喻。
+
+类型：{genre}
+时代：{time_period}
+地点：{location}
+组织：
+{details}
+现有描写：
+{appearance}
+
+只返回与示例结构一致的JSON，不要markdown或说明。保持字段名和顺序不变，把每个 … 换成一个句子。
+{{
+  "building": "…",
+  "interior": "…",
+  "light": "…",
+  "landmark": "…",
+  "emblem": "…",
+  "uniform": "…"
+}}"""
+
     OUTLINE_CREATE = """<system>
 你是经验丰富的小说作家和编剧，擅长为{genre}类型的小说设计精彩开篇。
 </system>
@@ -3075,6 +3138,18 @@ class PromptService:
                 "category": "角色生成",
                 "description": "生成组织/势力的详细设定",
                 "parameters": ["project_context", "user_input"]
+            },
+            "CHARACTER_APPEARANCE": {
+                "name": "角色外貌描写",
+                "category": "角色生成",
+                "description": "根据角色资料和已有描写补全外貌，回答中的各个字段按顺序连成一段文字",
+                "parameters": ["title", "genre", "time_period", "location", "details", "appearance", "others", "marks"]
+            },
+            "ORGANIZATION_APPEARANCE": {
+                "name": "组织外观描写",
+                "category": "角色生成",
+                "description": "根据组织资料和已有描写补全外观，回答中的各个字段按顺序连成一段文字",
+                "parameters": ["title", "genre", "time_period", "location", "details", "appearance"]
             },
             "OUTLINE_CREATE": {
                 "name": "大纲生成",
