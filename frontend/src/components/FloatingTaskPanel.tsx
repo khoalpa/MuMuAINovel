@@ -241,6 +241,8 @@ export const FloatingTaskPanel: React.FC<FloatingTaskPanelProps> = ({
         return '知识库索引';
       case 'portrait_generate':
         return '图像绘制';
+      case 'scene_generate':
+        return '场景绘制';
       default:
         return taskType;
     }

@@ -36,6 +36,7 @@ from app.schemas.import_export import (
 from app.logger import get_logger
 from app.services.prompt_language import count_words
 from app.services.portrait_service import export_picture, import_picture
+from app.services.scene_picture_service import export_scene_pictures, import_scene_pictures
 
 logger = get_logger(__name__)
 
@@ -96,6 +97,7 @@ class ImportExportService:
             "narrative_perspective": project.narrative_perspective,
             "character_count": project.character_count,
             "outline_mode": project.outline_mode,
+            "picture_style": project.picture_style,
             "user_id": project.user_id,
             "created_at": project.created_at.isoformat() if project.created_at else None,
         }
@@ -167,6 +169,7 @@ class ImportExportService:
             export_time=datetime.utcnow().isoformat(),
             project=project_data,
             chapters=chapters,
+            scene_pictures=await export_scene_pictures(project_id, db),
             characters=characters,
             outlines=outlines,
             relationships=relationships,
@@ -741,6 +744,7 @@ class ImportExportService:
                 narrative_perspective=project_data.get("narrative_perspective"),
                 character_count=project_data.get("character_count"),
                 outline_mode=project_data.get("outline_mode", "one-to-many"),  # ✅ 导入大纲模式，默认为一对多
+                picture_style=project_data.get("picture_style"),
                 current_words=project_data.get("current_words", 0),  # 保留原项目的字数
                 wizard_step=4,  # 导入的项目设置为向导完成状态
                 wizard_status="completed"  # 标记向导已完成
@@ -772,6 +776,11 @@ class ImportExportService:
             if chapters_count:
                 new_project.current_words = sum(count_words(ch.get("content")) for ch in data["chapters"])
             logger.info(f"导入章节数: {chapters_count}")
+
+            await db.flush()
+            unreadable = await import_scene_pictures(new_project.id, data.get("scene_pictures", []), char_mapping, db)
+            if unreadable:
+                warnings.append(f"{unreadable} 张场景图像无法读取，已忽略")
             
             # 导入关系
             relationships_count = await ImportExportService._import_relationships(

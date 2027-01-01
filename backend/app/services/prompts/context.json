@@ -1350,5 +1350,45 @@
   "神态：{0}": {
     "vi-VN": "Thần thái: {0}",
     "en-US": "Demeanor: {0}"
+  },
+  "半写实小说插画，笔触柔和，光线柔和": {
+    "vi-VN": "Tranh minh họa tiểu thuyết bán tả thực, nét cọ mềm, ánh sáng dịu",
+    "en-US": "Semi-realistic novel illustration, soft brushwork, soft light"
+  },
+  "日本动漫插画，线条清晰，平涂上色，色彩明快": {
+    "vi-VN": "Tranh anime Nhật Bản, nét viền rõ, tô màu phẳng, màu sắc tươi sáng",
+    "en-US": "Japanese anime illustration, clean outlines, flat colors, bright palette"
+  },
+  "彩色漫画，轮廓线粗重，阴影强烈，色彩鲜艳": {
+    "vi-VN": "Tranh truyện màu, nét viền đậm, bóng đổ mạnh, màu rực rỡ",
+    "en-US": "Color comic art, bold outlines, strong shadows, vivid colors"
+  },
+  "水彩画，颜色在白纸上轻轻晕染，线条纤细": {
+    "vi-VN": "Tranh màu nước, màu loang nhẹ trên giấy trắng, đường nét mảnh",
+    "en-US": "Watercolor, soft washes on white paper, fine lines"
+  },
+  "水墨画，墨色在宣纸上晕开，用色极少，大量留白": {
+    "vi-VN": "Tranh thủy mặc, mực đen loang trên giấy dó, rất ít màu, nhiều khoảng trắng",
+    "en-US": "Ink wash painting, black ink spreading on rice paper, very little color, much empty space"
+  },
+  "古典油画，笔触厚重，明暗对比强烈，色调温暖深沉": {
+    "vi-VN": "Tranh sơn dầu cổ điển, nét cọ dày, ánh sáng tương phản, màu trầm ấm",
+    "en-US": "Classical oil painting, thick brushstrokes, strong contrast of light, warm deep colors"
+  },
+  "写实电影剧照，自然光，浅景深": {
+    "vi-VN": "Ảnh chụp điện ảnh chân thực, ánh sáng tự nhiên, độ sâu trường ảnh nông",
+    "en-US": "Realistic film still, natural light, shallow depth of field"
+  },
+  "图{0}是{1}。": {
+    "vi-VN": "Ảnh {0} là {1}.",
+    "en-US": "Picture {0} is {1}."
+  },
+  "图{0}是{1}的场所。": {
+    "vi-VN": "Ảnh {0} là nơi hoạt động của {1}.",
+    "en-US": "Picture {0} is the place of {1}."
+  },
+  "保持{0}的面部、发型、肤色和服装不变。": {
+    "vi-VN": "Giữ nguyên khuôn mặt, kiểu tóc, màu da và trang phục của {0}.",
+    "en-US": "Keep the face, hairstyle, skin color and clothes of {0}."
   }
 }

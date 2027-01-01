@@ -82,6 +82,7 @@ class CharacterResponse(CharacterBase):
     id: str
     project_id: str
     avatar_url: Optional[str] = None
+    avatar_uploaded: bool = False
     created_at: datetime
     updated_at: datetime
     

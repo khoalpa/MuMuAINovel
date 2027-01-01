@@ -3,7 +3,7 @@ import { progressText } from '../i18n/progress';
 import { displayText, t, joinList } from '../i18n/runtime';
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { List, Button, Modal, Form, Input, Select, message, Empty, Space, Badge, Tag, Card, InputNumber, Alert, Radio, Descriptions, Collapse, Popconfirm, Pagination, theme } from 'antd';
-import { EditOutlined, FileTextOutlined, ThunderboltOutlined, LockOutlined, DownloadOutlined, SettingOutlined, FundOutlined, SyncOutlined, CheckCircleOutlined, CloseCircleOutlined, RocketOutlined, StopOutlined, InfoCircleOutlined, CaretRightOutlined, DeleteOutlined, BookOutlined, FormOutlined, PlusOutlined, ReadOutlined } from '@ant-design/icons';
+import { EditOutlined, FileTextOutlined, ThunderboltOutlined, LockOutlined, DownloadOutlined, SettingOutlined, FundOutlined, SyncOutlined, CheckCircleOutlined, CloseCircleOutlined, RocketOutlined, StopOutlined, InfoCircleOutlined, CaretRightOutlined, DeleteOutlined, BookOutlined, FormOutlined, PictureOutlined, PlusOutlined, ReadOutlined } from '@ant-design/icons';
 import { useStore } from '../store';
 import { eventBus, EventNames } from '../store/eventBus';
 import { useChapterSync } from '../store/hooks';
@@ -15,6 +15,7 @@ import ChapterAnalysis from '../components/ChapterAnalysis';
 import ExpansionPlanEditor from '../components/ExpansionPlanEditor';
 import { SSELoadingOverlay } from '../components/SSELoadingOverlay';
 import ChapterReader from '../components/ChapterReader';
+import { ScenePictureModal } from '../components/ScenePictureModal';
 import PartialRegenerateToolbar from '../components/PartialRegenerateToolbar';
 import PartialRegenerateModal from '../components/PartialRegenerateModal';
 
@@ -93,6 +94,7 @@ export default function Chapters() {
   // 阅读器状态
   const [readerVisible, setReaderVisible] = useState(false);
   const [readingChapter, setReadingChapter] = useState<Chapter | null>(null);
+  const [sceneChapterId, setSceneChapterId] = useState<string | null>(null);
 
   // 规划编辑状态
   const [planEditorVisible, setPlanEditorVisible] = useState(false);
@@ -2134,6 +2136,14 @@ export default function Chapters() {
                   })(),
                   <Button
                     type="text"
+                    icon={<PictureOutlined />}
+                    onClick={() => setSceneChapterId(item.id)}
+                    title="绘制本章的场景图像"
+                  >
+                    场景图
+                  </Button>,
+                  <Button
+                    type="text"
                     icon={<SettingOutlined />}
                     onClick={() => handleOpenModal(item.id)}
                   >
@@ -2149,10 +2159,11 @@ export default function Chapters() {
                         display: 'flex',
                         flexDirection: isMobile ? 'column' : 'row',
                         alignItems: isMobile ? 'flex-start' : 'center',
-                        gap: isMobile ? 6 : 12,
+                        flexWrap: isMobile ? 'nowrap' : 'wrap',
+                        gap: isMobile ? 6 : '6px 12px',
                         width: '100%'
                       }}>
-                        <span style={{ fontSize: isMobile ? 14 : 16, fontWeight: 500, flexShrink: 0 }}>
+                        <span style={{ fontSize: isMobile ? 14 : 16, fontWeight: 500 }}>
                           {`第${item.chapter_number}章: ${item.title}`}
                         </span>
                         <Space wrap size={isMobile ? 4 : 8}>
@@ -2217,6 +2228,13 @@ export default function Chapters() {
                           />
                         );
                       })()}
+                      <Button
+                        type="text"
+                        icon={<PictureOutlined />}
+                        onClick={() => setSceneChapterId(item.id)}
+                        size="small"
+                        title="场景图像"
+                      />
                       <Button
                         type="text"
                         icon={<SettingOutlined />}
@@ -2320,6 +2338,14 @@ export default function Chapters() {
                         })(),
                         <Button
                           type="text"
+                          icon={<PictureOutlined />}
+                          onClick={() => setSceneChapterId(item.id)}
+                          title="绘制本章的场景图像"
+                        >
+                          场景图
+                        </Button>,
+                        <Button
+                          type="text"
                           icon={<SettingOutlined />}
                           onClick={() => handleOpenModal(item.id)}
                         >
@@ -2354,10 +2380,11 @@ export default function Chapters() {
                               display: 'flex',
                               flexDirection: isMobile ? 'column' : 'row',
                               alignItems: isMobile ? 'flex-start' : 'center',
-                              gap: isMobile ? 6 : 12,
+                              flexWrap: isMobile ? 'nowrap' : 'wrap',
+                              gap: isMobile ? 6 : '6px 12px',
                               width: '100%'
                             }}>
-                              <span style={{ fontSize: isMobile ? 14 : 16, fontWeight: 500, flexShrink: 0 }}>
+                              <span style={{ fontSize: isMobile ? 14 : 16, fontWeight: 500 }}>
                                 {`第${item.chapter_number}章: ${item.title}`}
                               </span>
                               <Space wrap size={isMobile ? 4 : 8}>
@@ -2442,6 +2469,13 @@ export default function Chapters() {
                                 />
                               );
                             })()}
+                            <Button
+                              type="text"
+                              icon={<PictureOutlined />}
+                              onClick={() => setSceneChapterId(item.id)}
+                              size="small"
+                              title="场景图像"
+                            />
                             <Button
                               type="text"
                               icon={<SettingOutlined />}
@@ -3134,6 +3168,12 @@ export default function Chapters() {
           onChapterChange={handleReaderChapterChange}
         />
       )}
+
+      <ScenePictureModal
+        projectId={currentProject.id}
+        chapter={chapters.find(chapter => chapter.id === sceneChapterId) ?? null}
+        onClose={() => setSceneChapterId(null)}
+      />
 
       {/* 局部重写弹窗 */}
       {editingId && (

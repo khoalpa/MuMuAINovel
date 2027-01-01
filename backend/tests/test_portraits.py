@@ -1,5 +1,6 @@
-"""Pictures of characters and organizations: the prompt, the background task, the API and import/export."""
+"""Pictures of characters, organizations and scenes: the prompt, the background task, the API and import/export."""
 import base64
+import json
 import tempfile
 import unittest
 from io import BytesIO
@@ -13,17 +14,21 @@ from PIL import Image
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 import app.database as database  # Initialize model metadata in application startup order.
-from app.api import character_portraits, characters, projects
+from app.api import character_portraits, characters, projects, scene_pictures
 from app.models.background_task import BackgroundTask
+from app.models.chapter import Chapter
 from app.models.character import Character
+from app.models.outline import Outline
 from app.models.project import Project
+from app.models.scene_picture import ScenePicture
 from app.models.settings import Settings
 from app.services import background_task_service as task_module
 from app.services import cover_generation_service as cover_module
-from app.services import portrait_service
+from app.services import portrait_service, scene_picture_service
 from app.services.cover_providers.gemini_cover_provider import GeminiCoverProvider
 from app.services.cover_providers.grok_cover_provider import GrokCoverProvider
 from app.services.cover_providers.local_cover_provider import UNAVAILABLE, LocalCoverProvider
+from app.services.book_import_service import BookImportService
 from app.services.import_export_service import ImportExportService
 from app.services.prompt_language import language
 from app.services.prompt_service import PromptService
@@ -46,7 +51,7 @@ class PromptTests(unittest.IsolatedAsyncioTestCase):
     async def description(self, character, locale="vi-VN"):
         token = language.set(locale)
         try:
-            return (await PromptService.build_portrait_prompt(character)).split("\n\n", 1)[1]
+            return (await PromptService.build_portrait_prompt(character, style="Tranh")).split("\n\n", 1)[1]
         finally:
             language.reset(token)
 
@@ -74,7 +79,8 @@ class PromptTests(unittest.IsolatedAsyncioTestCase):
 
 class ProviderTests(unittest.IsolatedAsyncioTestCase):
     def test_grok_asks_for_the_right_shape(self):
-        for size, ratio, shape in (((1024, 1536), "2:3", "vertical"), ((1024, 1024), "1:1", "square")):
+        for size, ratio, shape in (((1024, 1536), "2:3", "vertical"), ((1024, 1024), "1:1", "square"),
+                                   ((1248, 832), "3:2", "horizontal")):
             width, height = size
             self.assertEqual(GrokCoverProvider._get_aspect_ratio(width=width, height=height), ratio)
             self.assertIn(shape, GrokCoverProvider._adapt_prompt(prompt="x", width=width, height=height))
@@ -94,8 +100,41 @@ class ProviderTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("cover", sent[0])
         self.assertIn("1024x1024", sent[0])
 
+    async def test_reference_pictures_in_each_format(self):
+        sent = []
+        data = base64.b64encode(picture()).decode()
 
-class AppTests(unittest.IsolatedAsyncioTestCase):
+        def answer(request):
+            sent.append(request)
+            return httpx.Response(200, json={
+                "candidates": [{"content": {"parts": [{"inlineData": {"mimeType": "image/png", "data": data}}]}}],
+                "data": [{"b64_json": data}],
+            })
+
+        client = httpx.AsyncClient
+        with patch("httpx.AsyncClient", lambda **options: client(transport=httpx.MockTransport(answer), **options)):
+            for provider in (GeminiCoverProvider("k", "https://example.com"), GrokCoverProvider("k", "https://example.com"),
+                             LocalCoverProvider("http://sd")):
+                for references in ([b"A1"], [b"A1", b"B2"]):
+                    result = await provider.generate_cover(
+                        prompt="Linh", model="m", width=1248, height=832, references=references)
+                    self.assertEqual(result["content"], picture())
+        first, second = (base64.b64encode(item).decode() for item in (b"A1", b"B2"))
+        gemini = json.loads(sent[1].content)
+        self.assertEqual([part["inlineData"]["data"] for part in gemini["contents"][0]["parts"][1:]], [first, second])
+        self.assertEqual(gemini["generationConfig"]["imageConfig"], {"aspectRatio": "3:2"})
+        one, two = json.loads(sent[2].content), json.loads(sent[3].content)
+        self.assertEqual({str(request.url) for request in sent[2:4]}, {"https://example.com/images/edits"})
+        self.assertEqual((one["image"], one["aspect_ratio"]), ({"url": f"data:image/jpeg;base64,{first}"}, "3:2"))
+        self.assertNotIn("images", one)
+        self.assertEqual([item["url"][-4:] for item in two["images"]], [first[-4:], second[-4:]])
+        self.assertIn("Picture 1 is <IMAGE_0>. Picture 2 is <IMAGE_1>.", two["prompt"])
+        self.assertEqual(str(sent[5].url), "http://sd/images/edits")
+        body = sent[5].read()
+        self.assertEqual((body.count(b'name="image[]"'), b"A1" in body, b"B2" in body, b"1248x832" in body), (2, True, True, True))
+
+
+class AppCase(unittest.IsolatedAsyncioTestCase):
     """The real API, task and database, with only the image model replaced."""
 
     async def asyncSetUp(self):
@@ -107,14 +146,16 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
         async with self.engine.begin() as connection:
             await connection.run_sync(database.Base.metadata.create_all)
         self.sessions = async_sessionmaker(self.engine, class_=AsyncSession, expire_on_commit=False)
-        self.prompts, self.answers, self.user = [], [], "u1"
+        self.prompts, self.references, self.answers, self.user = [], [], [], "u1"
+        self.size = (1024, 1024)
 
         async def engine(_):
             return self.engine
 
-        async def paint(_, *, prompt, model, width, height):
+        async def paint(_, *, prompt, model, width, height, references=()):
             self.prompts.append(prompt)
-            self.assertEqual((model, width, height), ("flux", 1024, 1024))
+            self.references.append(references)
+            self.assertEqual((model, width, height), ("flux", *self.size))
             answer = self.answers.pop(0) if self.answers else picture()
             if callable(answer):
                 answer = await answer()
@@ -125,9 +166,12 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
         self.tasks = task_module.BackgroundTaskService()
         for patcher in (
             patch.object(portrait_service, "STORAGE_DIR", folder / "portraits"),
+            patch.object(scene_picture_service, "STORAGE_DIR", folder / "scenes"),
             patch.object(portrait_service, "get_engine", engine),
+            patch.object(scene_picture_service, "get_engine", engine),
             patch.object(task_module, "get_engine", engine),
             patch.object(character_portraits, "background_task_service", self.tasks),
+            patch.object(scene_pictures, "background_task_service", self.tasks),
             patch.object(cover_module, "validate_ai_http_url", lambda url: url),
             patch.object(LocalCoverProvider, "generate_cover", paint),
             patch.object(projects.memory_service, "delete_project_memories", AsyncMock()),
@@ -163,7 +207,7 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
             async with self.sessions() as db:
                 yield db
 
-        for module in (characters, character_portraits, projects):
+        for module in (characters, character_portraits, scene_pictures, projects):
             application.include_router(module.router, prefix="/api")
         application.dependency_overrides[database.get_db] = session
         self.client = httpx.AsyncClient(transport=httpx.ASGITransport(app=application), base_url="http://test")
@@ -171,7 +215,7 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
 
     async def start(self, path, body, status=200):
         """Send a request that starts a task, and wait for the queue to finish it."""
-        response = await self.client.post(f"/api/characters/{path}", json=body)
+        response = await self.client.post(path if path.startswith("/") else f"/api/characters/{path}", json=body)
         self.assertEqual(response.status_code, status, response.text)
         if status != 200:
             return response.json()["detail"]
@@ -185,6 +229,13 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
     def files(self):
         return sorted(path.name for path in portrait_service.STORAGE_DIR.glob("*"))
 
+    async def upload(self, key, content, status=200):
+        response = await self.client.post(f"/api/characters/{key}/portrait/file", files={"file": ("a.png", content)})
+        self.assertEqual(response.status_code, status, response.text)
+        return response.json()
+
+
+class AppTests(AppCase):
     async def test_drawing_one_picture(self):
         default = (await self.client.get("/api/characters/linh/portrait/prompt")).json()
         self.assertEqual(default["prompt"], default["default_prompt"])
@@ -221,7 +272,7 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.files(), ["hoi.jpg", "linh.jpg", "mai.jpg"])
         self.assertIn("vắng người", self.prompts[2], "organizations come last and show a place")
         self.assertEqual((await self.row(Character, "tu")).avatar_url, "https://example.com/tu.png")
-        self.assertEqual(await self.start("portraits/batch", {"project_id": "p1"}, 400), "所有角色和组织都已有图像")
+        self.assertEqual(await self.start("portraits/batch", {"project_id": "p1"}, 400), "没有需要绘制的图像")
         # Queued before the pictures existed: nothing is drawn twice.
         await portrait_service.draw_pictures(task.id, "u1", ["linh", "gone"], missing_only=True)
         self.assertEqual(len(self.prompts), 3)
@@ -288,10 +339,12 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
         for user, status in (("u2", 404), (None, 401)):
             self.user = user
             for method, path in (("GET", "linh/portrait"), ("GET", "linh/portrait/prompt"), ("POST", "linh/portrait"),
-                                 ("DELETE", "linh/portrait"), ("POST", "portraits/batch")):
-                body = {"project_id": "p1"} if method == "POST" else None
+                                 ("DELETE", "linh/portrait"), ("POST", "portraits/batch"),
+                                 ("GET", "portraits/style?project_id=p1"), ("PUT", "portraits/style")):
+                body = {"project_id": "p1"} if method in ("POST", "PUT") else None
                 response = await self.client.request(method, f"/api/characters/{path}", json=body)
                 self.assertEqual(response.status_code, status, f"{user} {method} {path}")
+            await self.upload("mai", picture(), status)
         self.assertEqual(self.files(), ["linh.jpg"])
 
     async def test_deleting_removes_the_files(self):
@@ -320,6 +373,232 @@ class AppTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(copy.avatar_url.startswith(f"/api/characters/{copy.id}/portrait?v="))
         self.assertEqual(len(self.files()), 3)
         self.assertEqual((await self.row(Character, copies["Tú"])).avatar_url, "https://example.com/tu.png")
+
+    async def test_the_style_of_a_project(self):
+        style = (await self.client.get("/api/characters/portraits/style?project_id=p1")).json()
+        default = style["presets"][0]
+        self.assertEqual((style["style"], default["key"]), (None, "default"))
+        self.assertIn("bán tả thực", default["style"])
+        self.assertEqual(len({item["style"] for item in style["presets"]}), 7)
+        prompt = (await self.client.get("/api/characters/linh/portrait/prompt")).json()["prompt"]
+        self.assertTrue(prompt.startswith(default["style"] + ", không có chữ"), prompt)
+        await self.start("linh/portrait", {"prompt": prompt + "\nđội nón lá"})
+
+        async def choose(text):
+            response = await self.client.put("/api/characters/portraits/style", json={"project_id": "p1", "style": text})
+            self.assertEqual(response.status_code, 200)
+            return (await self.client.get("/api/characters/portraits/style?project_id=p1")).json()["style"]
+
+        self.assertEqual(await choose("  Tranh màu nước "), "Tranh màu nước")
+        for key, ending in (("linh", "đội nón lá"), ("hoi", "Nhà gỗ")):
+            text = (await self.client.get(f"/api/characters/{key}/portrait/prompt")).json()["prompt"]
+            self.assertTrue(text.startswith("Tranh màu nước, không có chữ") and text.endswith(ending), text)
+        other = (await self.client.get("/api/characters/portraits/style?project_id=p2")).json()
+        self.assertIsNone(other["style"], "only this project changes")
+        self.assertIsNone(await choose(" "))
+        self.assertTrue((await self.row(Character, "linh")).avatar_prompt.startswith(default["style"]))
+
+    async def test_uploaded_pictures(self):
+        photo = Image.new("RGB", (1200, 600), "red")
+        exif = Image.Exif()
+        exif[274] = 6  # taken with the phone held upright
+        buffer = BytesIO()
+        photo.save(buffer, "JPEG", exif=exif)
+        await self.upload("linh", buffer.getvalue())
+        linh = (await self.client.get("/api/characters/linh")).json()
+        self.assertTrue(linh["avatar_uploaded"])
+        with Image.open(BytesIO((await self.client.get(linh["avatar_url"])).content)) as image:
+            self.assertEqual(image.size, (512, 1024))
+
+        for content, reason in ((b"GIF89a", "无法读取图像"), (b"<svg/>", "无法读取图像"), (b"", "无法读取图像")):
+            self.assertIn(reason, (await self.upload("linh", content, 400))["detail"])
+        with patch.object(character_portraits, "MAX_UPLOAD", 10):
+            await self.upload("linh", picture(), 413)
+        self.assertEqual((await self.row(Character, "linh")).avatar_url, linh["avatar_url"], "the old one stays")
+
+        # Drawing on request replaces it, deleting forgets it.
+        await self.start("linh/portrait", {})
+        self.assertFalse((await self.row(Character, "linh")).avatar_uploaded)
+        await self.upload("linh", picture())
+        await self.client.delete("/api/characters/linh/portrait")
+        self.assertFalse((await self.row(Character, "linh")).avatar_uploaded)
+
+    async def test_redrawing_keeps_uploaded_and_linked_pictures(self):
+        body = {"project_id": "p1", "redraw": True}
+        self.assertEqual(await self.start("portraits/batch", body, 400), "没有需要绘制的图像")
+        await self.upload("linh", picture())
+        await self.start("mai/portrait", {})
+        await self.start("hoi/portrait", {})
+        before = {key: (await self.row(Character, key)).avatar_url for key in ("linh", "tu", "mai", "hoi")}
+
+        async def upload_both():  # while the first picture of the batch is being drawn
+            await self.upload("mai", picture())
+            await self.upload("hoi", picture())
+            return picture()
+
+        self.prompts, self.answers = [], [upload_both]
+        task = await self.start("portraits/batch", body)
+        self.assertEqual((task.status, task.status_message, len(self.prompts)), ("completed", "已绘制 0 张图像", 1))
+        after = {key: await self.row(Character, key) for key in before}
+        self.assertEqual([key for key in before if after[key].avatar_url == before[key]], ["linh", "tu"])
+        self.assertTrue(after["mai"].avatar_uploaded and after["hoi"].avatar_uploaded)
+
+        await self.start("hoi/portrait", {})
+        self.assertEqual((await self.start("portraits/batch", body)).status_message, "已绘制 1 张图像")
+
+
+class SceneTests(AppCase):
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
+        self.size = (1248, 832)
+        plan = {"scenes": [{"location": "Bến sông.", "characters": ["Linh", "Mai"], "purpose": "chia tay"}, {"location": ""}, 5]}
+        async with self.sessions() as db:
+            db.add_all([
+                Outline(id="o1", project_id="p1", title="Một", order_index=1, structure=json.dumps({"scenes": ["Linh thả đèn", " "]})),
+                Outline(id="o2", project_id="p1", title="Hai", order_index=9, structure="không phải JSON"),
+                Chapter(id="c1", project_id="p1", title="Chương một", chapter_number=1),
+                Chapter(id="c2", project_id="p1", title="Chương hai", chapter_number=2, outline_id="o1", expansion_plan=json.dumps(plan)),
+                Chapter(id="c3", project_id="p1", title="Chương ba", chapter_number=3, outline_id="o2"),
+                Chapter(id="other", project_id="p2", title="Truyện khác", chapter_number=1),
+            ])
+            await db.commit()
+
+    async def scenes(self, project="p1"):
+        return (await self.client.get(f"/api/scene-pictures?project_id={project}")).json()
+
+    async def draw(self, text="Linh thả đèn", people=(), chapter="c1", status=200):
+        return await self.start("/api/scene-pictures", {
+            "project_id": "p1", "chapter_id": chapter, "character_ids": list(people), "description": text}, status)
+
+    def scene_files(self):
+        return sorted(path.stem for path in scene_picture_service.STORAGE_DIR.rglob("*.*"))
+
+    async def test_scenes_come_from_the_plan_or_the_outline(self):
+        for chapter, expected in (("c1", ["Linh thả đèn"]), ("c2", ["Bến sông. Linh, Mai. chia tay", "5"]), ("c3", []), ("other", [])):
+            response = await self.client.get(f"/api/scene-pictures/suggestions?chapter_id={chapter}")
+            self.assertEqual((response.status_code, response.json()), (200, expected), chapter)
+
+    async def test_drawing_a_scene(self):
+        await self.upload("linh", picture(size=(900, 900)))
+        await self.upload("hoi", picture(size=(300, 200)))
+        self.answers = [picture(size=(1248, 832))]
+        # Mai has no picture, Tú one at another address: both are described.
+        task = await self.draw("  Linh thả đèn {1} ", ["hoi", "mai", "linh", "tu"])
+        self.assertEqual((task.status, task.status_message), ("completed", "场景图像已绘制"))
+        prompt = self.prompts[0]
+        self.assertIn("bán tả thực", prompt)
+        self.assertIn("Ảnh 1 là Linh. Ảnh 2 là nơi hoạt động của Hội. Giữ nguyên khuôn mặt, kiểu tóc, màu da và trang phục của Linh.\nMai: ", prompt)
+        self.assertIn("\nMai: Cầm bút\nTú: Tóc ngắn\n\nLinh thả đèn {1}", prompt)
+        sizes = [Image.open(BytesIO(item)).size for item in self.references[0]]
+        self.assertEqual(sizes, [(512, 512), (300, 200)])
+
+        scene, = await self.scenes()
+        self.assertEqual((scene["chapter_id"], scene["character_ids"], scene["description"]),
+                         ("c1", ["linh", "mai", "tu", "hoi"], "Linh thả đèn {1}"))
+        response = await self.client.get(scene["url"])
+        with Image.open(BytesIO(response.content)) as image:
+            self.assertEqual((image.format, image.size), ("JPEG", (1248, 832)))
+        self.assertIn("private", response.headers["cache-control"])
+
+        # Without characters there is nothing to keep, and the newest picture comes first.
+        await self.draw("Bến sông", chapter=None)
+        self.assertNotIn("Giữ nguyên", self.prompts[1])
+        self.assertNotIn("\n\n\n", self.prompts[1])
+        self.assertEqual([item["description"] for item in await self.scenes()], ["Bến sông", "Linh thả đèn {1}"])
+        self.assertEqual((await self.client.delete(f"/api/scene-pictures/{scene['id']}")).status_code, 200)
+        self.assertEqual(self.scene_files(), [item["id"] for item in await self.scenes()])
+
+    async def test_wrong_requests(self):
+        for people, chapter, text, status in (
+            (["linh", "gone"], "c1", "x", 404), (["linh"], "other", "x", 404), ([], "gone", "x", 404), ([], "c1", "  ", 400),
+        ):
+            await self.draw(text, people, chapter, status)
+        for body in ({"description": ""}, {"description": "x" * 2001}, {"description": "x", "character_ids": list("abcde")}):
+            response = await self.client.post("/api/scene-pictures", json={"project_id": "p1", **body})
+            self.assertEqual(response.status_code, 422)
+        self.assertEqual((self.prompts, await self.scenes()), ([], []))
+
+    async def test_failures_and_deletions_leave_nothing_behind(self):
+        self.answers = [HTTPException(503, UNAVAILABLE), b"not a picture"]
+        for reason in (UNAVAILABLE, "cannot identify"):
+            task = await self.draw()
+            self.assertEqual(task.status, "failed")
+            self.assertIn(reason, task.error_message)
+        self.assertEqual((self.scene_files(), await self.scenes()), ([], []))
+
+        async def delete_project():
+            self.assertEqual((await self.client.delete("/api/projects/p1")).status_code, 200)
+            return picture()
+
+        await self.draw()
+        self.assertEqual(len(self.scene_files()), 1)
+        self.answers = [delete_project]
+        await self.draw()
+        self.assertEqual(self.scene_files(), [])
+        async with self.sessions() as db:
+            self.assertIsNone((await db.execute(ScenePicture.__table__.select())).first())
+
+    async def test_importing_a_book_over_a_project_removes_its_scenes(self):
+        await self.upload("linh", picture())
+        await self.draw()
+        async with self.sessions() as db:
+            await BookImportService()._clear_project_data(db=db, project_id="p1")
+            await db.rollback()
+        self.assertEqual((len(self.scene_files()), len(await self.scenes()), self.files()), (1, 1, ["linh.jpg"]))
+        async with self.sessions() as db:
+            await BookImportService()._clear_project_data(db=db, project_id="p1")
+            await db.commit()
+        self.assertEqual((self.scene_files(), await self.scenes(), self.files()), ([], [], []))
+
+    async def test_a_scene_outlives_its_chapter(self):
+        async def delete_chapter():
+            async with self.sessions() as db:
+                await db.delete(await db.get(Chapter, "c1"))
+                await db.commit()
+            return picture()
+
+        self.answers = [delete_chapter]
+        self.assertEqual((await self.draw()).status, "completed")
+        scene, = await self.scenes()
+        self.assertIsNone(scene["chapter_id"])
+
+    async def test_other_users_see_nothing(self):
+        await self.draw()
+        scene, = await self.scenes()
+        for user, status in (("u2", 404), (None, 401)):
+            self.user = user
+            for method, path in (("GET", "?project_id=p1"), ("GET", "/suggestions?chapter_id=c1"), ("POST", ""),
+                                 ("GET", f"/{scene['id']}/image"), ("DELETE", f"/{scene['id']}")):
+                body = {"project_id": "p1", "description": "x"} if method == "POST" else None
+                response = await self.client.request(method, f"/api/scene-pictures{path}", json=body)
+                self.assertEqual(response.status_code, status, f"{user} {method} {path}")
+        self.assertEqual(len(self.scene_files()), 1)
+
+    async def test_export_and_import_of_a_project(self):
+        await self.upload("linh", picture())
+        await self.client.put("/api/characters/portraits/style", json={"project_id": "p1", "style": "Tranh màu nước"})
+        await self.draw("Một", ["linh"], "c2")
+        await self.draw("Hai", chapter=None)
+        response = await self.client.post("/api/projects/p1/export-data", json={})
+        self.assertEqual(response.status_code, 200, response.text)
+        data = response.json()
+        self.assertEqual([item["description"] for item in data["scene_pictures"]], ["Một", "Hai"])
+        data["scene_pictures"].append({"description": "Hỏng", "image": "AAAA"})
+        response = await self.client.post(
+            "/api/projects/import", files={"file": ("a.json", json.dumps(data).encode(), "application/json")})
+        self.assertEqual(response.status_code, 200, response.text)
+        result = response.json()
+        self.assertIn("1 张场景图像无法读取，已忽略", result["warnings"])
+        copy = result["project_id"]
+        self.assertEqual((await self.row(Project, copy)).picture_style, "Tranh màu nước")
+        newest, oldest = await self.scenes(copy)
+        self.assertEqual((newest["description"], newest["chapter_id"], newest["character_ids"]), ("Hai", None, []))
+        chapter = await self.row(Chapter, oldest["chapter_id"])
+        person, = oldest["character_ids"]
+        person = await self.row(Character, person)
+        self.assertEqual((chapter.project_id, chapter.title), (copy, "Chương hai"))
+        self.assertEqual((person.project_id, person.name, person.avatar_uploaded), (copy, "Linh", True))
+        self.assertEqual((await self.client.get(oldest["url"])).status_code, 200)
 
 
 if __name__ == "__main__":

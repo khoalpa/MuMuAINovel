@@ -38,6 +38,7 @@ class Project(Base):
     cover_prompt = Column(Text, comment="最近一次生成封面使用的提示词")
     cover_status = Column(String(20), default="none", nullable=False, comment="封面状态: none/generating/ready/failed")
     cover_error = Column(Text, comment="最近一次封面生成失败原因")
+    picture_style = Column(Text, comment="角色和场景图像的画风，为空时使用默认画风")
     cover_updated_at = Column(DateTime, comment="最近一次封面生成成功时间")
     
     created_at = Column(DateTime, server_default=func.now(), comment="创建时间")

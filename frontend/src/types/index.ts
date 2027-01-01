@@ -405,6 +405,7 @@ export interface Character {
   organization_members?: string;
   traits?: string;
   avatar_url?: string;
+  avatar_uploaded?: boolean;
   // 组织扩展字段（从Organization表关联）
   power_level?: number;
   location?: string;

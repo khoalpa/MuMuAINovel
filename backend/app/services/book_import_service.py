@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any, Dict, Optional
 
 from fastapi import HTTPException
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, event, func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.api.common import verify_project_access
@@ -21,7 +21,9 @@ from app.database import get_engine
 from app.logger import get_logger
 from app.services.career_data import clean_career_system
 from app.services.json_helper import as_text
+from app.models.scene_picture import ScenePicture
 from app.services.portrait_service import delete_pictures
+from app.services.scene_picture_service import delete_project_pictures
 from app.services.prompt_language import clip, count_words, localized, premise, tr
 from app.models.chapter import Chapter
 from app.models.character import Character
@@ -716,6 +718,7 @@ class BookImportService:
 
     async def _clear_project_data(self, *, db: AsyncSession, project_id: str) -> None:
         await db.execute(delete(Foreshadow).where(Foreshadow.project_id == project_id))
+        await db.execute(delete(ScenePicture).where(ScenePicture.project_id == project_id))
         await db.execute(delete(Chapter).where(Chapter.project_id == project_id))
         await db.execute(delete(Outline).where(Outline.project_id == project_id))
 
@@ -729,7 +732,13 @@ class BookImportService:
         await db.execute(delete(CharacterCareer).where(CharacterCareer.character_id.in_(char_ids)))
         await db.execute(delete(Career).where(Career.project_id == project_id))
         await db.execute(delete(Character).where(Character.project_id == project_id))
-        delete_pictures(char_ids)
+
+        def delete_files(_):
+            delete_pictures(char_ids)
+            delete_project_pictures(project_id)
+
+        # Not yet: a failed import is rolled back, and the characters and scenes still need their pictures.
+        event.listen(db.sync_session, "after_commit", delete_files, once=True)
 
     async def _ensure_project_default_style(self, *, db: AsyncSession, project_id: str) -> None:
         """确保项目存在默认写作风格（缺失时自动设置为首个全局预设风格）。"""

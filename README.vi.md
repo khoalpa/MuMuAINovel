@@ -85,7 +85,11 @@ Lần đầu tải khoảng 9 GB: image [stable-diffusion.cpp](https://github.co
 
 Trong **Cài đặt API → Cấu hình mô hình hình ảnh**, bật tạo ảnh bìa và chọn **Stable Diffusion (Local)**; không cần khóa API. Mô hình chỉ vẽ tranh, ứng dụng ghép tên truyện lên bìa bằng phông Playfair Display nên dấu tiếng Việt luôn đúng. Tên có ký tự phông không hỗ trợ (chữ Hán, emoji) thì để mô hình tự vẽ, có thể sai chữ. Có thể sửa prompt vẽ tranh trong **Quản lý prompt**.
 
-Cùng mô hình này vẽ chân dung nhân vật và khung cảnh tổ chức ở trang **Nhân vật**: từng ảnh bằng biểu tượng bức tranh trên thẻ, hoặc tất cả bằng **Vẽ ảnh còn thiếu**. Ảnh nằm trong `storage/generated_portraits`; hãy sao lưu thư mục này cùng cơ sở dữ liệu.
+Cùng mô hình này vẽ chân dung nhân vật và khung cảnh tổ chức ở trang **Nhân vật**: từng ảnh bằng biểu tượng bức tranh trên thẻ, hoặc tất cả bằng **Vẽ ảnh còn thiếu**. Trong hộp thoại ảnh cũng có nút **Tải ảnh lên** để dùng ảnh của bạn (PNG, JPEG hoặc WebP, tối đa 20 MB). Nút **Phong cách vẽ** chọn phong cách cho cả dự án và có thể vẽ lại các ảnh đã có; ảnh bạn tải lên được giữ nguyên.
+
+Ở trang **Chương**, nút **Ảnh cảnh** vẽ một cảnh với tối đa 4 nhân vật và tổ chức. Nhân vật đã có ảnh được giữ khuôn mặt, kiểu tóc và trang phục, ảnh tổ chức làm bối cảnh; nhân vật chưa có ảnh chỉ được vẽ theo hồ sơ. Với Gemini và Grok, các ảnh này được gửi tới nhà cung cấp để làm mẫu.
+
+Ảnh nằm trong `storage/generated_portraits` và `storage/generated_scenes`; hãy sao lưu hai thư mục này cùng cơ sở dữ liệu. Tệp xuất dự án cũng chứa ảnh, tệp nhập tối đa 200 MB.
 
 `sd-server` không mở cổng ra máy chủ. Nó chỉ chiếm GPU trong lúc vẽ và giải phóng RAM sau 10 phút không dùng. Nếu muốn dùng một `sd-server` khác, sửa địa chỉ API trong cài đặt và thêm tên máy đó vào `ALLOWED_AI_HOSTS`. Địa chỉ của mọi nhà cung cấp ảnh bìa nay đều được kiểm tra SSRF như mô hình văn bản.
 

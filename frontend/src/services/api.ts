@@ -82,6 +82,15 @@ interface MCPPluginSimpleCreate {
   enabled: boolean;
 }
 
+export interface ScenePicture {
+  id: string;
+  chapter_id: string | null;
+  character_ids: string[];
+  description: string;
+  url: string;
+  created_at: string;
+}
+
 export interface PortraitTask {
   task_id: string;
   character_ids: string[];
@@ -671,6 +680,20 @@ export const outlineApi = {
     api.post<unknown, BatchOutlineExpansionResponse>('/outlines/batch-expand', data),
 };
 
+export const scenePictureApi = {
+  list: (projectId: string) =>
+    api.get<unknown, ScenePicture[]>('/scene-pictures', { params: { project_id: projectId } }),
+
+  suggestions: (chapterId: string) =>
+    api.get<unknown, string[]>('/scene-pictures/suggestions', { params: { chapter_id: chapterId } }),
+
+  // Starts a background task that reports its end through the task panel.
+  draw: (data: { project_id: string; chapter_id: string; character_ids: string[]; description: string }) =>
+    api.post<unknown, { task_id: string }>('/scene-pictures', data),
+
+  remove: (id: string) => api.delete(`/scene-pictures/${id}`),
+};
+
 export const characterApi = {
   getCharacters: (projectId: string) =>
     api.get<unknown, { total: number; items: Character[] }>(`/characters/project/${projectId}`).then(res => res.items),
@@ -712,8 +735,22 @@ export const characterApi = {
   drawPortrait: (id: string, prompt: string) =>
     api.post<unknown, PortraitTask>(`/characters/${id}/portrait`, { prompt }),
 
-  drawMissingPortraits: (projectId: string) =>
-    api.post<unknown, PortraitTask>('/characters/portraits/batch', { project_id: projectId }),
+  /** redraw: the pictures that the app has drawn, instead of the missing ones. */
+  drawPortraits: (projectId: string, redraw = false) =>
+    api.post<unknown, PortraitTask>('/characters/portraits/batch', { project_id: projectId, redraw }),
+
+  uploadPortrait: (id: string, file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    return api.post(`/characters/${id}/portrait/file`, formData, { headers: { 'Content-Type': 'multipart/form-data' } });
+  },
+
+  getPictureStyle: (projectId: string) =>
+    api.get<unknown, { style: string | null; presets: { key: string; style: string }[] }>(
+      '/characters/portraits/style', { params: { project_id: projectId } }),
+
+  setPictureStyle: (projectId: string, style: string | null) =>
+    api.put('/characters/portraits/style', { project_id: projectId, style }),
 
   deletePortrait: (id: string) => api.delete(`/characters/${id}/portrait`),
 

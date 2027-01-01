@@ -31,7 +31,9 @@ from app.schemas.import_export import (
 )
 from app.services.import_export_service import ImportExportService
 from app.services.memory_service import memory_service
+from app.models.scene_picture import ScenePicture
 from app.services.portrait_service import delete_pictures
+from app.services.scene_picture_service import delete_project_pictures
 from app.logger import get_logger
 from app.utils.data_consistency import (
     run_full_data_consistency_check,
@@ -41,6 +43,8 @@ from app.utils.data_consistency import (
 
 logger = get_logger(__name__)
 router = APIRouter(prefix="/projects", tags=["项目管理"])
+
+MAX_IMPORT_SIZE = 200 * 1024 * 1024  # an export file holds the pictures, too
 
 
 @router.post("", response_model=ProjectResponse, summary="创建项目")
@@ -307,6 +311,8 @@ async def delete_project(
         )
         logger.debug(f"删除故事记忆数: {story_memories_result.rowcount}")
         
+        await db.execute(delete(ScenePicture).where(ScenePicture.project_id == project_id))
+
         # 9. 删除章节（会级联删除 PlotAnalysis）
         chapters_result = await db.execute(
             delete(Chapter).where(Chapter.project_id == project_id)
@@ -335,6 +341,7 @@ async def delete_project(
         await db.delete(project)
         await db.commit()
         delete_pictures(character_ids)
+        delete_project_pictures(project_id)
         
         logger.info(f"项目删除成功: {project_title}")
         return {"message": "项目及所有关联数据（包括向量数据库）删除成功"}
@@ -697,10 +704,10 @@ async def validate_import_file(
         # 读取文件内容
         content = await file.read()
         
-        # 检查文件大小（50MB限制）
-        max_size = 50 * 1024 * 1024  # 50MB
+        # 检查文件大小（导出文件包含图像）
+        max_size = MAX_IMPORT_SIZE
         if len(content) > max_size:
-            raise HTTPException(status_code=413, detail="文件大小超过50MB限制")
+            raise HTTPException(status_code=413, detail="文件大小超过200MB限制")
         
         # 解析JSON
         try:
@@ -753,9 +760,9 @@ async def import_project(
         content = await file.read()
         
         # 检查文件大小
-        max_size = 50 * 1024 * 1024  # 50MB
+        max_size = MAX_IMPORT_SIZE
         if len(content) > max_size:
-            raise HTTPException(status_code=413, detail="文件大小超过50MB限制")
+            raise HTTPException(status_code=413, detail="文件大小超过200MB限制")
         
         # 解析JSON
         try:

@@ -4,7 +4,7 @@ from __future__ import annotations
 import base64
 import math
 import struct
-from typing import Any
+from typing import Any, Sequence
 
 import httpx
 
@@ -28,12 +28,14 @@ class GrokCoverProvider(BaseCoverProvider):
         model: str,
         width: int,
         height: int,
+        references: Sequence[bytes] = (),
     ) -> CoverGenerationResult:
         result = await self._request_cover(
             prompt=prompt,
             model=model,
             width=width,
             height=height,
+            references=references,
         )
         return self._to_public_result(result)
 
@@ -44,8 +46,9 @@ class GrokCoverProvider(BaseCoverProvider):
         model: str,
         width: int,
         height: int,
+        references: Sequence[bytes] = (),
     ) -> dict[str, Any]:
-        url = f"{self.base_url}/images/generations"
+        url = f"{self.base_url}/images/{'edits' if references else 'generations'}"
         payload: dict[str, Any] = {
             "model": model,
             "prompt": self._adapt_prompt(prompt=prompt, width=width, height=height),
@@ -54,6 +57,13 @@ class GrokCoverProvider(BaseCoverProvider):
             "aspect_ratio": self._get_aspect_ratio(width=width, height=height),
             "resolution": self._get_resolution(width=width, height=height),
         }
+        pictures = [{"url": f"data:image/jpeg;base64,{base64.b64encode(item).decode()}"} for item in references]
+        if len(pictures) == 1:
+            payload["image"] = pictures[0]
+        elif pictures:
+            payload["images"] = pictures
+            # The prompt counts the pictures from 1, the API from 0.
+            payload["prompt"] += " " + " ".join(f"Picture {i + 1} is <IMAGE_{i}>." for i in range(len(pictures)))
 
         headers = {
             "Authorization": f"Bearer {self.api_key}",
@@ -246,10 +256,8 @@ class GrokCoverProvider(BaseCoverProvider):
     @staticmethod
     def _adapt_prompt(*, prompt: str, width: int, height: int) -> str:
         cleaned_prompt = " ".join((prompt or "").split())
-        return (
-            f"{cleaned_prompt} "
-            f"Use a {width}x{height} {'square' if width == height else 'vertical'} composition."
-        ).strip()
+        shape = "square" if width == height else "vertical" if width < height else "horizontal"
+        return f"{cleaned_prompt} Use a {width}x{height} {shape} composition.".strip()
 
     @staticmethod
     def _get_aspect_ratio(*, width: int, height: int) -> str:

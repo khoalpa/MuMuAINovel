@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Alert, Button, Image, Input, Modal, Popconfirm, Space, Spin, Typography, message, theme } from 'antd';
-import { BankOutlined, DeleteOutlined, DownloadOutlined, PictureOutlined, UserOutlined } from '@ant-design/icons';
+import { Alert, Button, Image, Input, Modal, Popconfirm, Space, Spin, Typography, Upload, message, theme } from 'antd';
+import { BankOutlined, DeleteOutlined, DownloadOutlined, PictureOutlined, UploadOutlined, UserOutlined } from '@ant-design/icons';
 import { displayText } from '../i18n/runtime';
 import { characterApi } from '../services/api';
 import type { Character } from '../types';
@@ -11,16 +11,18 @@ interface PortraitModalProps {
   drawing: boolean;
   /** Resolves once the task is queued; the page follows the task itself. */
   onDraw: (character: Character, prompt: string) => Promise<void>;
-  onDeleted: () => void;
+  /** A picture was uploaded or deleted. */
+  onChanged: () => void;
   onClose: () => void;
 }
 
-export const PortraitModal: React.FC<PortraitModalProps> = ({ character, drawing, onDraw, onDeleted, onClose }) => {
+export const PortraitModal: React.FC<PortraitModalProps> = ({ character, drawing, onDraw, onChanged, onClose }) => {
   const { token } = theme.useToken();
   const [prompt, setPrompt] = useState('');
   const [defaultPrompt, setDefaultPrompt] = useState('');
   const [loading, setLoading] = useState(false);
   const [sending, setSending] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const id = character?.id;
 
   useEffect(() => {
@@ -53,12 +55,25 @@ export const PortraitModal: React.FC<PortraitModalProps> = ({ character, drawing
     }
   };
 
+  const upload = async (file: File) => {
+    setUploading(true);
+    try {
+      await characterApi.uploadPortrait(character.id, file);
+      message.success('图像已上传');
+      onChanged();
+    } catch {
+      message.error('上传失败');
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const remove = async () => {
     try {
       await characterApi.deletePortrait(character.id);
       message.success('图像已删除');
       setPrompt(defaultPrompt);
-      onDeleted();
+      onChanged();
     } catch {
       message.error('删除失败');
     }
@@ -74,6 +89,14 @@ export const PortraitModal: React.FC<PortraitModalProps> = ({ character, drawing
       footer={
         <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
           <Space wrap>
+            <Upload
+              accept="image/png,image/jpeg,image/webp"
+              showUploadList={false}
+              disabled={drawing || uploading}
+              beforeUpload={file => { void upload(file); return false; }}
+            >
+              <Button icon={<UploadOutlined />} loading={uploading} disabled={drawing}>上传图像</Button>
+            </Upload>
             {character.avatar_url && (
               <>
                 {/* An imported file can name any address: only link to pictures kept by the app. */}
@@ -93,7 +116,7 @@ export const PortraitModal: React.FC<PortraitModalProps> = ({ character, drawing
             icon={<PictureOutlined />}
             style={{ marginLeft: 'auto' }}
             loading={drawing || sending}
-            disabled={loading || !prompt.trim()}
+            disabled={loading || uploading || !prompt.trim()}
             onClick={() => void draw()}
           >
             {drawing ? '正在绘制...' : character.avatar_url ? '重新绘制' : '绘制图像'}

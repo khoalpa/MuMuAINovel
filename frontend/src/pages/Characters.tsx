@@ -1,12 +1,13 @@
 import { progressText } from '../i18n/progress';
 import { useState, useEffect, useRef } from 'react';
 import { Button, Modal, Form, Input, Select, message, Row, Col, Empty, Tabs, Divider, Typography, Space, InputNumber, Checkbox, theme } from 'antd';
-import { ThunderboltOutlined, UserOutlined, TeamOutlined, PlusOutlined, ExportOutlined, ImportOutlined, DownloadOutlined, PictureOutlined } from '@ant-design/icons';
+import { ThunderboltOutlined, UserOutlined, TeamOutlined, PlusOutlined, ExportOutlined, ImportOutlined, DownloadOutlined, BgColorsOutlined, PictureOutlined } from '@ant-design/icons';
 import { useStore } from '../store';
 import { eventBus, EventNames } from '../store/eventBus';
 import { useCharacterSync } from '../store/hooks';
 import { charactersPageGridConfig } from '../components/CardStyles';
 import { CharacterCard } from '../components/CharacterCard';
+import { PictureStyleModal } from '../components/PictureStyleModal';
 import { PortraitModal } from '../components/PortraitModal';
 import { SSELoadingOverlay } from '../components/SSELoadingOverlay';
 import type { Character, ApiError } from '../types';
@@ -118,6 +119,7 @@ export default function Characters() {
   const [selectedCharacters, setSelectedCharacters] = useState<string[]>([]);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [portraitId, setPortraitId] = useState<string | null>(null);
+  const [isStyleOpen, setIsStyleOpen] = useState(false);
   // task -> character -> its picture when the task began: once that changes, the new one is ready
   const [drawingTasks, setDrawingTasks] = useState<Record<string, Record<string, string | undefined>>>({});
   const isDrawing = Object.keys(drawingTasks).length > 0;
@@ -200,7 +202,7 @@ export default function Characters() {
       ),
       okText: '开始绘制',
       cancelText: '取消',
-      onOk: () => followDrawing(characterApi.drawMissingPortraits(currentProject.id)),
+      onOk: () => followDrawing(characterApi.drawPortraits(currentProject.id)),
     });
   };
 
@@ -831,11 +833,14 @@ export default function Characters() {
               </Button>
             )}
           </Space>
-          {withoutPicture.length > 0 && (
-            <Button icon={<PictureOutlined />} size="small" onClick={handleDrawMissing}>
-              {`绘制缺失图像 (${withoutPicture.length})`}
-            </Button>
-          )}
+          <Space wrap>
+            <Button icon={<BgColorsOutlined />} size="small" onClick={() => setIsStyleOpen(true)}>画风</Button>
+            {withoutPicture.length > 0 && (
+              <Button icon={<PictureOutlined />} size="small" onClick={handleDrawMissing}>
+                {`绘制缺失图像 (${withoutPicture.length})`}
+              </Button>
+            )}
+          </Space>
         </div>
       )}
 
@@ -1005,9 +1010,18 @@ export default function Characters() {
         character={characters.find(c => c.id === portraitId) ?? null}
         drawing={!!portraitId && drawingIds.has(portraitId)}
         onDraw={(character, prompt) => followDrawing(characterApi.drawPortrait(character.id, prompt))}
-        onDeleted={() => void refreshCharacters()}
+        onChanged={() => void refreshCharacters()}
         onClose={() => setPortraitId(null)}
       />
+
+      {isStyleOpen && (
+        <PictureStyleModal
+          projectId={currentProject.id}
+          drawnCount={characters.filter(c => c.avatar_url?.startsWith('/api/') && !c.avatar_uploaded).length}
+          onRedraw={() => void followDrawing(characterApi.drawPortraits(currentProject.id, true))}
+          onClose={() => setIsStyleOpen(false)}
+        />
+      )}
 
       <Modal
         title={editingCharacter?.is_organization ? '编辑组织' : '编辑角色'}

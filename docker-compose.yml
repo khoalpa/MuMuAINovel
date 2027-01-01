@@ -91,6 +91,7 @@ services:
       - story_data:/app/data
       - ./storage/generated_covers:/app/storage/generated_covers
       - ./storage/generated_portraits:/app/storage/generated_portraits
+      - ./storage/generated_scenes:/app/storage/generated_scenes
       - ./.env:/app/.env:ro
     environment:
       # 时区配置

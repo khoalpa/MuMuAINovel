@@ -1987,10 +1987,6 @@
     "vi-VN": "Sửa thất bại: {0}",
     "en-US": "The repair failed: {0}"
   },
-  "文件大小超过50MB限制": {
-    "vi-VN": "Tệp vượt quá giới hạn 50 MB",
-    "en-US": "The file is larger than the 50 MB limit"
-  },
   "无效的JSON格式: {0}": {
     "vi-VN": "JSON không hợp lệ: {0}",
     "en-US": "Invalid JSON: {0}"
@@ -4051,10 +4047,6 @@
     "vi-VN": "Đã vẽ {0} ảnh, {1} ảnh lỗi ({2})",
     "en-US": "Pictures drawn: {0}, failed: {1} ({2})"
   },
-  "所有角色和组织都已有图像": {
-    "vi-VN": "Mọi nhân vật và tổ chức đều đã có ảnh",
-    "en-US": "Every character and organization already has a picture"
-  },
   "图像不存在，请重新绘制": {
     "vi-VN": "Không tìm thấy ảnh, hãy vẽ lại",
     "en-US": "The picture was not found, draw it again"
@@ -4694,5 +4686,49 @@
   "分析摘要生成失败": {
     "vi-VN": "Không tạo được tóm tắt phân tích",
     "en-US": "Couldn’t create the analysis summary"
+  },
+  "文件大小超过200MB限制": {
+    "vi-VN": "Tệp vượt quá giới hạn 200MB",
+    "en-US": "The file is larger than the 200 MB limit"
+  },
+  "没有需要绘制的图像": {
+    "vi-VN": "Không có ảnh nào cần vẽ",
+    "en-US": "There are no pictures to draw"
+  },
+  "画风已保存": {
+    "vi-VN": "Đã lưu phong cách vẽ",
+    "en-US": "Picture style saved"
+  },
+  "图像文件不能超过 20MB": {
+    "vi-VN": "Tệp ảnh không được vượt quá 20MB",
+    "en-US": "The picture must not be larger than 20 MB"
+  },
+  "无法读取图像，请使用 PNG、JPEG 或 WebP 文件": {
+    "vi-VN": "Không đọc được ảnh, hãy dùng tệp PNG, JPEG hoặc WebP",
+    "en-US": "The picture could not be read. Use a PNG, JPEG or WebP file"
+  },
+  "图像已上传": {
+    "vi-VN": "Đã tải ảnh lên",
+    "en-US": "Picture uploaded"
+  },
+  "请填写场景描述": {
+    "vi-VN": "Hãy nhập mô tả cảnh",
+    "en-US": "Describe the scene"
+  },
+  "正在绘制场景图像": {
+    "vi-VN": "Đang vẽ ảnh cảnh truyện",
+    "en-US": "Drawing the scene"
+  },
+  "场景图像已绘制": {
+    "vi-VN": "Đã vẽ xong ảnh cảnh truyện",
+    "en-US": "The scene picture is ready"
+  },
+  "{0} 张场景图像无法读取，已忽略": {
+    "vi-VN": "Không đọc được {0} ảnh cảnh truyện nên đã bỏ qua",
+    "en-US": "{0} scene pictures could not be read and were skipped"
+  },
+  "场景图像": {
+    "vi-VN": "ảnh cảnh truyện",
+    "en-US": "scene picture"
   }
 }

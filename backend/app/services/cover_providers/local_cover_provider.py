@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import base64
 import re
+from typing import Sequence
 
 import httpx
 from fastapi import HTTPException
@@ -33,6 +34,7 @@ class LocalCoverProvider(BaseCoverProvider):
         model: str,
         width: int,
         height: int,
+        references: Sequence[bytes] = (),
     ) -> CoverGenerationResult:
         payload = {
             "model": model,
@@ -44,7 +46,14 @@ class LocalCoverProvider(BaseCoverProvider):
         }
         try:
             async with httpx.AsyncClient(timeout=TIMEOUT, trust_env=False) as client:
-                response = await client.post(f"{self.base_url}/images/generations", json=payload)
+                if references:
+                    response = await client.post(
+                        f"{self.base_url}/images/edits",
+                        data={key: str(value) for key, value in payload.items()},
+                        files=[("image[]", (f"{i}.jpg", item, "image/jpeg")) for i, item in enumerate(references)],
+                    )
+                else:
+                    response = await client.post(f"{self.base_url}/images/generations", json=payload)
             response.raise_for_status()
         except httpx.ConnectError as exc:
             raise HTTPException(status_code=503, detail=UNAVAILABLE) from exc

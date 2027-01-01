@@ -2,7 +2,8 @@
 from __future__ import annotations
 
 import base64
-from typing import Any
+import math
+from typing import Any, Sequence
 
 import httpx
 
@@ -26,6 +27,7 @@ class GeminiCoverProvider(BaseCoverProvider):
         model: str,
         width: int,
         height: int,
+        references: Sequence[bytes] = (),
     ) -> CoverGenerationResult:
         url = f"{self.base_url}/models/{model}:generateContent"
         payload: dict[str, Any] = {
@@ -37,12 +39,19 @@ class GeminiCoverProvider(BaseCoverProvider):
                         f"Generate a final image at {width}x{height} pixels. "
                         "Return one final image."
                     )
-                }]
+                }] + [
+                    {"inlineData": {"mimeType": "image/jpeg", "data": base64.b64encode(picture).decode()}}
+                    for picture in references
+                ]
             }],
             "generationConfig": {
                 "temperature": 0.4,
             },
         }
+        if references:
+            # Otherwise the picture gets the shape of a reference.
+            divisor = math.gcd(width, height)
+            payload["generationConfig"]["imageConfig"] = {"aspectRatio": f"{width // divisor}:{height // divisor}"}
         headers = {
             "x-goog-api-key": self.api_key,
             "Content-Type": "application/json",

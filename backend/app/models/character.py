@@ -1,5 +1,5 @@
 """角色数据模型"""
-from sqlalchemy import Column, String, Text, DateTime, ForeignKey, Boolean, Integer
+from sqlalchemy import Column, String, Text, DateTime, ForeignKey, Boolean, Integer, false
 from sqlalchemy.sql import func
 from app.database import Base
 import uuid
@@ -47,6 +47,7 @@ class Character(Base):
     
     # 其他
     avatar_url = Column(String(500), comment="头像URL")
+    avatar_uploaded = Column(Boolean, default=False, server_default=false(), nullable=False, comment="图像由用户上传，重新绘制全部图像时保留")
     avatar_prompt = Column(Text, comment="用户修改过的图像描述，为空时根据角色资料生成")
     traits = Column(Text, comment="特征标签(JSON)")
     

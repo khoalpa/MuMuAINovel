@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import Optional, TypedDict
+from typing import Optional, Sequence, TypedDict
 
 
 class CoverGenerationResult(TypedDict):
@@ -30,6 +30,10 @@ class BaseCoverProvider(ABC):
         model: str,
         width: int,
         height: int,
+        references: Sequence[bytes] = (),
     ) -> CoverGenerationResult:
-        """生成封面图片"""
+        """生成封面图片
+
+        References are JPEG pictures of the people and places to show, in the order the prompt numbers them.
+        """
         raise NotImplementedError

@@ -1,6 +1,7 @@
 """提示词管理服务"""
 from typing import Dict, Any, Optional
 import json
+import re
 from app.services.prompt_language import clip, catalog, fill_example, language, localized, text_length, tr
 from app.services.skill_loader import localized_skills
 
@@ -61,22 +62,23 @@ class PromptService:
 
 画面带有{genre}的氛围，让人联想到{theme}。只有一个完整连贯的场景，主体完整清晰地位于下半部，上方是安静开阔的背景。光影富有氛围，色彩浓郁。"""
 
-    # Without "手绘" (drawn by hand): a small model then adds a drawing hand to the picture.
-    CHARACTER_PORTRAIT_PROMPT_TEMPLATE = """半写实小说插画，笔触柔和，光线柔和，画面中没有文字。单人肖像，上半身，脸部居中并看向观众，背景简洁素净。
+    CHARACTER_PORTRAIT_PROMPT_TEMPLATE = """{style}，画面中没有文字。单人肖像，上半身，脸部居中并看向观众，背景简洁素净。
 
 {description}"""
 
-    ORGANIZATION_PICTURE_PROMPT_TEMPLATE = """半写实小说插画，笔触柔和，光线柔和，画面中没有文字，满幅构图。空无一人的场景，展现一个组织的活动场所。
+    ORGANIZATION_PICTURE_PROMPT_TEMPLATE = """{style}，画面中没有文字，满幅构图。空无一人的场景，展现一个组织的活动场所。
 
 {description}"""
 
-    @classmethod
-    async def build_portrait_prompt(cls, character: Any, genre: str = None, user_id: str = None, db = None) -> str:
-        """根据角色或组织的资料构建图像提示词，支持用户自定义模板
+    SCENE_PICTURE_PROMPT_TEMPLATE = """{style}，画面中没有文字，满幅构图。小说中的一个场景。
 
-        The model follows the fields as they are. Letting a small language model rewrite them first
-        changed details such as the hair.
-        """
+{characters}
+
+{scene}"""
+
+    @staticmethod
+    def _looks(character: Any) -> list[str]:
+        """What can be seen of a character, or of the place where an organization works."""
         if character.is_organization:
             lines = [character.appearance] if character.appearance else [
                 character.organization_type, character.organization_purpose, clip(character.background, 60)]
@@ -84,18 +86,47 @@ class PromptService:
             age = (character.age or "").strip()
             gender = character.gender if character.gender != "其他" else None
             person = [tr(gender) if gender else "", tr("{0}岁", age) if age.isdigit() else age]
-            lines = [
-                ", ".join(filter(None, person)),
-                clip(character.appearance or character.background, 200),
-                tr("神态：{0}", clip(character.personality, 60)) if character.personality else "",
-            ]
+            lines = [", ".join(filter(None, person)), clip(character.appearance or character.background, 200)]
+        return [line.strip() for line in lines if line and line.strip()]
+
+    @classmethod
+    async def build_scene_prompt(
+        cls, scene: str, shown: list, described: list, style: str, user_id: str = None, db = None
+    ) -> str:
+        """构建场景图像提示词，支持用户自定义模板
+
+        shown: characters whose pictures go along, in that order. described: characters without a picture.
+        """
+        people = [tr("图{0}是{1}的场所。" if item.is_organization else "图{0}是{1}。", number, item.name)
+                  for number, item in enumerate(shown, 1)]
+        names = [item.name for item in shown if not item.is_organization]
+        if names:
+            # With names and clothes: otherwise people described by text swap their looks with these.
+            names = ("、" if language.get() == "zh-CN" else ", ").join(names)
+            people.append(tr("保持{0}的面部、发型、肤色和服装不变。", names))
+        lines = [" ".join(people)] + [f"{item.name}: {', '.join(cls._looks(item))}" for item in described]
+        template = await cls.get_template_with_fallback("SCENE_PICTURE_PROMPT_TEMPLATE", user_id=user_id, db=db)
+        prompt = cls.format_prompt(template, style=style, characters="\n".join(filter(None, lines)), scene=scene)
+        return re.sub(r"\n{3,}", "\n\n", prompt).strip()
+
+    @classmethod
+    async def build_portrait_prompt(
+        cls, character: Any, style: str, genre: str = None, user_id: str = None, db = None
+    ) -> str:
+        """根据角色或组织的资料构建图像提示词，支持用户自定义模板
+
+        The model follows the fields as they are. Letting a small language model rewrite them first
+        changed details such as the hair.
+        """
+        lines = cls._looks(character)
+        if character.personality and not character.is_organization:
+            lines.append(tr("神态：{0}", clip(character.personality, 60)).strip())
         template = await cls.get_template_with_fallback(
             "ORGANIZATION_PICTURE_PROMPT_TEMPLATE" if character.is_organization else "CHARACTER_PORTRAIT_PROMPT_TEMPLATE",
             user_id=user_id,
             db=db,
         )
-        return cls.format_prompt(
-            template, description="\n".join(line.strip() for line in lines if line and line.strip()), genre=genre or "")
+        return cls.format_prompt(template, style=style, description="\n".join(lines), genre=genre or "")
 
     @classmethod
     async def build_novel_cover_prompt(
@@ -2991,14 +3022,20 @@ class PromptService:
             "CHARACTER_PORTRAIT_PROMPT_TEMPLATE": {
                 "name": "角色图像",
                 "category": "封面生成",
-                "description": "绘制角色肖像，description 由性别、年龄、外貌和性格组成",
-                "parameters": ["description", "genre"]
+                "description": "绘制角色肖像，style 是项目的画风，description 由性别、年龄、外貌和性格组成",
+                "parameters": ["style", "description", "genre"]
             },
             "ORGANIZATION_PICTURE_PROMPT_TEMPLATE": {
                 "name": "组织图像",
                 "category": "封面生成",
-                "description": "绘制组织的活动场所，description 取自组织的外在表现，没有时用类型、目的和背景",
-                "parameters": ["description", "genre"]
+                "description": "绘制组织的活动场所，style 是项目的画风，description 取自组织的外在表现，没有时用类型、目的和背景",
+                "parameters": ["style", "description", "genre"]
+            },
+            "SCENE_PICTURE_PROMPT_TEMPLATE": {
+                "name": "场景图像",
+                "category": "封面生成",
+                "description": "绘制角色在故事场景中的画面，style 是项目的画风，characters 说明参考图和人物，scene 是场景描述",
+                "parameters": ["style", "characters", "scene"]
             },
             "WORLD_BUILDING": {
                 "name": "世界构建",
