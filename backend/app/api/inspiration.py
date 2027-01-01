@@ -10,6 +10,7 @@ from app.services.json_helper import loads_json
 from app.api.settings import get_user_ai_service
 from app.services.prompt_language import language, localized
 from app.services.prompt_service import PromptService
+from app.services.token_limit import TruncatedReply
 from app.logger import get_logger
 
 router = APIRouter(prefix="/inspiration", tags=["灵感模式"])
@@ -209,7 +210,7 @@ async def generate_options(
         
         except Exception as e:
             logger.error(f"第{attempt + 1}次生成失败: {e}", exc_info=True)
-            if attempt < max_retries - 1:
+            if attempt < max_retries - 1 and not isinstance(e, TruncatedReply):
                 logger.info("发生异常，准备重试...")
                 continue
             else:
@@ -392,7 +393,7 @@ async def refine_options(
         
         except Exception as e:
             logger.error(f"第{attempt + 1}次根据反馈生成失败: {e}", exc_info=True)
-            if attempt < max_retries - 1:
+            if attempt < max_retries - 1 and not isinstance(e, TruncatedReply):
                 logger.info("发生异常，准备重试...")
                 continue
             else:

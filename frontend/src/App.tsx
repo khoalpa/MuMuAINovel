@@ -29,6 +29,7 @@ import AuthCallback from './pages/AuthCallback';
 import ProtectedRoute from './components/ProtectedRoute';
 import AppFooter from './components/AppFooter';
 import SpringFestival from './components/SpringFestival';
+import TokenLimitDialog from './components/TokenLimitDialog';
 import './App.css';
 
 function App() {
@@ -36,6 +37,7 @@ function App() {
     <>
       {/* 🧧 春节喜庆装饰 */}
       <SpringFestival />
+      <TokenLimitDialog />
       <BrowserRouter
         future={{
           v7_startTransition: true,

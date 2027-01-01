@@ -22,6 +22,7 @@ from app.services.ai_providers.anthropic_provider import AnthropicProvider
 from app.services.ai_providers.gemini_provider import GeminiProvider
 from app.services.ai_providers.base_provider import BaseAIProvider
 from app.services.json_helper import clean_json_response, parse_json
+from app.services.token_limit import require_complete
 
 # 导出清理函数
 cleanup_http_clients = cleanup_all_clients
@@ -599,6 +600,9 @@ class AIService:
                     "The model returned no text. Try again, raise the maximum token count, or turn off the model's thinking mode.",
                     "模型没有返回正文内容。请重试、调高最大 Token 数，或关闭模型的思考模式。",
                 ))
+            # 其余流式调用都要求返回 JSON
+            if not text_required:
+                require_complete("".join(response_parts), finish_reason, max_tokens or self.default_max_tokens)
 
             metrics.finish(
                 success=True,
@@ -696,6 +700,8 @@ class AIService:
                     return data
                 except Exception as e:
                     metrics.json_parse_success = False
+                    # 同样的上限再试也会被截断
+                    require_complete(last_response, result.get("finish_reason"), max_tokens or self.default_max_tokens)
                     if attempt == max_retries:
                         raise ValueError(f"JSON 解析失败: {e}")
             

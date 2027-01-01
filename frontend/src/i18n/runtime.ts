@@ -30,6 +30,8 @@ export function countWords(text?: string | null): number {
   return cjk >= Math.max(words, 1) ? text.length : words;
 }
 
+export const formatNumber = (value: number): string => new Intl.NumberFormat(getLanguage()).format(value);
+
 export function formatCount(count: number): string {
   return new Intl.NumberFormat(getLanguage(), {
     notation: count >= 10000 ? 'compact' : 'standard',

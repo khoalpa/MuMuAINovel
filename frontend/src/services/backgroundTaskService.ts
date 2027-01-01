@@ -1,5 +1,7 @@
 import { apiFetch } from '../i18n/apiFetch';
 import { progressText } from '../i18n/progress';
+import { eventBus } from '../store/eventBus';
+import { offerHigherLimit } from '../utils/tokenLimit';
 /**
  * 后台任务服务 - 轮询任务进度，替代SSE
  */
@@ -150,6 +152,46 @@ export type TaskCompleteCallback = (result: TaskStatus) => void;
 export type TaskErrorCallback = (error: string, status: TaskStatus) => void;
 
 /**
+ * Starts a task and follows it. When the token limit cut off its answer, the user can raise the
+ * limit and the task starts again. Returns a function that stops following and cancels the task.
+ */
+export async function runBackgroundTask(
+  url: string,
+  data: unknown,
+  onProgress: TaskProgressCallback,
+  onComplete: TaskCompleteCallback,
+  onError: TaskErrorCallback
+): Promise<() => void> {
+  let stop = () => {};
+
+  const start = async () => {
+    const response = await apiFetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({ detail: response.statusText }));
+      throw new Error(err.detail || progressText('创建任务失败'));
+    }
+    const { task_id } = await response.json();
+    eventBus.emit('background-task-created');
+
+    const cancelPolling = pollTaskUntilComplete(task_id, onProgress, onComplete, async (error, status) => {
+      if (!(await offerHigherLimit(status.error_message))) return onError(error, status);
+      start().catch(reason => onError(reason instanceof Error ? reason.message : error, status));
+    });
+    stop = () => {
+      cancelPolling();
+      cancelTask(task_id).catch(() => {});
+    };
+  };
+
+  await start();
+  return () => stop();
+}
+
+/**
  * 轮询任务直到完成
  * 
  * @param taskId 任务ID
@@ -229,28 +271,7 @@ export async function generateOutlineBackground(
   onComplete: TaskCompleteCallback,
   onError: TaskErrorCallback
 ): Promise<() => void> {
-  // 1. 创建后台任务
-  const response = await apiFetch('/api/outlines/generate', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
-  });
-
-  if (!response.ok) {
-    const err = await response.json().catch(() => ({ detail: response.statusText }));
-    throw new Error(err.detail || progressText('创建任务失败'));
-  }
-
-  const { task_id } = await response.json();
-
-  // 2. 开始轮询
-  const cancelPolling = pollTaskUntilComplete(task_id, onProgress, onComplete, onError);
-
-  // 3. 返回统一的取消函数（取消轮询 + 取消后台任务）
-  return () => {
-    cancelPolling();
-    cancelTask(task_id).catch(() => {});
-  };
+  return runBackgroundTask('/api/outlines/generate', data, onProgress, onComplete, onError);
 }
 
 /**

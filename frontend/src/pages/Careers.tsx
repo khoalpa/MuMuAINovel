@@ -1,6 +1,7 @@
 import { apiFetch, httpErrorText } from '../i18n/apiFetch';
 import { progressText } from '../i18n/progress';
 import { connectionLostText } from '../utils/sseClient';
+import { offerHigherLimit } from '../utils/tokenLimit';
 import { useState, useEffect, useCallback } from 'react';
 import { Button, Modal, Form, Input, Select, message, Row, Col, Empty, Tabs, Card, Tag, Space, Divider, Typography, InputNumber } from 'antd';
 import { ThunderboltOutlined, PlusOutlined, EditOutlined, DeleteOutlined, TrophyOutlined } from '@ant-design/icons';
@@ -215,6 +216,7 @@ export default function Careers() {
             const decoder = new TextDecoder();
             let buffer = '';
             let ended = false;
+            let failure: string | undefined;
 
             while (true) {
                 const { done, value } = await reader.read();
@@ -241,8 +243,7 @@ export default function Careers() {
                                 }, 1000);
                             } else if (data.type === 'error') {
                                 ended = true;
-                                setAiGenerating(false);
-                                message.error(progressText(data.error || data.message) || '生成失败');
+                                failure = data.error || data.message || '生成失败';
                             }
                         } catch {
                             // 忽略非JSON行（如心跳注释）
@@ -251,8 +252,11 @@ export default function Careers() {
                 }
             }
 
+            if (await offerHigherLimit(failure)) return handleAIGenerate(values);
             setAiGenerating(false);
-            if (!ended) {
+            if (failure) {
+                message.error(progressText(failure));
+            } else if (!ended) {
                 message.error(connectionLostText());
             }
         } catch (err: unknown) {

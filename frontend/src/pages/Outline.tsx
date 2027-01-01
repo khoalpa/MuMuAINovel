@@ -8,7 +8,7 @@ import { useStore } from '../store';
 import { eventBus, EventNames } from '../store/eventBus';
 import { getProjectTasks, type TaskStatus } from '../services/backgroundTaskService';
 import { useOutlineSync } from '../store/hooks';
-import { generateOutlineBackground } from '../services/backgroundTaskService';
+import { generateOutlineBackground, runBackgroundTask } from '../services/backgroundTaskService';
 import { outlineApi, chapterApi, projectApi, characterApi } from '../services/api';
 import type { ApiError, Character, OutlineImportMode, OutlineImportPreview } from '../types';
 
@@ -586,8 +586,6 @@ export default function Outline() {
       );
 
       message.info('大纲生成任务已提交，可在右下角任务面板查看进度');
-      // 通知悬浮任务框刷新
-      eventBus.emit('background-task-created');
 
     } catch (error) {
       console.error('AI生成失败:', error);
@@ -1036,19 +1034,10 @@ export default function Outline() {
               enable_scene_analysis: true
             };
 
-            const response = await apiFetch(`/api/outlines/${outlineId}/expand-background`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(requestData),
-            });
-
-            if (!response.ok) {
-              const err = await response.json().catch(() => ({ detail: response.statusText }));
-              throw new Error(err.detail || '创建大纲展开任务失败');
-            }
+            // 进度和结果显示在任务面板中
+            await runBackgroundTask(`/api/outlines/${outlineId}/expand-background`, requestData, () => {}, () => {}, () => {});
 
             message.success('大纲展开任务已提交，可在右下角任务面板查看进度');
-            eventBus.emit('background-task-created');
             setIsExpanding(false);
 
           } catch (error) {
@@ -1431,19 +1420,10 @@ export default function Outline() {
             enable_scene_analysis: true
           };
 
-          const response = await apiFetch('/api/outlines/batch-expand-background', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(requestData),
-          });
-
-          if (!response.ok) {
-            const err = await response.json().catch(() => ({ detail: response.statusText }));
-            throw new Error(err.detail || '创建批量展开任务失败');
-          }
+          // 进度和结果显示在任务面板中
+          await runBackgroundTask('/api/outlines/batch-expand-background', requestData, () => {}, () => {}, () => {});
 
           message.success('批量展开任务已提交，可在右下角任务面板查看进度');
-          eventBus.emit('background-task-created');
           setIsExpanding(false);
 
         } catch (error) {

@@ -1,4 +1,4 @@
-import { apiFetch } from '../i18n/apiFetch';
+import { apiFetch, httpErrorText } from '../i18n/apiFetch';
 import { progressText } from '../i18n/progress';
 import { displayText, t, joinList } from '../i18n/runtime';
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
@@ -18,6 +18,7 @@ import ChapterReader from '../components/ChapterReader';
 import { ScenePictureModal } from '../components/ScenePictureModal';
 import PartialRegenerateToolbar from '../components/PartialRegenerateToolbar';
 import PartialRegenerateModal from '../components/PartialRegenerateModal';
+import { offerHigherLimit } from '../utils/tokenLimit';
 
 const { TextArea } = Input;
 
@@ -79,6 +80,7 @@ export default function Chapters() {
   const [analysisTasksMap, setAnalysisTasksMap] = useState<Record<string, AnalysisTask>>({});
   const analysisPollingIntervalRef = useRef<number | null>(null);
   const activeAnalysisPollingIdsRef = useRef<Set<string>>(new Set());
+  const reanalyzeRef = useRef<(chapterId: string) => Promise<void>>();
   const analysisPollingInFlightRef = useRef(false);
   const analysisPollingRequestIdRef = useRef(0);
   const currentProjectIdRef = useRef<string | undefined>(currentProject?.id);
@@ -384,7 +386,10 @@ export default function Chapters() {
           if (task?.status === 'completed') {
             message.success('章节分析完成');
           } else if (task?.status === 'failed') {
-            message.error(`章节分析失败: ${progressText(task.error_message || '未知错误')}`);
+            void offerHigherLimit(task.error_message).then(raised => {
+              if (raised) void reanalyzeRef.current?.(chapterId);
+              else message.error(`章节分析失败: ${progressText(task.error_message || '未知错误')}`);
+            });
           }
         }
       });
@@ -471,6 +476,12 @@ export default function Chapters() {
   const startPollingTask = (chapterId: string) => {
     activeAnalysisPollingIdsRef.current.add(chapterId);
     ensureAnalysisPolling();
+  };
+
+  reanalyzeRef.current = async (chapterId) => {
+    const response = await apiFetch(`/api/chapters/${chapterId}/analyze`, { method: 'POST' });
+    if (response.ok) startPollingTask(chapterId);
+    else message.error(`章节分析失败: ${await httpErrorText(response)}`);
   };
 
   const loadWritingStyles = async () => {

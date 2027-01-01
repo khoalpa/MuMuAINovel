@@ -21,6 +21,7 @@ from app.services.character_data import fill_missing_details, identity, incomple
 from app.services.json_helper import as_text, loads_json
 from app.services.prompt_language import clip, localized, premise, tr
 from app.services.prompt_service import prompt_service, PromptService
+from app.services.token_limit import TruncatedReply
 from app.services.plot_expansion_service import PlotExpansionService
 from app.logger import get_logger, safe_preview
 from app.utils.sse_response import SSEResponse, create_sse_response, WizardProgressTracker, heartbeats_until_done
@@ -206,6 +207,8 @@ async def world_building_generator(
                         }
                         world_generation_success = True  # 标记为成功以继续流程
                         
+            except TruncatedReply:
+                raise
             except Exception as e:
                 logger.error(f"❌ 世界构建生成异常（尝试{world_retry_count+1}/{MAX_WORLD_RETRIES}）: {type(e).__name__}: {e}")
                 world_retry_count += 1
@@ -556,6 +559,8 @@ async def career_system_generator(
                         yield await tracker.error("职业体系保存失败（已达最大重试次数）")
                         return
             
+            except TruncatedReply:
+                raise
             except Exception as e:
                 logger.error(f"❌ 职业体系生成异常（尝试{career_retry_count+1}/{MAX_CAREER_RETRIES}）: {e}")
                 career_retry_count += 1
@@ -840,6 +845,8 @@ async def characters_generator(
                     retry_count += 1
                     if retry_count < MAX_RETRIES:
                         yield await tracker.retry(retry_count, MAX_RETRIES, "JSON解析失败")
+                except TruncatedReply:
+                    raise
                 except Exception as e:
                     logger.error(f"批次{batch_idx+1}生成异常(尝试{retry_count+1}/{MAX_RETRIES}): {e}")
                     batch_error_message = f"生成异常: {str(e)}"
@@ -1755,6 +1762,8 @@ async def world_building_regenerate_generator(
                         }
                         world_generation_success = True
                         
+            except TruncatedReply:
+                raise
             except Exception as e:
                 logger.error(f"❌ 世界观重新生成异常（尝试{world_retry_count+1}/{MAX_WORLD_RETRIES}）: {type(e).__name__}: {e}")
                 world_retry_count += 1

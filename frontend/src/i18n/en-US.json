@@ -2499,8 +2499,6 @@
   "使用 \"{0}\"": "Use \"{0}\"",
   "公告发布仅在云端服务端可用。当前模式：{0}": "Announcements can only be published on the cloud server. Current mode: {0}",
   "公告发布仅在云端服务端可用。当前模式：{0}，云端地址：{1}": "Announcements can only be published on the cloud server. Current mode: {0}, cloud address: {1}",
-  "创建大纲展开任务失败": "Couldn’t create the outline expansion task",
-  "创建批量展开任务失败": "Couldn’t create the batch expansion task",
   "创建批量生成任务失败": "Couldn’t create the batch generation task",
   "删除任务失败: {0}": "Couldn’t delete the task: {0}",
   "加载公告中...": "Loading announcements...",
@@ -2674,5 +2672,17 @@
   "场景绘制": "Scene picture",
   "绘制角色肖像，style 是项目的画风，description 由性别、年龄、外貌和性格组成": "Draws a portrait of a character; style is the picture style of the project, description consists of gender, age, appearance and personality",
   "绘制组织的活动场所，style 是项目的画风，description 取自组织的外在表现，没有时用类型、目的和背景": "Draws the place where an organization works; style is the picture style of the project, description is its outward appearance or, without one, its type, purpose and background",
-  "绘制角色在故事场景中的画面，style 是项目的画风，characters 说明参考图和人物，scene 是场景描述": "Draws characters in a scene of the story; style is the picture style of the project, characters explains the reference pictures and the people, scene is the description"
+  "绘制角色在故事场景中的画面，style 是项目的画风，characters 说明参考图和人物，scene 是场景描述": "Draws characters in a scene of the story; style is the picture style of the project, characters explains the reference pictures and the people, scene is the description",
+  "回答在 {0} 个 Token 处被截断": "The answer was cut off at {0} tokens",
+  "把上限提高到 {0} 后重试。新的上限会保存到设置中。": "Raise the limit to {0} and try again. The new limit is saved in Settings.",
+  "提高并重试": "Raise and retry",
+  "暂不": "Not now",
+  "回答被截断": "The answer was cut off",
+  "模型没有更多空间，提高上限也没有用。请减少每次生成的数量（例如更少的章节），或换用上下文更大的模型。": "The model has no room for a longer answer, so a higher limit would not help. Generate less at a time (for example fewer chapters) or use a model with a larger context.",
+  "该服务没有提供模型的上限，因此暂无建议。回答被截断时会提醒您。": "This service does not report the limits of the model, so there is no suggestion yet. You will be told when an answer is cut off.",
+  "回答可能会被截断。": "Answers may be cut off.",
+  "超出了模型的剩余空间。": "More than the model has room for.",
+  "适合这个模型。": "Fits this model.",
+  "使用 {0}": "Use {0}",
+  "最长的任务（如一次生成多个角色）约需 {0} 个 Token，包含思考部分。这个模型最多可回答约 {1} 个。": "The longest tasks (such as several characters at once) take about {0} tokens, including the thinking. This model can answer with about {1} at most."
 }

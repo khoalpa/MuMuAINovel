@@ -4,6 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.services.ai_service import AIService
 from app.services.json_helper import loads_json, numbers
 from app.services.prompt_service import prompt_service, PromptService
+from app.services.token_limit import TruncatedReply
 from app.logger import get_logger, safe_preview
 from app.services.prompt_language import clip, text_length, tr
 import json
@@ -181,7 +182,7 @@ class PlotAnalyzer:
                         logger.error(f"❌ 第{chapter_number}章分析失败: JSON解析错误，已达最大重试次数")
                         return None
                     
-            except asyncio.CancelledError:
+            except (asyncio.CancelledError, TruncatedReply):
                 raise
             except Exception as e:
                 last_error = str(e)

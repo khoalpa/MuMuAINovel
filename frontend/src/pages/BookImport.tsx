@@ -28,6 +28,7 @@ import {
 import type { UploadFile } from 'antd/es/upload/interface';
 import { InboxOutlined, PlayCircleOutlined, ReloadOutlined, StopOutlined, WarningOutlined, RedoOutlined } from '@ant-design/icons';
 import { bookImportApi } from '../services/api';
+import { offerHigherLimit } from '../utils/tokenLimit';
 import type {
   BookImportApplyPayload,
   BookImportExtractMode,
@@ -479,6 +480,8 @@ export default function BookImport() {
     if (!taskId || failedSteps.length === 0) return;
 
     const stepsToRetry = failedSteps.map(f => f.step_name);
+    // A step that hit the token limit would only hit it again.
+    await offerHigherLimit(failedSteps.map(f => f.error).join('\n'));
 
     try {
       setRetrying(true);

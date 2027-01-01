@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from typing import Dict, Any, List, Optional
 from pathlib import Path
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from datetime import datetime
 import httpx
 import json
@@ -27,6 +27,7 @@ from app.logger import get_logger, safe_preview
 from app.config import settings as app_settings, PROJECT_ROOT
 from app.services.ai_service import AIService, create_user_ai_service, create_user_ai_service_with_mcp, normalize_provider
 from app.services.email_service import email_service
+from app.services.token_limit import model_limits, suggest
 from app.security import validate_ai_http_url
 
 logger = get_logger(__name__)
@@ -734,6 +735,37 @@ async def get_available_models(
             status_code=500,
             detail=f"获取模型列表失败: {str(e)}"
         )
+
+
+class TokenLimitRequest(BaseModel):
+    """不填写模型时使用已保存的设置"""
+    provider: Optional[str] = None
+    api_key: Optional[str] = None
+    api_base_url: Optional[str] = None
+    llm_model: Optional[str] = None
+    cut_at: int = Field(default=0, ge=0, description="回答被截断时的上限")
+
+
+@router.post("/token-limit")
+async def suggest_token_limit(
+    data: TokenLimitRequest,
+    user: User = Depends(require_login),
+    db: AsyncSession = Depends(get_db)
+):
+    """根据模型和应用各项任务的需要，建议最大 Token 数"""
+    result = await db.execute(select(Settings).where(Settings.user_id == user.user_id))
+    saved = result.scalar_one_or_none()
+    source = data if data.llm_model else saved
+    context = output = None
+    if source and source.llm_model:
+        config = resolve_runtime_ai_config(
+            data.provider if data.llm_model else saved.api_provider, source.api_key, source.api_base_url
+        )
+        provider = config["raw_provider"] if config["raw_provider"] == "ollama" else config["api_provider"]
+        if config["api_base_url"]:
+            url = validate_ai_http_url(config["api_base_url"])
+            context, output = await model_limits(provider, config["api_key"], url, source.llm_model)
+    return {**suggest(context, output, data.cut_at), "current": saved.max_tokens if saved else None}
 
 
 class ApiTestRequest(BaseModel):

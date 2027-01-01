@@ -1,6 +1,7 @@
 import { getLanguage } from '../i18n/runtime';
 import { apiFetch, httpErrorText } from '../i18n/apiFetch';
 import { progressText } from '../i18n/progress';
+import { offerHigherLimit } from './tokenLimit';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export interface SSEMessage {
   type: 'progress' | 'chunk' | 'result' | 'error' | 'done';
@@ -141,6 +142,7 @@ export class SSEPostClient {
   private accumulatedContent: string = '';
   private resultData: any = null;
   private settled = false;
+  private askAgain = false;
 
   constructor(url: string, data: any, options: SSEClientOptions = {}) {
     this.url = url;
@@ -150,8 +152,17 @@ export class SSEPostClient {
 
   async connect(): Promise<any> {
     return new Promise((resolve, reject) => {
-      this.connectInternal(resolve, reject);
+      this.run(resolve, reject);
     });
+  }
+
+  private async run(resolve: (value: any) => void, reject: (reason?: any) => void) {
+    do {
+      this.askAgain = false;
+      this.accumulatedContent = '';
+      this.resultData = null;
+      await this.connectInternal(resolve, reject);
+    } while (this.askAgain);
   }
 
   private async connectInternal(resolve: (value: any) => void, reject: (reason?: any) => void) {
@@ -222,7 +233,7 @@ export class SSEPostClient {
           }
         }
 
-        this.endWithoutSignal(connectionLostText(), resolve, reject);
+        if (!this.askAgain) this.endWithoutSignal(connectionLostText(), resolve, reject);
       } catch (error: any) {
         if (error.name === 'AbortError') {
           console.log('请求已取消');
@@ -243,6 +254,7 @@ export class SSEPostClient {
   }
 
   private async handleMessage(message: SSEMessage, resolve: (value: any) => void, reject: (reason?: any) => void) {
+    if (this.askAgain) return; // the rest of an answer that will be asked for again
     switch (message.type) {
       case 'progress':
         if (this.options.onProgress && message.progress !== undefined) {
@@ -273,7 +285,9 @@ export class SSEPostClient {
         break;
 
       case 'error':
-        this.fail(progressText(message.error || '未知错误'), reject, message.code);
+        // The user may raise the token limit that cut off the answer: then the same request runs again.
+        if (!this.settled && await offerHigherLimit(message.error)) this.askAgain = true;
+        else this.fail(progressText(message.error || '未知错误'), reject, message.code);
         break;
 
       case 'done':

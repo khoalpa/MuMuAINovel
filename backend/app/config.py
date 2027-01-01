@@ -83,6 +83,8 @@ class Settings(BaseSettings):
     allow_private_ai_endpoints: bool = False
     # Comma-separated host allowlist, e.g. "host.docker.internal,127.0.0.1"
     allowed_ai_hosts: str = ""
+    # Same variable as the bundled ollama service: tokens it reserves for a prompt and its answer.
+    ollama_context_length: Optional[int] = None
     
     # MCP配置
     mcp_max_rounds: int = 3  # MCP工具调用最大轮数（全局统一控制）

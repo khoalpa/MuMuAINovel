@@ -6,7 +6,7 @@ import ts from 'typescript';
 
 const source = fs.readFileSync('src/utils/sseClient.ts', 'utf8').replace(/^import .*$/gm, '').replace(/^export /gm, '');
 const compiled = ts.transpile(source, { target: ts.ScriptTarget.ES2022 });
-const load = new Function('apiFetch', 'httpErrorText', 'progressText', 'getLanguage', `${compiled}\nreturn { ssePost, SSEPostClient };`);
+const load = new Function('apiFetch', 'httpErrorText', 'progressText', 'getLanguage', 'offerHigherLimit', `${compiled}\nreturn { ssePost, SSEPostClient };`);
 console.error = () => {};
 console.log = () => {};
 
@@ -30,9 +30,9 @@ function response(parts, end, status = 200) {
   }), { status });
 }
 
-async function run(fetcher, { throwing = false, signal, direct = false } = {}) {
+async function run(fetcher, { throwing = false, signal, direct = false, offer = async () => false } = {}) {
   const calls = { error: [], complete: 0, result: 0 };
-  const { ssePost, SSEPostClient } = load(fetcher, async reply => `refused ${reply.status}`, text => text, () => 'vi-VN');
+  const { ssePost, SSEPostClient } = load(fetcher, async reply => `refused ${reply.status}`, text => text, () => 'vi-VN', offer);
   const options = {
     signal,
     onResult: () => { calls.result++; },
@@ -94,5 +94,29 @@ const cancelled = await run((_url, { signal }) => new Promise((_resolve, reject)
 assert.equal(cancelled.error?.name, 'AbortError');
 assert.deepEqual(cancelled.calls.error, []);
 checked++;
+
+// An answer cut off at the token limit: once the user raises the limit, the same request runs again
+// and the page sees one success. Without that, or when it is cut off again, it sees the error.
+const cut = event({ type: 'error', error: 'cut off' });
+for (const [name, raise, replies, outcome] of [
+  ['raised', [true], [[chunk, cut], [result, done]], { value: { id: 7 }, errors: [], requests: 2 }],
+  ['raised, text only', [true], [[chunk, cut], [chunk, done]], { value: { content: 'half' }, errors: [], requests: 2 }],
+  ['raised, cut off answer ends with done', [true], [[chunk, cut, done], [result, done]], { value: { id: 7 }, errors: [], requests: 2 }],
+  ['declined', [false], [[chunk, cut]], { errors: ['cut off'], requests: 1 }],
+  ['raised, cut off again, declined', [true, false], [[cut], [cut]], { errors: ['cut off'], requests: 2 }],
+]) {
+  let requests = 0;
+  const offered = [];
+  const { value, error, hung, calls } = await run(async () => response(replies[requests++], 'close'), {
+    offer: async text => { offered.push(text); return raise[offered.length - 1]; },
+  });
+  assert.ok(!hung, name);
+  assert.deepEqual(value, outcome.value, name);
+  assert.equal(error?.message, outcome.errors[0], name);
+  assert.deepEqual(calls.error, outcome.errors, name);
+  assert.equal(requests, outcome.requests, name);
+  assert.deepEqual(offered, raise.map(() => 'cut off'), name);
+  checked++;
+}
 
 process.stdout.write(`SSE client checks passed: ${checked}\n`);

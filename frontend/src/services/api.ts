@@ -4,6 +4,7 @@ import { getLanguage, t } from '../i18n/runtime';
 import axios from 'axios';
 import { ssePost } from '../utils/sseClient';
 import { reportRequestError } from '../utils/errorToast';
+import { askAgainWhenCut } from '../utils/tokenLimit';
 import type { SSEClientOptions } from '../utils/sseClient';
 import type {
   User,
@@ -1096,11 +1097,11 @@ export const inspirationApi = {
       theme?: string;
     };
   }) =>
-    api.post<unknown, {
+    askAgainWhenCut(() => api.post<unknown, {
       prompt?: string;
       options: string[];
       error?: string;
-    }>('/inspiration/generate-options', data),
+    }>('/inspiration/generate-options', data)),
 
   // 基于用户反馈重新生成选项（新增）
   refineOptions: (data: {
@@ -1114,11 +1115,11 @@ export const inspirationApi = {
     feedback: string;
     previous_options?: string[];
   }) =>
-    api.post<unknown, {
+    askAgainWhenCut(() => api.post<unknown, {
       prompt?: string;
       options: string[];
       error?: string;
-    }>('/inspiration/refine-options', data),
+    }>('/inspiration/refine-options', data)),
 
   // 智能补全缺失信息
   quickGenerate: (data: {

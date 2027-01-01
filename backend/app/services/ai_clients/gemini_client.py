@@ -7,6 +7,10 @@ from app.logger import get_logger
 logger = get_logger(__name__)
 
 
+def _finish_reason(candidate: Dict[str, Any]) -> str:
+    return "length" if candidate.get("finishReason") == "MAX_TOKENS" else "stop"
+
+
 class GeminiClient:
     """Google Gemini API 客户端"""
 
@@ -126,7 +130,7 @@ class GeminiClient:
         return {
             "content": text,
             "tool_calls": tool_calls if tool_calls else None,
-            "finish_reason": "tool_calls" if tool_calls else "stop",
+            "finish_reason": "tool_calls" if tool_calls else _finish_reason(candidates[0]),
             "usage": {
                 "prompt_tokens": prompt_tokens,
                 "completion_tokens": completion_tokens,
@@ -211,6 +215,8 @@ class GeminiClient:
                                             yield {"content": text}
                                         if function_calls:
                                             yield {"tool_calls": function_calls}
+                                    if candidates[0].get("finishReason"):
+                                        yield {"finish_reason": _finish_reason(candidates[0])}
                             except json.JSONDecodeError:
                                 continue
                 except GeneratorExit:

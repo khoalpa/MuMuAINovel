@@ -2499,8 +2499,6 @@
   "使用 \"{0}\"": "Dùng \"{0}\"",
   "公告发布仅在云端服务端可用。当前模式：{0}": "Thông báo chỉ có thể phát hành trên dịch vụ đám mây. Chế độ hiện tại: {0}",
   "公告发布仅在云端服务端可用。当前模式：{0}，云端地址：{1}": "Thông báo chỉ có thể phát hành trên dịch vụ đám mây. Chế độ hiện tại: {0}, địa chỉ đám mây: {1}",
-  "创建大纲展开任务失败": "Không tạo được tác vụ triển khai dàn ý",
-  "创建批量展开任务失败": "Không tạo được tác vụ triển khai hàng loạt",
   "创建批量生成任务失败": "Không tạo được tác vụ tạo hàng loạt",
   "删除任务失败: {0}": "Xóa tác vụ thất bại: {0}",
   "加载公告中...": "Đang tải thông báo...",
@@ -2674,5 +2672,17 @@
   "场景绘制": "Vẽ cảnh truyện",
   "绘制角色肖像，style 是项目的画风，description 由性别、年龄、外貌和性格组成": "Vẽ chân dung nhân vật; style là phong cách vẽ của dự án, description gồm giới tính, tuổi, ngoại hình và tính cách",
   "绘制组织的活动场所，style 是项目的画风，description 取自组织的外在表现，没有时用类型、目的和背景": "Vẽ nơi hoạt động của tổ chức; style là phong cách vẽ của dự án, description lấy từ biểu hiện bên ngoài của tổ chức, nếu không có thì dùng loại hình, mục đích và bối cảnh",
-  "绘制角色在故事场景中的画面，style 是项目的画风，characters 说明参考图和人物，scene 是场景描述": "Vẽ nhân vật trong cảnh truyện; style là phong cách vẽ của dự án, characters nói rõ ảnh tham chiếu và nhân vật, scene là mô tả cảnh"
+  "绘制角色在故事场景中的画面，style 是项目的画风，characters 说明参考图和人物，scene 是场景描述": "Vẽ nhân vật trong cảnh truyện; style là phong cách vẽ của dự án, characters nói rõ ảnh tham chiếu và nhân vật, scene là mô tả cảnh",
+  "回答在 {0} 个 Token 处被截断": "Câu trả lời bị cắt ở {0} token",
+  "把上限提高到 {0} 后重试。新的上限会保存到设置中。": "Nâng giới hạn lên {0} rồi thử lại. Mức mới sẽ được lưu vào Cài đặt.",
+  "提高并重试": "Nâng và thử lại",
+  "暂不": "Để sau",
+  "回答被截断": "Câu trả lời bị cắt giữa chừng",
+  "模型没有更多空间，提高上限也没有用。请减少每次生成的数量（例如更少的章节），或换用上下文更大的模型。": "Mô hình không còn chỗ cho câu trả lời dài hơn, nên nâng giới hạn cũng không giúp được. Hãy tạo ít hơn mỗi lần (ví dụ ít chương hơn) hoặc dùng mô hình có vùng nhớ lớn hơn.",
+  "该服务没有提供模型的上限，因此暂无建议。回答被截断时会提醒您。": "Dịch vụ này không cho biết giới hạn của mô hình nên chưa có gợi ý. Ứng dụng sẽ báo khi có câu trả lời bị cắt.",
+  "回答可能会被截断。": "Có thể bị cắt giữa chừng.",
+  "超出了模型的剩余空间。": "Vượt vùng nhớ còn lại của mô hình.",
+  "适合这个模型。": "Phù hợp với mô hình này.",
+  "使用 {0}": "Dùng {0}",
+  "最长的任务（如一次生成多个角色）约需 {0} 个 Token，包含思考部分。这个模型最多可回答约 {1} 个。": "Việc dài nhất (như tạo nhiều nhân vật một lần) cần khoảng {0} token, gồm cả phần suy nghĩ. Mô hình này trả lời được tối đa khoảng {1} token."
 }

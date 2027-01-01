@@ -14,6 +14,7 @@ import {
 import api from '../services/api';
 import AnnotatedText, { type MemoryAnnotation } from '../components/AnnotatedText';
 import MemorySidebar from '../components/MemorySidebar';
+import { offerHigherLimit } from '../utils/tokenLimit';
 
 interface ChapterData {
   id: string;
@@ -237,6 +238,7 @@ const ChapterReader: React.FC = () => {
             }
             return;
           } else if (status === 'failed') {
+            if (await offerHigherLimit(error_message)) return handleReanalyze();
             setAnalyzing(false);
             message.error({
               content: `分析失败：${progressText(error_message || '未知错误')}`,

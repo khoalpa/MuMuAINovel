@@ -6,6 +6,7 @@ import { SaveOutlined, DeleteOutlined, ReloadOutlined, InfoCircleOutlined, Check
 import { settingsApi, mcpPluginApi } from '../services/api';
 import type { SettingsUpdate, APIKeyPreset, PresetCreateRequest, APIKeyPresetConfig } from '../types';
 import { eventBus, EventNames } from '../store/eventBus';
+import TokenLimitHint from '../components/TokenLimitHint';
 
 const { Title, Text } = Typography;
 const { Option } = Select;
@@ -1485,6 +1486,7 @@ export default function SettingsPage() {
                               </Space>
                             }
                             name="max_tokens"
+                            extra={<TokenLimitHint form={form} />}
                             rules={[
                               { required: true, message: '请输入最大token数' },
                               { type: 'number', min: 1, message: '请输入大于0的数字' }
@@ -2136,6 +2138,10 @@ export default function SettingsPage() {
                 </Form.Item>
               </Col>
             </Row>
+
+            <div style={{ marginBottom: 16 }}>
+              <TokenLimitHint form={presetForm} />
+            </div>
 
             <Form.Item
               name="system_prompt"
