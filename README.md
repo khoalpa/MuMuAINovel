@@ -113,11 +113,6 @@
 
 ![项目管理](images/3-1.png)
 
-### 赞助我 💖
-![赞助我](images/4.png)
-
-![赞助我](images/4-1.png)
-
 </div>
 
 </details>

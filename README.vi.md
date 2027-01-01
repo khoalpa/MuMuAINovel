@@ -169,11 +169,6 @@ Sự ủng hộ của bạn là động lực để tôi tiếp tục phát tri�
 
 ![Quản lý dự án](images/3-1.png)
 
-### Ủng hộ tác giả 💖
-![Ủng hộ tác giả](images/4.png)
-
-![Ủng hộ tác giả](images/4-1.png)
-
 </div>
 
 </details>
