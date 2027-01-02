@@ -2759,5 +2759,14 @@
   "与故事相同：{0}": "Theo truyện: {0}",
   "如：越南人、日本人、精灵族": "Ví dụ: người Việt Nam, người Nhật, tộc tiên",
   "留空则与故事相同，可在“世界设定”的基础信息中修改。来自别处的角色在此单独填写。": "Để trống thì theo nguồn gốc chung của truyện, đặt trong Thiết lập thế giới, phần Thông tin cơ bản. Chỉ ghi ở đây khi nhân vật đến từ nơi khác.",
-  "用于AI撰写外貌和绘制图像。来自别处的角色可在其资料中单独填写。": "Dùng khi AI viết ngoại hình và vẽ ảnh. Nhân vật đến từ nơi khác thì ghi riêng trong hồ sơ của người đó."
+  "用于AI撰写外貌和绘制图像。来自别处的角色可在其资料中单独填写。": "Dùng khi AI viết ngoại hình và vẽ ảnh. Nhân vật đến từ nơi khác thì ghi riêng trong hồ sơ của người đó.",
+  "翻译成当前语言": "Dịch sang tiếng Việt",
+  "正在翻译... {0}%": "Đang dịch... {0}%",
+  "正在翻译「{0}」，完成后自动导入... {1}%": "Đang dịch “{0}”, xong sẽ tự nhập... {1}%",
+  "翻译失败: {0}": "Dịch không thành công: {0}",
+  "查看原文": "Xem bản gốc",
+  "重新翻译": "Dịch lại",
+  "译文只填入表单，保存后才会生效。": "Bản dịch chỉ điền vào biểu mẫu, bấm Lưu mới có hiệu lực.",
+  "中文禁用词对译文无效，已替换为当前语言中常见的套话。": "Danh sách từ cấm tiếng Trung không có tác dụng với truyện tiếng Việt, nên đã được thay bằng các cụm từ sáo mòn tiếng Việt.",
+  "有 {0} 行未能完全翻译，仍含中文。": "Có {0} dòng chưa dịch hết, vẫn còn chữ Hán."
 }

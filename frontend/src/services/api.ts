@@ -6,6 +6,7 @@ import { ssePost } from '../utils/sseClient';
 import { reportRequestError } from '../utils/errorToast';
 import { askAgainWhenCut } from '../utils/tokenLimit';
 import type { SSEClientOptions } from '../utils/sseClient';
+import type { StyleTranslation } from '../utils/styleTranslation';
 import type {
   User,
   AuthUrlResponse,
@@ -1015,6 +1016,10 @@ export const chapterApi = {
 };
 
 export const writingStyleApi = {
+  /** Translates Chinese texts into the interface language, in their order. Saves nothing. */
+  translate: (texts: string[], options?: SSEClientOptions) =>
+    ssePost<{ translations: StyleTranslation[] }>('/api/writing-styles/translate', { texts }, options),
+
   // 获取预设风格列表
   getPresetStyles: () =>
     api.get<unknown, PresetStyle[]>('/writing-styles/presets/list'),
@@ -1067,11 +1072,11 @@ export const promptWorkshopApi = {
   getItem: (itemId: string) =>
     api.get<unknown, { success: boolean; data: PromptWorkshopItem }>(`/prompt-workshop/items/${itemId}`),
 
-  // 导入到本地
-  importItem: (itemId: string, customName?: string) =>
+  // 导入到本地，可附上译文
+  importItem: (itemId: string, translated: { custom_name?: string; description?: string; prompt_content?: string } = {}) =>
     api.post<unknown, { success: boolean; message: string; writing_style: WritingStyle }>(
       `/prompt-workshop/items/${itemId}/import`,
-      { custom_name: customName }
+      translated
     ),
 
   // 点赞

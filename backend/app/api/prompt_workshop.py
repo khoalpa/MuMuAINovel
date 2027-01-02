@@ -14,6 +14,7 @@ from app.schemas.prompt_workshop import (
     ImportRequest, DownloadRequest, PromptSubmissionCreate,
     ReviewRequest, AdminItemCreate, AdminItemUpdate
 )
+from app.services.prompt_language import localized
 from app.services.workshop_client import workshop_client, WorkshopClientError
 from app.constants.prompt_categories import PROMPT_CATEGORIES
 from app.logger import get_logger
@@ -325,12 +326,14 @@ async def import_item(
     )
     max_order = count_result.scalar_one()
     
+    description = (data.description or item_data.get("description") or "").strip()
+    source = localized("Nhập từ Xưởng prompt", "Imported from the Prompt Workshop", "从提示词工坊导入")
     new_style = WritingStyle(
         user_id=user_id,
         name=data.custom_name or item_data["name"],
         style_type="custom",
-        description=f"从提示词工坊导入: {item_data.get('description', '') or ''}",
-        prompt_content=item_data["prompt_content"],
+        description=f"{source}: {description}" if description else source,
+        prompt_content=data.prompt_content or item_data["prompt_content"],
         order_index=max_order + 1
     )
     db.add(new_style)

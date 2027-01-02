@@ -1,5 +1,5 @@
 import { displayText, getLanguage } from '../i18n/runtime';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Card,
   Row,
@@ -21,6 +21,7 @@ import {
   Pagination,
   Alert,
   Statistic,
+  Switch,
   theme,
 } from 'antd';
 import {
@@ -40,8 +41,11 @@ import {
   DisconnectOutlined,
   SettingOutlined,
   PlusOutlined,
+  TranslationOutlined,
 } from '@ant-design/icons';
 import { promptWorkshopApi, authApi } from '../services/api';
+import { TranslationNotes } from '../components/TranslateStyle';
+import { canTranslate, useStyleTranslations } from '../utils/styleTranslation';
 import type {
   PromptWorkshopItem,
   PromptSubmission,
@@ -52,6 +56,21 @@ import { PROMPT_CATEGORIES } from '../types';
 
 const { TextArea } = Input;
 const { Text, Paragraph } = Typography;
+
+const TRANSLATE_KEY = 'mumu.workshop.translate';
+const CARDS_PER_REQUEST = 3; // finished cards appear while the rest is being translated
+
+// The beginning of a prompt, as much as a card shows of it. Markup and other lines without Chinese do not count.
+const excerpt = (content: string) => {
+  const text = content.split('\n').filter(line => canTranslate(line)).join('\n');
+  if (text.length <= 80) return text;
+  const start = text.slice(0, 80);
+  const end = Math.max(...Array.from('。；！？，、\n', mark => start.lastIndexOf(mark)));
+  return end > 30 ? start.slice(0, end) : start;
+};
+
+const cardTexts = (item: PromptWorkshopItem) =>
+  [item.name, item.description, excerpt(item.prompt_content), ...(item.tags ?? []).slice(0, 3)];
 
 export default function PromptWorkshop() {
   const [items, setItems] = useState<PromptWorkshopItem[]>([]);
@@ -87,6 +106,14 @@ export default function PromptWorkshop() {
   
   // 导入状态
   const [importingId, setImportingId] = useState<string | null>(null);
+
+  // 翻译
+  const { translations, translate } = useStyleTranslations();
+  const [translateCards, setTranslateCards] = useState(() => getLanguage() !== 'zh-CN' && localStorage.getItem(TRANSLATE_KEY) === '1');
+  const [translatingCards, setTranslatingCards] = useState(false);
+  const [detailTranslated, setDetailTranslated] = useState(false);
+  const [detailPercent, setDetailPercent] = useState<number | null>(null);
+  const detailRequest = useRef<AbortController | null>(null);
   
   // 当前用户
   const [currentUser, setCurrentUser] = useState<User | null>(null);
@@ -179,6 +206,39 @@ export default function PromptWorkshop() {
     loadItems();
   }, [loadItems]);
 
+  // 逐批翻译当前页的卡片
+  const pageKey = items.map(item => item.id).join();
+  useEffect(() => {
+    if (!translateCards || !items.length) return;
+    const controller = new AbortController();
+    const run = async () => {
+      setTranslatingCards(true);
+      try {
+        for (let index = 0; index < items.length && !controller.signal.aborted; index += CARDS_PER_REQUEST) {
+          await translate(items.slice(index, index + CARDS_PER_REQUEST).flatMap(cardTexts), { signal: controller.signal });
+        }
+      } catch (error) {
+        if (!controller.signal.aborted) message.error(`翻译失败: ${error instanceof Error ? error.message : ''}`);
+      } finally {
+        if (!controller.signal.aborted) setTranslatingCards(false);
+      }
+    };
+    void run();
+    return () => controller.abort();
+    // A like or an import reloads the same cards, which must not start over.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pageKey, translateCards, translate]);
+
+  useEffect(() => () => detailRequest.current?.abort(), []);
+
+  const switchTranslation = (on: boolean) => {
+    localStorage.setItem(TRANSLATE_KEY, on ? '1' : '0');
+    setTranslateCards(on);
+  };
+
+  const cardText = (text: string) => (translateCards && translations[text]?.text) || text;
+  const detailText = (text: string) => (detailTranslated && translations[text]?.text) || text;
+
   // 加载我的提交
   const loadMySubmissions = async () => {
     setSubmissionsLoading(true);
@@ -192,12 +252,44 @@ export default function PromptWorkshop() {
     }
   };
 
-  // 导入到本地
-  const handleImport = async (item: PromptWorkshopItem) => {
+  // 导入到本地：显示译文时导入译文
+  const handleImport = async (item: PromptWorkshopItem, translated: boolean) => {
     setImportingId(item.id);
+    let known: typeof translations = {};
+    if (translated) {
+      const waiting = 'workshop-import';
+      const controller = new AbortController();
+      const showWaiting = (percent: number) => message.loading({
+        key: waiting,
+        duration: 0,
+        content: (
+          <>
+            <span>{`正在翻译「${item.name}」，完成后自动导入... ${percent}%`}</span>
+            <Button type="link" size="small" onClick={() => controller.abort()}>取消</Button>
+          </>
+        ),
+      });
+      try {
+        if (!translations[item.prompt_content]) showWaiting(0);
+        known = await translate([item.name, item.description, item.prompt_content], { signal: controller.signal, onProgress: showWaiting });
+      } catch (error) {
+        if (!controller.signal.aborted) message.error(`翻译失败: ${error instanceof Error ? error.message : ''}`);
+        setImportingId(null);
+        return;
+      } finally {
+        message.destroy(waiting);
+      }
+    }
+    const name = known[item.name]?.text.slice(0, 100) || item.name;
     try {
-      await promptWorkshopApi.importItem(item.id);
-      message.success(`已导入「${item.name}」到本地写作风格`);
+      await promptWorkshopApi.importItem(item.id, translated ? {
+        custom_name: name,
+        description: known[item.description ?? '']?.text,
+        prompt_content: known[item.prompt_content]?.text,
+      } : undefined);
+      message.success(`已导入「${name}」到本地写作风格`);
+      const untranslated = known[item.prompt_content]?.untranslated;
+      if (untranslated) message.warning(`有 ${untranslated} 行未能完全翻译，仍含中文。`);
       // 刷新列表更新下载计数
       loadItems();
     } catch (error) {
@@ -296,10 +388,35 @@ export default function PromptWorkshop() {
       const response = await promptWorkshopApi.getItem(item.id);
       setDetailItem(response.data);
       setIsDetailModalOpen(true);
+      setDetailTranslated(translateCards);
+      if (translateCards) void translateDetail(response.data);
     } catch (error) {
       console.error('Failed to load detail:', error);
       message.error('加载详情失败');
     }
+  };
+
+  const translateDetail = async (item: PromptWorkshopItem, again = false) => {
+    const controller = new AbortController();
+    detailRequest.current?.abort();
+    detailRequest.current = controller;
+    setDetailPercent(0);
+    try {
+      await translate([item.name, item.description, item.prompt_content, ...(item.tags ?? [])], {
+        signal: controller.signal, onProgress: setDetailPercent, again,
+      });
+      setDetailTranslated(true);
+    } catch (error) {
+      if (!controller.signal.aborted) message.error(`翻译失败: ${error instanceof Error ? error.message : ''}`);
+    } finally {
+      if (detailRequest.current === controller) setDetailPercent(null);
+    }
+  };
+
+  const closeDetail = () => {
+    detailRequest.current?.abort();
+    setIsDetailModalOpen(false);
+    setDetailItem(null);
   };
 
   // 获取分类标签颜色
@@ -398,6 +515,13 @@ export default function PromptWorkshop() {
         >
           刷新
         </Button>
+        {getLanguage() !== 'zh-CN' && (
+          <Space size={8}>
+            <Switch id="workshop-translate" checked={translateCards} onChange={switchTranslation} />
+            <label htmlFor="workshop-translate" style={{ cursor: 'pointer' }}>翻译成当前语言</label>
+            {translateCards && translatingCards && items.length > 0 && <Spin size="small" />}
+          </Space>
+        )}
       </div>
     </div>
   );
@@ -463,7 +587,7 @@ export default function PromptWorkshop() {
                           size="small"
                           icon={<DownloadOutlined />}
                           loading={importingId === item.id}
-                          onClick={() => handleImport(item)}
+                          onClick={() => handleImport(item, translateCards)}
                         >
                           {item.download_count || 0}
                         </Button>
@@ -472,7 +596,7 @@ export default function PromptWorkshop() {
                   >
                     <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
                       <Space style={{ marginBottom: 12 }} wrap>
-                        <Text strong style={{ fontSize: 16 }}>{item.name}</Text>
+                        <Text strong style={{ fontSize: 16 }}>{cardText(item.name)}</Text>
                         <Tag color={getCategoryColor(item.category)}>
                           {getCategoryName(item.category)}
                         </Tag>
@@ -482,9 +606,9 @@ export default function PromptWorkshop() {
                         <Paragraph
                           type="secondary"
                           style={{ fontSize: 13, marginBottom: 12 }}
-                          ellipsis={{ rows: 2, tooltip: item.description }}
+                          ellipsis={{ rows: 2, tooltip: cardText(item.description) }}
                         >
-                          {item.description}
+                          {cardText(item.description)}
                         </Paragraph>
                       )}
                       
@@ -501,13 +625,13 @@ export default function PromptWorkshop() {
                         }}
                         ellipsis={{ rows: 3 }}
                       >
-                        {item.prompt_content}
+                        {(translateCards && (translations[item.prompt_content] ?? translations[excerpt(item.prompt_content)])?.text) || item.prompt_content}
                       </Paragraph>
                       
                       {item.tags && item.tags.length > 0 && (
                         <Space size={4} wrap style={{ marginTop: 8 }}>
                           {item.tags.slice(0, 3).map(tag => (
-                            <Tag key={tag} style={{ fontSize: 11 }}>{tag}</Tag>
+                            <Tag key={tag} style={{ fontSize: 11 }}>{cardText(tag)}</Tag>
                           ))}
                           {item.tags.length > 3 && (
                             <Tag style={{ fontSize: 11 }}>+{item.tags.length - 3}</Tag>
@@ -1162,14 +1286,11 @@ export default function PromptWorkshop() {
 
       {/* 详情弹窗 */}
       <Modal
-        title={detailItem?.name}
+        title={detailItem && detailText(detailItem.name)}
         open={isDetailModalOpen}
-        onCancel={() => {
-          setIsDetailModalOpen(false);
-          setDetailItem(null);
-        }}
+        onCancel={closeDetail}
         footer={[
-          <Button key="close" onClick={() => setIsDetailModalOpen(false)}>
+          <Button key="close" onClick={closeDetail}>
             关闭
           </Button>,
           <Button
@@ -1177,7 +1298,8 @@ export default function PromptWorkshop() {
             type="primary"
             icon={<DownloadOutlined />}
             loading={importingId === detailItem?.id}
-            onClick={() => detailItem && handleImport(detailItem)}
+            disabled={detailPercent !== null}
+            onClick={() => detailItem && handleImport(detailItem, detailTranslated)}
           >
             导入到本地
           </Button>,
@@ -1192,14 +1314,33 @@ export default function PromptWorkshop() {
                 {getCategoryName(detailItem.category)}
               </Tag>
               {detailItem.tags?.map(tag => (
-                <Tag key={tag}>{tag}</Tag>
+                <Tag key={tag}>{detailText(tag)}</Tag>
               ))}
             </Space>
             
             {detailItem.description && (
               <Paragraph style={{ marginBottom: 16 }}>
-                {detailItem.description}
+                {detailText(detailItem.description)}
               </Paragraph>
+            )}
+
+            {canTranslate(detailItem.name, detailItem.description, detailItem.prompt_content) && (
+              <div style={{ marginBottom: 8 }}>
+                {detailPercent !== null ? (
+                  <Space size={4}>
+                    <Button type="link" size="small" loading>{`正在翻译... ${detailPercent}%`}</Button>
+                    <Button type="link" size="small" onClick={() => detailRequest.current?.abort()}>取消</Button>
+                  </Space>
+                ) : detailTranslated && translations[detailItem.prompt_content] ? (
+                  <Space size={4}>
+                    <Button type="link" size="small" onClick={() => setDetailTranslated(false)}>查看原文</Button>
+                    <Button type="link" size="small" icon={<SyncOutlined />} onClick={() => void translateDetail(detailItem, true)}>重新翻译</Button>
+                  </Space>
+                ) : (
+                  <Button type="link" size="small" icon={<TranslationOutlined />} onClick={() => void translateDetail(detailItem)}>翻译成当前语言</Button>
+                )}
+                {detailTranslated && <TranslationNotes translations={[translations[detailItem.prompt_content]]} />}
+              </div>
             )}
             
             <div style={{
@@ -1217,7 +1358,7 @@ export default function PromptWorkshop() {
                 margin: 0,
                 fontSize: 13,
               }}>
-                {detailItem.prompt_content}
+                {detailText(detailItem.prompt_content)}
               </pre>
             </div>
             

@@ -263,6 +263,10 @@
     "vi-VN": "Đã chuẩn bị xong ngữ cảnh",
     "en-US": "Context ready"
   },
+  "正在翻译...": {
+    "vi-VN": "Đang dịch...",
+    "en-US": "Translating..."
+  },
   "正在保存章节...": {
     "vi-VN": "Đang lưu chương...",
     "en-US": "Saving the chapter..."

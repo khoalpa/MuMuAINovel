@@ -1,6 +1,6 @@
 """写作风格 Schema"""
 from pydantic import BaseModel, Field, ConfigDict
-from typing import Optional
+from typing import Annotated, Optional
 from datetime import datetime
 
 
@@ -27,6 +27,11 @@ class WritingStyleUpdate(BaseModel):
     name: Optional[str] = None
     description: Optional[str] = None
     prompt_content: Optional[str] = None
+
+
+class StyleTranslationRequest(BaseModel):
+    """翻译写作风格请求"""
+    texts: list[Annotated[str, Field(max_length=100000)]] = Field(..., min_length=1, max_length=100, description="名称、描述、标签或提示词内容")
 
 
 class SetDefaultStyleRequest(BaseModel):

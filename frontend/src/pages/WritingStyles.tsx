@@ -25,6 +25,7 @@ import {
 } from '@ant-design/icons';
 import { useStore } from '../store';
 import { writingStyleApi } from '../services/api';
+import { TranslateStyle } from '../components/TranslateStyle';
 import type { WritingStyle, WritingStyleCreate, WritingStyleUpdate } from '../types';
 
 const { TextArea } = Input;
@@ -381,6 +382,7 @@ export default function WritingStyles() {
           editForm.resetFields();
           setEditingStyle(null);
         }}
+        destroyOnHidden
         footer={null}
         centered
         width={isMobile ? 'calc(100vw - 32px)' : 600}
@@ -409,7 +411,9 @@ export default function WritingStyles() {
               placeholder="输入风格的提示词..."
             />
           </Form.Item>
-          
+
+          <TranslateStyle form={editForm} />
+
           <Form.Item>
             <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
               <Button onClick={() => {

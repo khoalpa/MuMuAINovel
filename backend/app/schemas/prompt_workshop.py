@@ -9,6 +9,8 @@ from datetime import datetime
 class ImportRequest(BaseModel):
     """导入提示词请求"""
     custom_name: Optional[str] = Field(None, max_length=100, description="自定义名称")
+    description: Optional[str] = Field(None, description="译文描述，为空则使用原文")
+    prompt_content: Optional[str] = Field(None, description="译文内容，为空则使用原文")
 
 
 class DownloadRequest(BaseModel):

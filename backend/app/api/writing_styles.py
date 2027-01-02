@@ -13,8 +13,13 @@ from ..schemas.writing_style import (
     WritingStyleUpdate,
     WritingStyleResponse,
     WritingStyleListResponse,
-    SetDefaultStyleRequest
+    SetDefaultStyleRequest,
+    StyleTranslationRequest
 )
+from ..services.ai_service import AIService
+from ..services.style_translation import StyleTranslation
+from ..utils.sse_response import SSEResponse, create_sse_response, heartbeats_until_done
+from .settings import get_user_ai_service
 from ..logger import get_logger
 
 router = APIRouter(prefix="/writing-styles", tags=["writing-styles"])
@@ -143,6 +148,30 @@ async def create_writing_style(
         "updated_at": new_style.updated_at,
         "is_default": False
     }
+
+
+@router.post("/translate", summary="翻译写作风格（流式）")
+async def translate_styles(
+    payload: StyleTranslationRequest,
+    ai_service: AIService = Depends(get_user_ai_service),
+):
+    """Translates Chinese texts of writing styles into the language of the interface. Nothing is saved."""
+    job = StyleTranslation(ai_service, payload.texts)
+
+    async def stream():
+        try:
+            for number, batch in enumerate(job.batches, 1):
+                async for _ in heartbeats_until_done(job.translate(batch)):
+                    yield await SSEResponse.send_heartbeat()
+                yield await SSEResponse.send_progress("正在翻译...", number * 100 // len(job.batches))
+        except Exception as exc:
+            logger.error("Translating writing styles failed: %s", exc)
+            yield await SSEResponse.send_error(str(exc) or type(exc).__name__)
+            return
+        yield await SSEResponse.send_result({"translations": job.results()})
+        yield await SSEResponse.send_done()
+
+    return create_sse_response(stream())
 
 
 @router.get("/user", response_model=WritingStyleListResponse)

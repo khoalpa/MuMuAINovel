@@ -2759,5 +2759,14 @@
   "与故事相同：{0}": "Same as the story: {0}",
   "如：越南人、日本人、精灵族": "Example: Vietnamese, Japanese, elf",
   "留空则与故事相同，可在“世界设定”的基础信息中修改。来自别处的角色在此单独填写。": "Leave blank to use the origin of the story, set under World setting, Basic information. Fill it in only for a character from elsewhere.",
-  "用于AI撰写外貌和绘制图像。来自别处的角色可在其资料中单独填写。": "Used when the AI describes looks and draws pictures. A character from elsewhere can have their own in their profile."
+  "用于AI撰写外貌和绘制图像。来自别处的角色可在其资料中单独填写。": "Used when the AI describes looks and draws pictures. A character from elsewhere can have their own in their profile.",
+  "翻译成当前语言": "Translate into English",
+  "正在翻译... {0}%": "Translating... {0}%",
+  "正在翻译「{0}」，完成后自动导入... {1}%": "Translating “{0}”, then importing... {1}%",
+  "翻译失败: {0}": "Translation failed: {0}",
+  "查看原文": "Show original",
+  "重新翻译": "Translate again",
+  "译文只填入表单，保存后才会生效。": "The translation only fills in this form. It takes effect once you save.",
+  "中文禁用词对译文无效，已替换为当前语言中常见的套话。": "Forbidden Chinese words have no effect on an English story, so worn English phrases took their place.",
+  "有 {0} 行未能完全翻译，仍含中文。": "{0} lines could not be fully translated and still contain Chinese."
 }
